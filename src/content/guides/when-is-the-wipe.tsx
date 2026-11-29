@@ -1,5 +1,4 @@
 import { CalendarClock, ExternalLink, History, Info } from 'lucide-react';
-// import { Radio } from 'lucide-react'; // Restore with the pre-wipe section.
 
 import {
   LONGEST_COMPLETED_WIPE_DAYS,
@@ -14,12 +13,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 
-/* Pre-wipe status settings; refresh before restoring the section.
-const OFFICIAL_STATUS_CHECKED_AT = '2026-09-06';
-const OFFICIAL_DISCORD_URL = 'https://discord.com/invite/contractorsshowdown';
 const OFFICIAL_STEAM_URL =
-  'https://store.steampowered.com/news/app/2719160?updates=true';
-*/
+  'https://store.steampowered.com/news/app/2719160/view/680768104678033317?l=english';
 
 const dateFormatter = new Intl.DateTimeFormat('en-US', {
   day: 'numeric',
@@ -155,50 +150,47 @@ export default function WhenIsTheWipeGuide() {
 
   return (
     <article className="mx-auto max-w-4xl space-y-12 text-ink">
-      {/* Pre-wipe section retained for a future season; refresh its status before restoring.
       <section
         aria-labelledby="wipe-status-heading"
         className="clip-shoulder border border-warn/50 bg-steel-2 p-5 sm:p-7"
       >
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <Badge className="rounded-none border-warn/50 bg-warn/10 text-warn" variant="outline">
-            <Radio aria-hidden="true" />
-            Unconfirmed
+            Developer target
           </Badge>
-          <span className="font-mono text-xs uppercase tracking-[0.14em] text-ink-muted">
-            Checked {formatDate(OFFICIAL_STATUS_CHECKED_AT)}
-          </span>
         </div>
 
         <h2
           className="font-display text-3xl uppercase tracking-[0.04em] text-ink sm:text-4xl"
           id="wipe-status-heading"
         >
-          No official fifth-wipe date
+          Next wipe expected in early to mid December 2026
         </h2>
         <p className="mt-4 max-w-3xl text-base leading-relaxed text-ink-muted">
-          Caveman Studio has not published a fifth-wipe date in the publicly accessible official
-          announcements we could verify. We do not convert past timing into an estimate: announced
-          targets have changed before, and a long-running period is not evidence of an imminent
-          wipe.
+          Caveman Studio is aiming to launch Operation Health Care in early to mid December.
+          The exact wipe day is still open and could move if testing takes longer. The studio
+          plans to publish full patch notes closer to the wipe.
+        </p>
+        <p className="mt-4 max-w-3xl text-base leading-relaxed text-ink-muted">
+          Friday, December 4 is the target for the Arena 3v3 closed beta on Quest and PCVR.
+          With that test planned to run through at least the weekend and Arena due to launch
+          with the wipe, the following week is a plausible guess within the studio’s window.
+        </p>
+        <p className="mt-4 max-w-3xl text-base leading-relaxed text-ink-muted">
+          The update focuses on third-party anti-cheat, item duplication and bug fixes. Players
+          can also expect winter scenery, a shared raid-start countdown and HUD indicators for
+          armor, helmet and visor condition.
         </p>
 
         <div className="mt-6 flex flex-col gap-3 sm:flex-row">
           <Button asChild className="min-h-12 rounded-none bg-ember text-ink-inverse hover:bg-ember-bright">
-            <a href={OFFICIAL_DISCORD_URL} rel="noreferrer" target="_blank">
-              Official Discord
-              <ExternalLink aria-hidden="true" />
-            </a>
-          </Button>
-          <Button asChild className="min-h-12 rounded-none" variant="outline">
             <a href={OFFICIAL_STEAM_URL} rel="noreferrer" target="_blank">
-              Official Steam news
+              Read the Steam announcement
               <ExternalLink aria-hidden="true" />
             </a>
           </Button>
         </div>
       </section>
-      */}
 
       <section aria-labelledby="wipe-scope-heading" className="space-y-5">
         <div className="flex items-center gap-3">
@@ -207,17 +199,17 @@ export default function WhenIsTheWipeGuide() {
             className="font-display text-2xl uppercase tracking-[0.06em] text-ink"
             id="wipe-scope-heading"
           >
-            PvP and PvE do not share wipe scope
+            What changed for PvE in Season 6?
           </h2>
         </div>
         <Card className="rounded-none border-info/40 bg-info/5">
           <CardContent className="space-y-3 pt-6 text-sm leading-relaxed text-ink-muted">
             <p>
-              Season 6 is live. PvE has no forced wipe: players at level 20+ can choose to wipe
+              Season 6 kept PvE progression. Players at level 20+ can choose to wipe
               through Rebirth and access a special store.
             </p>
             <p>
-              PvE task progress is recalculated for the new chains based on the number of tasks
+              PvE task progress was recalculated for the new chains based on the number of tasks
               completed for each vendor in Season 5.
             </p>
           </CardContent>
