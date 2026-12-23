@@ -21,7 +21,7 @@ describe('wipe timeline', () => {
         expect(WIPE_PERIODS[5]).toMatchObject({ title: 'Season 6', ordinal: 5, endDate: '2026-12-23' });
         expect(WIPE_PERIODS.filter(period => !period.endDate)).toEqual([
             expect.objectContaining({
-                title: 'Operation Health Care', kind: 'wipe', ordinal: 6, startDate: '2026-12-23',
+                title: 'Season 7 · Operation Health Care', kind: 'wipe', ordinal: 6, startDate: '2026-12-23',
             }),
         ]);
         expect(getWipeDurationState(WIPE_PERIODS[6].startDate, '2026-12-23').days).toBe(0);

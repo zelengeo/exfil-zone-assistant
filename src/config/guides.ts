@@ -19,7 +19,7 @@ export const guidesConfig: GuideMetadata[] = guideMetadataSchema.array().parse([
     },
     {
         slug: 'when-is-the-wipe', title: 'When Is the ExfilZone Wipe?',
-        description: 'The December 23, 2026 wipe brings Operation Health Care to ExfilZone. See what changes for PvP and PvE and how long past wipes lasted.',
+        description: 'Season 7 began on December 23, 2026. See the Operation Health Care highlights, official patch notes and previous wipe dates.',
         tags: ['getting-started', 'gameplay'],
         relatedSlugs: ['survival-damage-mechanics', 'combat-sim-usage', 'damage-model'],
         difficulty: 'beginner', readTimeMinutes: 2, author: 'pogapwnz',

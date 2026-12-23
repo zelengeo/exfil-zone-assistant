@@ -8,6 +8,7 @@ import {
   type WipePeriod,
 } from '@/app/guides/utils/wipeTimeline';
 import { cn } from '@/lib/utils';
+import UndocumentedChanges from '@/app/guides/components/UndocumentedChanges';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -140,6 +141,8 @@ function WipeCard({ period, today }: { period: WipePeriod; today: string }) {
             </Button>
           ))}
         </div>
+
+        <UndocumentedChanges patches={period.undocumentedChanges} />
       </CardContent>
     </Card>
   );

@@ -48,3 +48,15 @@ relations, tags, component files, internal links and referenced item ids.
 - Keep headings shallow. These are read on a phone beside a headset.
 - Guides are static. No data fetching, no client state beyond a disclosure toggle.
 
+## Wipe guide
+
+Keep the highlights short and link the official notes in `src/app/guides/utils/wipeTimeline.ts`.
+Append a release only for a wipe. For a patch within that wipe, add findings to the same
+release's `undocumentedChanges`. The guide groups them by version and keeps them with the
+wipe when it moves into history.
+
+Compare consecutive game builds and check the patch notes before assigning a change to a patch.
+A gap between wiki imports can span several patches. Keep ambiguous findings in the extraction
+report until the version is known. Record the subject and both values with units, and set
+`verifiedInGame` only after a gameplay check. Leave out empty patches.
+

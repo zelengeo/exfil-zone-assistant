@@ -7,12 +7,26 @@ export interface WipeSource {
     url: string;
 }
 
+// Compare consecutive game builds, not wiki releases. Freeze the values here so later
+// catalogue updates can't rewrite a historical comparison.
+export interface WipePatch {
+    previousVersion: string;
+    version: string;
+    changes: readonly {
+        subject: string;
+        before: string;
+        after: string;
+        verifiedInGame?: boolean;
+    }[];
+}
+
 interface WipeRelease {
     id: string;
     title: string;
     startDate: string;
     additions: readonly string[];
     sources: readonly WipeSource[];
+    undocumentedChanges?: readonly WipePatch[];
 }
 
 export type WipePeriod = WipeRelease & (
@@ -134,21 +148,19 @@ const releases: readonly WipeRelease[] = [
     },
     {
         id: 'sixth-wipe',
-        title: 'Operation Health Care',
+        title: 'Season 7 · Operation Health Care',
         startDate: '2026-12-23',
         additions: [
             'The wipe affects PvP. Players keep their in-game PvE progress.',
-            'The new anti-cheat requires a one-time agreement. Three item duplication exploits were fixed.',
-            'Arena adds matchmaking for 3v3 zone control, with its own currency and store.',
-            'A countdown synchronizes raid starts. The HUD shows the condition of your armor, helmet and visor.',
-            'The armor damage fix removes a second application of firing power. Shotgun spread and attachment stats were also corrected.',
-            'The SECA17, AUG A1 and AUG A3 have less recoil.',
-            'Claim Bitcoin Farm earnings before they hit the new cap. The farm keeps burning fuel while earnings are capped.',
+            'Arena Mode adds a VSC Exchange Store with equipment vouchers and high-value items.',
+            'A waiting phase lets everyone start the raid together. Bosses can now drop loot.',
+            'The patch fixes excessive damage from armor penetration and reduces recoil on the SECA17 and AUG series.',
+            'The Bitcoin Farm earns more, but unclaimed earnings now have a cap.',
         ],
         sources: [
             {
-                label: 'Update preview',
-                url: 'https://www.reddit.com/r/ContractorsExfilZone/comments/1yptpz2/operation_health_care_is_almost_here/',
+                label: 'Official patch notes on Discord',
+                url: 'https://discord.com/channels/1166950051009003571/1167675298863665162/1585313602590736545',
             },
         ],
     },
