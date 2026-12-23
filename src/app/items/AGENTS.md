@@ -38,6 +38,11 @@ Choose by narrowing on `item.category` — never by casting. A cast past a wrong
 throw; it renders a stat block full of `undefined`. `StatLine` is the shared row, so a new stats
 component composes it rather than laying out its own.
 
+Ammo boxes and paints share their short list of stats with the cards in `utils/cardStats.tsx`.
+Only an ammo box counts capacity in rounds. A paint's uses come from the granted can and stay
+absent without a count. The `loot` URL filter means no recorded offer. Missing vendor data
+cannot establish where an item drops.
+
 ## Hooks
 
 | Hook | Owns |

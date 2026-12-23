@@ -7,7 +7,7 @@ import {
     isFaceShield, isGrenade,
     isHelmet, isLimbRestore, isMagazine, isMedicine, isMisc, isKeys, isNightVision,
     isPainkiller, isProvisions, isSight, isStim, isSyringe, isTactical, isTaskItem,
-    isWeapon, isBackpack, isHolster
+    isWeapon, isBackpack, isHolster, isContainer, isPaint
 } from "@/app/combat-sim/utils/types";
 
 // Cache for the items data
@@ -104,6 +104,7 @@ function transformItemData(rawItem: Item): Item {
             baseItem.stats.fireModes = rawItem.stats.fireModes;
             baseItem.stats.penetration = rawItem.stats.penetration;
             baseItem.stats.firingPower = rawItem.stats.firingPower;
+            baseItem.stats.muzzleVelocity = rawItem.stats.muzzleVelocity ?? undefined;
             baseItem.stats.recoilParameters = rawItem.stats.recoilParameters;
 
             // The gunsmith build: what the player buys and what it is made of.
@@ -225,6 +226,17 @@ function transformItemData(rawItem: Item): Item {
         if (isHolster(rawItem)) {
             if (!isHolster(baseItem)) return baseItem;
             baseItem.stats.canAttach = rawItem.stats.canAttach;
+        }
+
+        if (isContainer(rawItem) && isContainer(baseItem)) {
+            baseItem.stats.capacity = rawItem.stats.capacity;
+            baseItem.stats.caliber = rawItem.stats.caliber;
+        }
+
+        if (isPaint(rawItem) && isPaint(baseItem)) {
+            baseItem.stats.finish = rawItem.stats.finish;
+            // Only the granted can has a spray count. A missing vendor row leaves it unknown.
+            if (rawItem.stats.charges != null) baseItem.stats.charges = rawItem.stats.charges;
         }
 
         if (isMedicine(rawItem)) {

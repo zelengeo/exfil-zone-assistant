@@ -66,10 +66,9 @@ export default function AvailabilityChip({
         if (!interactive) return <span className={className}>{face}</span>;
         return (
             <InfoPopover trigger={face} className={className} side="top" align="start">
-                <PopoverHeading>Not sold</PopoverHeading>
+                <PopoverHeading>No offer</PopoverHeading>
                 <p className="text-xs text-ink-400">
-                    No vendor in the extracted data sells this. It is found in raid, or it comes on a
-                    preset.
+                    The catalogue has no vendor offer for this item.
                 </p>
             </InfoPopover>
         );

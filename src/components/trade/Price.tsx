@@ -72,7 +72,7 @@ export function ItemValue({ stats, size = 'md', breakdown = true, className }: I
     if (!isPriced(stats) || value <= 0) {
         return (
             <span className={cn('font-mono text-ink-700', size === 'sm' ? 'text-xs' : 'text-sm', className)}>
-                Not traded
+                {isPriced(stats) ? 'Not traded' : 'No price'}
             </span>
         );
     }

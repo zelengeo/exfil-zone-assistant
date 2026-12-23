@@ -245,7 +245,11 @@
     "stats": {
       "weight": 0.3,
       "rarity": "Common",
-      "canAttach": [],
+      "canAttach": [
+        "holster_magm",
+        "holster_mags",
+        "holster_grenade"
+      ],
       "basePrice": 366,
       "sellPrices": [
         366,

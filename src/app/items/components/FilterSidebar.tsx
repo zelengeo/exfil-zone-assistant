@@ -90,7 +90,7 @@ const getCategoryIcon = (categoryId: string) => {
 const AVAILABILITY_OPTIONS: { value: Availability; label: string }[] = [
     { value: 'any', label: 'Any' },
     { value: 'buyable', label: 'Buyable' },
-    { value: 'loot', label: 'Loot only' },
+    { value: 'loot', label: 'No offer' },
     { value: 'barter', label: 'Barter' },
 ];
 

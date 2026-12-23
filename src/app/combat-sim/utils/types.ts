@@ -8,11 +8,11 @@ import {
     AnyItem,
     Armor, Attachment, Backpack,
     Bandage,
-    BodyArmor, Drink,
+    BodyArmor, Container, Drink,
     FaceShield, Food, Grenade, Grip,
     Helmet, Holster,
     Item, Keys, LimbRestore, Magazine,
-    Medicine, Misc, NightVision, Painkiller, Provisions, Rail, Sight, Stim, Suppressor, Syringe,
+    Medicine, Misc, NightVision, Painkiller, Paint, Provisions, Rail, Sight, Stim, Suppressor, Syringe,
     TacticalAttachment, TaskItem,
     Weapon
 } from "@/types/items";
@@ -161,7 +161,16 @@ export const RANGE_PRESETS: RangePreset[] = [
 
 // Type guards with improved checks
 export function isAnyItem(item: Item): item is AnyItem {
-    return isWeapon(item) || isAmmunition(item) || isGrenade(item) || isArmor(item) || isNightVision(item) || isBackpack(item) || isHolster(item) || isMedicine(item) || isAttachment(item) || isMisc(item) || isProvisions(item) || isKeys(item) || isTaskItem(item);
+    return isWeapon(item) || isAmmunition(item) || isGrenade(item) || isArmor(item) || isNightVision(item) || isBackpack(item) || isHolster(item) || isMedicine(item) || isAttachment(item) || isMisc(item) || isProvisions(item) || isKeys(item) || isTaskItem(item)
+        || isContainer(item) || isPaint(item);
+}
+
+export function isContainer(item: Item): item is Container {
+    return item.category === 'containers';
+}
+
+export function isPaint(item: Item): item is Paint {
+    return item.category === 'paints';
 }
 
 export function isWeapon(item: Item): item is Weapon {

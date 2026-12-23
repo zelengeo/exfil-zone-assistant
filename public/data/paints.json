@@ -3462,5 +3462,30 @@
       ]
     },
     "tips": ""
+  },
+  {
+    "id": "paint-plastic-070",
+    "name": "Arctic camo",
+    "description": "",
+    "category": "paints",
+    "subcategory": "Paint",
+    "images": {
+      "icon": "/images/items/paints/paint-plastic-070.webp",
+      "thumbnail": "/images/items/paints/paint-plastic-070.webp",
+      "fullsize": "/images/items/paints/paint-plastic-070.webp"
+    },
+    "stats": {
+      "weight": 0.5,
+      "rarity": "Common",
+      "sellId": "color.paintcan.plastic.070",
+      "finish": "plastic",
+      "colors": [
+        "#d3d2d6",
+        "#68656b"
+      ],
+      "metallic": 0,
+      "roughness": 0.35
+    },
+    "tips": ""
   }
 ]

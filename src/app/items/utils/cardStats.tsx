@@ -1,18 +1,20 @@
 import React from 'react';
 import { Cross, Crosshair, Info, ShieldIcon, Zap } from 'lucide-react';
-import { FIRE_MODE_CONFIG, Item } from '@/types/items';
+import { Container, FIRE_MODE_CONFIG, Item, Paint } from '@/types/items';
 import {
     isAmmunition,
     isArmor,
     isAttachment,
     isBandage,
     isCompensator,
+    isContainer,
     isGrenade,
     isGrip,
     isLimbRestore,
     isMagazine,
     isMedicine,
     isPainkiller,
+    isPaint,
     isRail,
     isSight,
     isStim,
@@ -38,6 +40,24 @@ export interface CardStat {
 
 const pct = (scalar: number): string => `${(scalar * 100).toFixed(0)}%`;
 
+/** These items have the same short set of readings on a card and on their detail page. */
+export function containerOrPaintStats(item: Container | Paint): CardStat[] {
+    if (item.category === 'containers') {
+        // Fuel cans also have a capacity, in a different unit.
+        return item.subcategory === 'Ammo Box' && item.stats.capacity != null
+            ? [{ label: 'Capacity', value: `${item.stats.capacity} rounds` }]
+            : [];
+    }
+
+    const stats: CardStat[] = [];
+    const { finish, charges } = item.stats;
+    if (finish && finish !== 'empty') {
+        stats.push({ label: 'Finish', value: finish[0].toUpperCase() + finish.slice(1) });
+    }
+    if (charges != null) stats.push({ label: 'Uses', value: String(charges) });
+    return stats;
+}
+
 /**
  * The three numbers that matter for this item's kind.
  *
@@ -45,6 +65,10 @@ const pct = (scalar: number): string => `${(scalar * 100).toFixed(0)}%`;
  * come back as data instead of as markup, so every card lays them out the same way.
  */
 export function categoryStats(item: Item): CardStat[] {
+    if (isContainer(item) || isPaint(item)) {
+        const stats = containerOrPaintStats(item);
+        if (stats.length) return stats;
+    }
     switch (item.category) {
         case 'weapons': {
             if (!isWeapon(item)) break;

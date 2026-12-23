@@ -3224,7 +3224,7 @@
         },
         {
           "bodyPart": "spine_01",
-          "armorClass": 3.5,
+          "armorClass": 4,
           "bluntDamageScalar": 0.5,
           "protectionAngle": 90,
           "forwardAxis": 1,

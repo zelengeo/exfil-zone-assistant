@@ -16,6 +16,24 @@ describe('versioned data loading', () => {
         expect(JSON.stringify(catalogue)).not.toContain('/images/items/');
     });
 
+    it('keeps receiver and ammo box data without inventing paint charges or prices', async () => {
+        vi.stubGlobal('window', {});
+        vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify([
+            { id: 'gun', name: 'Preset', category: 'weapons', stats: { muzzleVelocity: 85500 } },
+            { id: 'box', name: 'Box', category: 'containers', subcategory: 'Ammo Box',
+                stats: { capacity: 720, caliber: '338Lapua' } },
+            { id: 'skin', name: 'Skin', category: 'paints', stats: { finish: 'plastic' } },
+            { id: 'can', name: 'Can', category: 'paints', stats: { finish: 'metal', charges: 30 } },
+        ]))));
+        const { itemMap } = await fetchItemsData();
+        expect(itemMap.get('gun')?.stats).toMatchObject({ muzzleVelocity: 85500 });
+        expect(itemMap.get('box')?.stats).toMatchObject({ capacity: 720, caliber: '338Lapua' });
+        expect(itemMap.get('skin')?.stats).toMatchObject({ finish: 'plastic' });
+        expect(itemMap.get('skin')?.stats).not.toHaveProperty('charges');
+        expect(itemMap.get('skin')?.stats.basePrice).toBeUndefined();
+        expect(itemMap.get('can')?.stats).toMatchObject({ charges: 30 });
+    });
+
     it('makes one browser request for concurrent catalogue consumers and reuses the cache', async () => {
         vi.stubGlobal('window', {});
         const fetch = vi.fn().mockResolvedValue(new Response(JSON.stringify([

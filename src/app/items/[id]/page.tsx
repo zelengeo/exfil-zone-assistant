@@ -21,7 +21,6 @@ import {
     isGrenade,
     isHolster,
     isMedicine,
-    isMisc,
     isProvisions,
     isTaskItem,
     isWeapon,
@@ -40,6 +39,8 @@ import { buildBarterIndex } from '@/lib/trade';
 import { breadcrumbData, itemDescription, itemMetadata } from '@/lib/seo';
 import JsonLd from '@/components/JsonLd';
 import ItemTrade from './components/ItemTrade';
+import StatLine, { StatGrid } from './components/StatLine';
+import { containerOrPaintStats } from '@/app/items/utils/cardStats';
 import { ItemImage } from '@/app/items/components/ItemImage';
 
 /**
@@ -79,6 +80,16 @@ const renderCategorySpecificStats = (item: AnyItem, peers: Item[]) => {
         case 'task-items':
             if (isTaskItem(item)) return <TaskItemsSpecificStats item={item} />;
             break;
+        case 'containers':
+        case 'paints': {
+            const stats = containerOrPaintStats(item);
+            if (!stats.length) return null;
+            return (
+                <StatGrid>
+                    {stats.map(stat => <StatLine key={stat.label} {...stat} />)}
+                </StatGrid>
+            );
+        }
         default:
             return null;
     }
@@ -109,6 +120,7 @@ export default async function ItemDetail({ params }: PageProps) {
     const item = await getItemById(id);
     if (!item) notFound();
     const peers = await getItemsByCategory(item.category);
+    const specifications = isAnyItem(item) && renderCategorySpecificStats(item, peers);
     const { items, itemMap } = await fetchItemsData();
     const wantedIn = buildBarterIndex(items).get(id) ?? [];
     const referenceIds = new Set([
@@ -198,10 +210,10 @@ export default async function ItemDetail({ params }: PageProps) {
                             <p className="text-sm text-ink-300 leading-relaxed">{itemDescription(item)}</p>
                         </section>
 
-                        {!isMisc(item) && isAnyItem(item) && (
+                        {specifications && (
                             <section className="bg-steel-900 border border-line-900 p-5">
                                 <SectionHeading>Specifications</SectionHeading>
-                                {renderCategorySpecificStats(item, peers)}
+                                {specifications}
                             </section>
                         )}
 

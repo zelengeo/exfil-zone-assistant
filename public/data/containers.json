@@ -1,5 +1,29 @@
 [
   {
+    "id": "container-ammobox-12755",
+    "name": "12.7×55mm Ammo Box",
+    "description": "",
+    "category": "containers",
+    "subcategory": "Ammo Box",
+    "images": {
+      "icon": "/images/items/containers/container-ammobox-12755.webp",
+      "thumbnail": "/images/items/containers/container-ammobox-12755.webp",
+      "fullsize": "/images/items/containers/container-ammobox-12755.webp"
+    },
+    "stats": {
+      "weight": 3,
+      "rarity": "Epic",
+      "sellId": "storage.all.ammobox.12755",
+      "weightLimit": null,
+      "capacity": 720,
+      "caliber": "127x55",
+      "fuel": null,
+      "fuelPerPour": null,
+      "accepts": []
+    },
+    "tips": ""
+  },
+  {
     "id": "container-ammobox-12ga",
     "name": "12ga Ammo box",
     "description": "",
@@ -44,6 +68,30 @@
           "exchange": []
         }
       ]
+    },
+    "tips": ""
+  },
+  {
+    "id": "container-ammobox-338lapua",
+    "name": ".338 Lapua Ammo Box",
+    "description": "",
+    "category": "containers",
+    "subcategory": "Ammo Box",
+    "images": {
+      "icon": "/images/items/containers/container-ammobox-338lapua.webp",
+      "thumbnail": "/images/items/containers/container-ammobox-338lapua.webp",
+      "fullsize": "/images/items/containers/container-ammobox-338lapua.webp"
+    },
+    "stats": {
+      "weight": 3,
+      "rarity": "Epic",
+      "sellId": "storage.all.ammobox.338lapua",
+      "weightLimit": null,
+      "capacity": 720,
+      "caliber": "338Lapua",
+      "fuel": null,
+      "fuelPerPour": null,
+      "accepts": []
     },
     "tips": ""
   },
