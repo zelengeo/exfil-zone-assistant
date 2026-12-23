@@ -24,7 +24,7 @@ interface WipeRelease {
     id: string;
     title: string;
     startDate: string;
-    additions: readonly string[];
+    additions: readonly (string | { text: string; unverified: true })[];
     sources: readonly WipeSource[];
     undocumentedChanges?: readonly WipePatch[];
 }
@@ -154,13 +154,30 @@ const releases: readonly WipeRelease[] = [
             'The wipe affects PvP. Players keep their in-game PvE progress.',
             'Arena Mode adds a VSC Exchange Store with equipment vouchers and high-value items.',
             'A waiting phase lets everyone start the raid together. Bosses can now drop loot.',
-            'The patch fixes excessive damage from armor penetration and reduces recoil on the SECA17 and AUG series.',
+            'The patch fixes excessive damage from armor penetration.',
+            'Gunsmith recoil values fell for the SECA17 and 5.56 mm AUGs. The 9 mm AUG Para stayed the same.',
+            { text: 'The new 12.7×55mm and .338 Lapua ammo boxes hold 720 rounds each.', unverified: true },
             'The Bitcoin Farm earns more, but unclaimed earnings now have a cap.',
         ],
         sources: [
             {
                 label: 'Official patch notes on Discord',
                 url: 'https://discord.com/channels/1166950051009003571/1167675298863665162/1585313602590736545',
+            },
+        ],
+        undocumentedChanges: [
+            {
+                // The Dec 20 Steam rehearsal captured armor_protection.csv for 1.7.7.0.
+                // Its weapon and holster CSVs predate that build.
+                previousVersion: '1.7.7.0',
+                version: '1.8.0.0',
+                changes: [
+                    {
+                        subject: 'JPC Plate Carrier, lower chest',
+                        before: 'Armor class 3.5',
+                        after: 'Armor class 4',
+                    },
+                ],
             },
         ],
     },

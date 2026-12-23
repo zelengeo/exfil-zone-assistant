@@ -12,6 +12,7 @@ import UndocumentedChanges from '@/app/guides/components/UndocumentedChanges';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { ConfidenceTag } from '@/components/ui/confidence';
 import { Progress } from '@/components/ui/progress';
 
 const dateFormatter = new Intl.DateTimeFormat('en-US', {
@@ -116,12 +117,20 @@ function WipeCard({ period, today }: { period: WipePeriod; today: string }) {
       </CardHeader>
       <CardContent className="space-y-5">
         <ul className="space-y-2 text-sm leading-relaxed text-ink-muted">
-          {period.additions.map((highlight) => (
-            <li className="flex gap-3" key={highlight}>
-              <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 bg-info" />
-              <span>{highlight}</span>
-            </li>
-          ))}
+          {period.additions.map((highlight) => {
+            const { text, unverified } = typeof highlight === 'string'
+              ? { text: highlight, unverified: false }
+              : highlight;
+            return (
+              <li className="flex gap-3" key={text}>
+                <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 bg-info" />
+                <span>
+                  {text}
+                  {unverified && <ConfidenceTag className="ml-2 inline-block" level="unverified" />}
+                </span>
+              </li>
+            );
+          })}
         </ul>
 
         <WipeDuration period={period} today={today} />

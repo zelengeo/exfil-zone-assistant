@@ -19,7 +19,7 @@ export const guidesConfig: GuideMetadata[] = guideMetadataSchema.array().parse([
     },
     {
         slug: 'when-is-the-wipe', title: 'When Is the ExfilZone Wipe?',
-        description: 'Season 7 began on December 23, 2026. See the Operation Health Care highlights, official patch notes and previous wipe dates.',
+        description: 'Season 7 began on December 23, 2026. See the Operation Health Care highlights, official patch notes and undocumented changes in 1.8.0.0.',
         tags: ['getting-started', 'gameplay'],
         relatedSlugs: ['survival-damage-mechanics', 'combat-sim-usage', 'damage-model'],
         difficulty: 'beginner', readTimeMinutes: 2, author: 'pogapwnz',
