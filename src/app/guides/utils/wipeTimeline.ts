@@ -1,6 +1,5 @@
 const DAY_IN_MS = 24 * 60 * 60 * 1000;
 
-export type WipePeriodKind = 'launch' | 'wipe';
 export type WipeDurationStatus = 'within-reference' | 'at-reference' | 'past-reference';
 
 export interface WipeSource {
@@ -8,7 +7,7 @@ export interface WipeSource {
     url: string;
 }
 
-interface WipePeriodBase {
+interface WipeRelease {
     id: string;
     title: string;
     startDate: string;
@@ -16,18 +15,10 @@ interface WipePeriodBase {
     sources: readonly WipeSource[];
 }
 
-export interface LaunchPeriod extends WipePeriodBase {
-    kind: 'launch';
-    endDate: string;
-}
-
-export interface NumberedWipePeriod extends WipePeriodBase {
-    kind: 'wipe';
-    ordinal: 1 | 2 | 3 | 4 | 5;
-    endDate?: string;
-}
-
-export type WipePeriod = LaunchPeriod | NumberedWipePeriod;
+export type WipePeriod = WipeRelease & (
+    | { kind: 'launch'; endDate: string }
+    | { kind: 'wipe'; ordinal: number; endDate?: string }
+);
 
 export interface WipeDurationState {
     days: number;
@@ -37,13 +28,12 @@ export interface WipeDurationState {
     status: WipeDurationStatus;
 }
 
-export const WIPE_PERIODS: readonly WipePeriod[] = [
+// Append only shipped wipes, oldest first. Each release closes the preceding period.
+const releases: readonly WipeRelease[] = [
     {
         id: 'alpha-launch',
-        kind: 'launch',
-        title: 'Alpha launch',
+        title: 'Public alpha launch',
         startDate: '2024-12-19',
-        endDate: '2025-04-24',
         additions: ['Initial ExfilZone Alpha availability'],
         sources: [
             {
@@ -54,11 +44,8 @@ export const WIPE_PERIODS: readonly WipePeriod[] = [
     },
     {
         id: 'first-wipe',
-        kind: 'wipe',
-        ordinal: 1,
         title: 'Resort',
         startDate: '2025-04-24',
-        endDate: '2025-09-25',
         additions: [
             'Resort deployment zone',
             'Safe Containers',
@@ -74,11 +61,8 @@ export const WIPE_PERIODS: readonly WipePeriod[] = [
     },
     {
         id: 'second-wipe',
-        kind: 'wipe',
-        ordinal: 2,
         title: 'Gunsmith',
         startDate: '2025-09-25',
-        endDate: '2025-12-22',
         additions: [
             'Gunsmith system',
             'Smuggling Tunnel',
@@ -98,11 +82,8 @@ export const WIPE_PERIODS: readonly WipePeriod[] = [
     },
     {
         id: 'third-wipe',
-        kind: 'wipe',
-        ordinal: 3,
         title: 'Balance and weapons',
         startDate: '2025-12-22',
-        endDate: '2026-04-21',
         additions: [
             'SVD, VSS, AS Val, SR-3M and M1928',
             'Physical gunstock calibration',
@@ -118,11 +99,8 @@ export const WIPE_PERIODS: readonly WipePeriod[] = [
     },
     {
         id: 'fourth-wipe',
-        kind: 'wipe',
-        ordinal: 4,
         title: 'PvE and economy',
         startDate: '2026-04-21',
-        endDate: '2026-09-23',
         additions: [
             'Separate PvE progression',
             'Upgraded Scav and PMC AI',
@@ -138,24 +116,59 @@ export const WIPE_PERIODS: readonly WipePeriod[] = [
     },
     {
         id: 'fifth-wipe',
-        kind: 'wipe',
-        ordinal: 5,
         title: 'Season 6',
         startDate: '2026-09-23',
         additions: [
             'Reworked task chains and hideout upgrades',
-            'Optional PvE Rebirth and special store (level 20+)',
+            'PvE progress carried over. Task progress was recalculated from Season 5 completions per vendor.',
+            'Optional PvE Rebirth and a special store for players at level 20 or above',
             'MX338, SES-A2, ASH-12 and GP100',
             'Trupiks Mall, North Camp and Dam Factory overhauls',
         ],
         sources: [
             {
                 label: 'Season 6 release notes',
-                url: 'https://steamcommunity.com/games/2719160/announcements/detail/694273194214818885',
+                url: 'https://store.steampowered.com/news/app/2719160/view/694273194214818884',
+            },
+        ],
+    },
+    {
+        id: 'sixth-wipe',
+        title: 'Operation Health Care',
+        startDate: '2026-12-23',
+        additions: [
+            'The wipe affects PvP. Players keep their in-game PvE progress.',
+            'The new anti-cheat requires a one-time agreement. Three item duplication exploits were fixed.',
+            'Arena adds matchmaking for 3v3 zone control, with its own currency and store.',
+            'A countdown synchronizes raid starts. The HUD shows the condition of your armor, helmet and visor.',
+            'The armor damage fix removes a second application of firing power. Shotgun spread and attachment stats were also corrected.',
+            'The SECA17, AUG A1 and AUG A3 have less recoil.',
+            'Claim Bitcoin Farm earnings before they hit the new cap. The farm keeps burning fuel while earnings are capped.',
+        ],
+        sources: [
+            {
+                label: 'Update preview',
+                url: 'https://www.reddit.com/r/ContractorsExfilZone/comments/1yptpz2/operation_health_care_is_almost_here/',
             },
         ],
     },
 ];
+
+export function buildWipeTimeline(entries: readonly WipeRelease[]): readonly WipePeriod[] {
+    if (entries.length < 2) throw new Error('Expected the alpha launch and at least one wipe');
+
+    return entries.map((entry, index) => {
+        const endDate = entries[index + 1]?.startDate;
+        if (endDate && differenceInUtcCalendarDays(entry.startDate, endDate) === 0) {
+            throw new Error(`Duplicate wipe date: ${endDate}`);
+        }
+        return index === 0
+            ? { ...entry, kind: 'launch', endDate: entries[1].startDate }
+            : { ...entry, kind: 'wipe', ordinal: index, endDate };
+    });
+}
+
+export const WIPE_PERIODS = buildWipeTimeline(releases);
 
 function parseIsoCalendarDate(value: string): number {
     const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);

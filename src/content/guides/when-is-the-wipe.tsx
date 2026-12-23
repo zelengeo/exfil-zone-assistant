@@ -1,4 +1,4 @@
-import { CalendarClock, ExternalLink, History, Info } from 'lucide-react';
+import { CalendarClock, ExternalLink, History } from 'lucide-react';
 
 import {
   LONGEST_COMPLETED_WIPE_DAYS,
@@ -12,9 +12,6 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-
-const OFFICIAL_STEAM_URL =
-  'https://store.steampowered.com/news/app/2719160/view/680768104678033317?l=english';
 
 const dateFormatter = new Intl.DateTimeFormat('en-US', {
   day: 'numeric',
@@ -48,17 +45,15 @@ function getOrdinal(value: number) {
 
 function getPeriodHeading(period: WipePeriod) {
   return period.kind === 'launch'
-    ? 'Public alpha launch'
-    : `${getOrdinal(period.ordinal)} wipe${period.ordinal === 5 ? ' — Season 6' : ''}`;
+    ? period.title
+    : `${getOrdinal(period.ordinal)} wipe — ${period.title}`;
 }
 
 function WipeDuration({ period, today }: { period: WipePeriod; today: string }) {
   const endDate = period.endDate ?? today;
   const state = getWipeDurationState(period.startDate, endDate);
   const isOverReference = state.status === 'past-reference';
-  const durationLabel = period.endDate
-    ? `${state.days} days until the next wipe`
-    : `${state.days} days in the current wipe period`;
+  const durationLabel = period.endDate ? 'Duration' : `Elapsed as of ${formatDate(today)}`;
 
   return (
     <div className="space-y-2">
@@ -69,7 +64,7 @@ function WipeDuration({ period, today }: { period: WipePeriod; today: string }) 
         </span>
       </div>
       <Progress
-        aria-label={durationLabel}
+        aria-label={`${durationLabel}, ${state.days} ${state.days === 1 ? 'day' : 'days'}`}
         aria-valuemax={state.referenceDays}
         aria-valuemin={0}
         aria-valuenow={Math.min(state.days, state.referenceDays)}
@@ -81,15 +76,16 @@ function WipeDuration({ period, today }: { period: WipePeriod; today: string }) 
       />
       {!period.endDate && isOverReference ? (
         <p className="text-xs leading-relaxed text-warn">
-          {state.overflowDays} days beyond the longest completed wipe-to-wipe period.
-          This is context, not a forecast.
+          {state.overflowDays} {state.overflowDays === 1 ? 'day' : 'days'} beyond the longest completed wipe-to-wipe period.
         </p>
       ) : null}
     </div>
   );
 }
 
-function WipeHistoryCard({ period, today }: { period: WipePeriod; today: string }) {
+function WipeCard({ period, today }: { period: WipePeriod; today: string }) {
+  const Heading = period.endDate ? 'h3' : 'h2';
+
   return (
     <Card
       className={cn(
@@ -100,7 +96,7 @@ function WipeHistoryCard({ period, today }: { period: WipePeriod; today: string 
       <CardHeader className="gap-3 border-b border-line-subtle pb-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <CardTitle className="font-display text-xl uppercase tracking-[0.06em] text-ink">
-            {getPeriodHeading(period)}
+            <Heading>{getPeriodHeading(period)}</Heading>
           </CardTitle>
           <Badge
             className={cn(
@@ -109,7 +105,7 @@ function WipeHistoryCard({ period, today }: { period: WipePeriod; today: string 
             )}
             variant="outline"
           >
-            {period.endDate ? 'Completed' : 'Current'}
+            {period.endDate ? 'Completed' : 'Current wipe'}
           </Badge>
         </div>
         <p className="font-mono text-xs uppercase tracking-[0.14em] text-ink-muted">
@@ -117,7 +113,7 @@ function WipeHistoryCard({ period, today }: { period: WipePeriod; today: string 
           {period.endDate ? ` — ${formatDate(period.endDate)}` : ' — present'}
         </p>
       </CardHeader>
-      <CardContent className="space-y-5 pt-5">
+      <CardContent className="space-y-5">
         <ul className="space-y-2 text-sm leading-relaxed text-ink-muted">
           {period.additions.map((highlight) => (
             <li className="flex gap-3" key={highlight}>
@@ -131,7 +127,12 @@ function WipeHistoryCard({ period, today }: { period: WipePeriod; today: string 
 
         <div className="flex flex-wrap gap-2">
           {period.sources.map((source) => (
-            <Button asChild className="min-h-11 rounded-none" key={source.url} variant="outline">
+            <Button
+              asChild
+              className="h-auto min-h-11 max-w-full rounded-none text-center whitespace-normal"
+              key={source.url}
+              variant="outline"
+            >
               <a href={source.url} rel="noreferrer" target="_blank">
                 {source.label}
                 <ExternalLink aria-hidden="true" />
@@ -146,74 +147,12 @@ function WipeHistoryCard({ period, today }: { period: WipePeriod; today: string 
 
 export default function WhenIsTheWipeGuide() {
   const today = toUtcIsoCalendarDate(new Date());
-  const newestFirst = [...WIPE_PERIODS].reverse();
+  const [current, ...history] = [...WIPE_PERIODS].reverse();
 
   return (
     <article className="mx-auto max-w-4xl space-y-12 text-ink">
-      <section
-        aria-labelledby="wipe-status-heading"
-        className="clip-shoulder border border-warn/50 bg-steel-2 p-5 sm:p-7"
-      >
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <Badge className="rounded-none border-warn/50 bg-warn/10 text-warn" variant="outline">
-            Developer target
-          </Badge>
-        </div>
-
-        <h2
-          className="font-display text-3xl uppercase tracking-[0.04em] text-ink sm:text-4xl"
-          id="wipe-status-heading"
-        >
-          Next wipe expected in early to mid December 2026
-        </h2>
-        <p className="mt-4 max-w-3xl text-base leading-relaxed text-ink-muted">
-          Caveman Studio is aiming to launch Operation Health Care in early to mid December.
-          The exact wipe day is still open and could move if testing takes longer. The studio
-          plans to publish full patch notes closer to the wipe.
-        </p>
-        <p className="mt-4 max-w-3xl text-base leading-relaxed text-ink-muted">
-          Friday, December 4 is the target for the Arena 3v3 closed beta on Quest and PCVR.
-          With that test planned to run through at least the weekend and Arena due to launch
-          with the wipe, the following week is a plausible guess within the studio’s window.
-        </p>
-        <p className="mt-4 max-w-3xl text-base leading-relaxed text-ink-muted">
-          The update focuses on third-party anti-cheat, item duplication and bug fixes. Players
-          can also expect winter scenery, a shared raid-start countdown and HUD indicators for
-          armor, helmet and visor condition.
-        </p>
-
-        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-          <Button asChild className="min-h-12 rounded-none bg-ember text-ink-inverse hover:bg-ember-bright">
-            <a href={OFFICIAL_STEAM_URL} rel="noreferrer" target="_blank">
-              Read the Steam announcement
-              <ExternalLink aria-hidden="true" />
-            </a>
-          </Button>
-        </div>
-      </section>
-
-      <section aria-labelledby="wipe-scope-heading" className="space-y-5">
-        <div className="flex items-center gap-3">
-          <Info aria-hidden="true" className="size-5 text-info" />
-          <h2
-            className="font-display text-2xl uppercase tracking-[0.06em] text-ink"
-            id="wipe-scope-heading"
-          >
-            What changed for PvE in Season 6?
-          </h2>
-        </div>
-        <Card className="rounded-none border-info/40 bg-info/5">
-          <CardContent className="space-y-3 pt-6 text-sm leading-relaxed text-ink-muted">
-            <p>
-              Season 6 kept PvE progression. Players at level 20+ can choose to wipe
-              through Rebirth and access a special store.
-            </p>
-            <p>
-              PvE task progress was recalculated for the new chains based on the number of tasks
-              completed for each vendor in Season 5.
-            </p>
-          </CardContent>
-        </Card>
+      <section aria-label="Current wipe">
+        <WipeCard period={current} today={today} />
       </section>
 
       <section aria-labelledby="wipe-history-heading" className="space-y-6">
@@ -224,19 +163,18 @@ export default function WhenIsTheWipeGuide() {
               className="font-display text-2xl uppercase tracking-[0.06em] text-ink"
               id="wipe-history-heading"
             >
-              Official wipe history
+              Wipe history
             </h2>
           </div>
           <p className="max-w-3xl text-sm leading-relaxed text-ink-muted">
-            Five numbered wipes are documented in official announcements. The public alpha launch
-            is included as the start of the first tracked progression period, not counted as a
-            numbered wipe.
+            The timeline starts with the public alpha launch. Numbering begins with the first
+            wipe on {formatDate(WIPE_PERIODS[1].startDate)}.
           </p>
         </div>
 
         <div className="grid gap-5">
-          {newestFirst.map((period) => (
-            <WipeHistoryCard key={period.id} period={period} today={today} />
+          {history.map((period) => (
+            <WipeCard key={period.id} period={period} today={today} />
           ))}
         </div>
 
@@ -244,8 +182,7 @@ export default function WhenIsTheWipeGuide() {
           <CalendarClock aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-info" />
           <p>
             The longest completed wipe-to-wipe period was {LONGEST_COMPLETED_WIPE_DAYS} days. The
-            progress bars compare elapsed time with that historical maximum; they are not countdowns
-            or predictions.
+            bars compare each period with that record. They don’t predict the next wipe date.
           </p>
         </div>
       </section>
@@ -258,10 +195,8 @@ export default function WhenIsTheWipeGuide() {
           How dates are reported
         </h2>
         <p className="text-sm leading-relaxed text-ink-muted">
-          This guide records the date each wipe actually shipped. Announced targets stay in the
-          source history when relevant, but they do not replace the release date: the second wipe
-          moved from its initial September 4 target to September 25, and the fourth moved forward
-          from April 23 to April 21.
+          Dates follow the release, even when the schedule changes. The second wipe moved
+          from September 4 to September 25, and the fourth moved from April 23 to April 21.
         </p>
       </section>
     </article>

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+    buildWipeTimeline,
     differenceInUtcCalendarDays,
     getWipeDurationState,
     LONGEST_COMPLETED_WIPE_DAYS,
@@ -12,8 +13,24 @@ describe('wipe timeline', () => {
             .filter((period) => period.endDate)
             .map((period) => differenceInUtcCalendarDays(period.startDate, period.endDate!));
 
-        expect(completedDurations).toEqual([126, 154, 88, 120, 155]);
+        expect(completedDurations).toEqual([126, 154, 88, 120, 155, 91]);
         expect(LONGEST_COMPLETED_WIPE_DAYS).toBe(155);
+    });
+
+    it('moves the previous wipe into history when the next release is added', () => {
+        expect(WIPE_PERIODS[5]).toMatchObject({ title: 'Season 6', ordinal: 5, endDate: '2026-12-23' });
+        expect(WIPE_PERIODS.filter(period => !period.endDate)).toEqual([
+            expect.objectContaining({
+                title: 'Operation Health Care', kind: 'wipe', ordinal: 6, startDate: '2026-12-23',
+            }),
+        ]);
+        expect(getWipeDurationState(WIPE_PERIODS[6].startDate, '2026-12-23').days).toBe(0);
+    });
+
+    it('rejects duplicate or out-of-order release dates', () => {
+        const [launch, first] = WIPE_PERIODS;
+        expect(() => buildWipeTimeline([launch, first, first])).toThrow('Duplicate wipe date');
+        expect(() => buildWipeTimeline([first, launch])).toThrow('precedes');
     });
 
     it('stays within the reference duration before the historical maximum', () => {

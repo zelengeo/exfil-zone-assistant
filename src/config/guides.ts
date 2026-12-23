@@ -18,13 +18,12 @@ export const guidesConfig: GuideMetadata[] = guideMetadataSchema.array().parse([
         publishedAt: '2026-09-24', updatedAt: '2026-09-24', featured: true,
     },
     {
-        slug: 'when-is-the-wipe', title: 'When is the Next Wipe?',
-        // description: 'Official wipe history, PvP and PvE scope, and the latest confirmed status.',
-        description: 'Caveman Studio is targeting early to mid December 2026 for the Operation Health Care wipe. See the Arena beta timing and previous wipe dates.',
+        slug: 'when-is-the-wipe', title: 'When Is the ExfilZone Wipe?',
+        description: 'The December 23, 2026 wipe brings Operation Health Care to ExfilZone. See what changes for PvP and PvE and how long past wipes lasted.',
         tags: ['getting-started', 'gameplay'],
         relatedSlugs: ['survival-damage-mechanics', 'combat-sim-usage', 'damage-model'],
-        difficulty: 'beginner', readTimeMinutes: 5, author: 'pogapwnz',
-        publishedAt: '2025-07-08', updatedAt: '2026-11-29', featured: true,
+        difficulty: 'beginner', readTimeMinutes: 2, author: 'pogapwnz',
+        publishedAt: '2025-07-08', updatedAt: '2026-12-23', featured: true,
     },
     {
         slug: 'survival-damage-mechanics', title: 'Survival & Damage Mechanics',
