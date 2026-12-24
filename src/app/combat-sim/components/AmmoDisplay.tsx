@@ -26,11 +26,11 @@ export function ammoFigures(ammo: Ammunition) {
         penetration: ammo.stats.penetration,
         damage: ammo.stats.damage,
         /**
-         * What the round still delivers when the plate stops it, as a percentage of its damage.
+         * The ammo term only. Stopped damage also depends on the zone and the stop factor.
          * Through `bluntDamageScale` rather than off the row, because nine rounds publish a zero
          * the game does not have — printing "0% if stopped" over a sim that used another number.
          */
-        blunt: Math.round(bluntDamageScale(ammo) * 100),
+        blunt: Math.round(bluntDamageScale(ammo) * 1000) / 10,
     };
 }
 
@@ -101,7 +101,7 @@ export function AmmoRow({ ammo, selected, onSelect, isBestPenetration, isBestDam
                     {ammo.name}
                 </span>
                 <span className="block micro-label text-ink-700 mt-0.5">
-                    {blunt}% if stopped
+                    {blunt}% blunt scale
                 </span>
             </span>
 

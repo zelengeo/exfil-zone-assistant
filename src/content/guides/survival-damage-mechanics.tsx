@@ -146,8 +146,9 @@ export default function SurvivalDamageGuide() {
                         <p className="text-ink-300">
                             Head or upper chest at zero kills. A destroyed lower chest, arm or leg
                             does not kill by itself. Any damage that overflows that exhausted pool
-                            drains all seven current pools proportionally; repeated hits on the same
-                            destroyed limb therefore keep hurting the rest of the body.
+                            scales with the part hit and spreads in proportion to the health left
+                            in each other pool. Further hits on the destroyed part pass their entire
+                            damage into that calculation.
                         </p>
                         <p className="text-sm text-ink-500">
                             The exact hit count is never universal. Round, range, build firing power,
@@ -162,16 +163,10 @@ export default function SurvivalDamageGuide() {
                         <div className="space-y-2">
                             <h3 className="font-semibold text-ink-100">How to read the simulator</h3>
                             <p className="text-sm leading-relaxed text-ink-400">
-                                For head and upper-chest shots, the simulator uses that vital
-                                pool&rsquo;s real HP. For every non-vital zone, it subtracts damage
-                                from one pooled{' '}
-                                <span className="font-mono tabular text-ink-300">
-                                    {TOTAL_HP} HP
-                                </span>{' '}
-                                budget instead. It does not reproduce the game&rsquo;s seven-pool
-                                overflow redistribution or its final sub-0.5 HP snap, so a limb
-                                result is a damage-budget estimate rather than an exact destroyed-limb
-                                simulation.
+                                The simulator tracks seven pools. With 20 HP left in a thigh, a
+                                40-damage hit spends 20 there and spreads another 14 across the body.
+                                The same hit on an arm with 20 HP left spreads 25. After redistribution
+                                the simulator rounds pools below half an HP down to zero.
                             </p>
                         </div>
                     </div>
@@ -347,8 +342,8 @@ export default function SurvivalDamageGuide() {
                     <p className="text-sm leading-relaxed text-ink-300">
                         Limb targeting is a scenario choice, not a four-shot rule. If the selected
                         armour leaves a limb open, compare that zone against the protected torso at
-                        the range and durability you expect, then treat the simulator&rsquo;s non-vital
-                        result as the pooled estimate described above.
+                        the range and durability you expect. Check the HP change on each shot
+                        to see when damage starts spreading.
                     </p>
                 </div>
             </section>

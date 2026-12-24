@@ -108,10 +108,8 @@ function LadderRow({ label, children }: { label: string; children: React.ReactNo
  * toward the kill, the plate column is progress toward the plate no longer helping. A round being
  * stopped is still winning if the second column is large.
  *
- * The rest - what was left standing after the shot, and how close the penetration roll was - is one
- * tap away per row rather than four more columns. `remainingHp` is the **whole body's** pool, not
- * this bone's: a limb kill drains all 440, which is what makes a forearm cost nineteen rounds and
- * is invisible unless the panel says so.
+ * Show net HP lost after overflow and overkill. The linked inspector explains
+ * incoming damage, which is listed separately in the popover.
  */
 function ShotLadder({ shots, zone, loadout, range }: {
     shots: ShotResultWithLeftovers[];
@@ -129,8 +127,8 @@ function ShotLadder({ shots, zone, loadout, range }: {
                 <p className="eyebrow">Shot by shot</p>
                 <PanelNote label="the shot ladder">
                     <p>
-                        Each row is one round: what it took off this bone&rsquo;s health, and what it took
-                        off the plate. Tap a row for what was left standing afterwards.
+                        HP shows total health lost after the hit spreads or a vital part runs
+                        out of health. Tap a row for the incoming damage and the remaining HP.
                     </p>
                     <p>
                         Penetration is <em>rolled</em> per shot in game. This ladder takes the likelier
@@ -159,10 +157,12 @@ function ShotLadder({ shots, zone, loadout, range }: {
                                 <span className="w-full grid grid-cols-[1.5rem_3rem_3rem_minmax(0,1fr)] items-center gap-2 py-1.5 hover:bg-steel-750 transition-colors">
                                     <span className="micro-label text-ink-700 text-right">{index + 1}</span>
                                     <span className="font-mono tabular text-sm text-ink-100 text-right">
-                                        {shot.damageToBodyPart.toFixed(0)}
+                                        {((index ? shots[index - 1].remainingHp : TOTAL_HP) - shot.remainingHp).toFixed(0)}
                                     </span>
                                     <span className="font-mono tabular text-sm text-ink-400 text-right">
-                                        {zone.armour ? shot.damageToArmor.toFixed(0) : '—'}
+                                        {zone.armour ? ((index ? shots[index - 1].remainingArmorDurability
+                                            : zone.armour.condition * zone.armour.item.stats.maxDurability)
+                                            - shot.remainingArmorDurability).toFixed(0) : '—'}
                                     </span>
                                     <span
                                         className={cn(
@@ -181,6 +181,9 @@ function ShotLadder({ shots, zone, loadout, range }: {
                                     {shot.isPenetrating ? 'went through' : 'stopped by the plate'}
                                 </p>
                                 <dl className="space-y-1">
+                                    <LadderRow label="Damage before HP limits">
+                                        {shot.damageToBodyPart.toFixed(1)}
+                                    </LadderRow>
                                     <LadderRow label="Body HP left">
                                         {Math.max(0, Math.round(shot.remainingHp))} of {TOTAL_HP}
                                     </LadderRow>
@@ -337,9 +340,7 @@ export default function ZoneReadout({ outcome, loadout, range, onShowAll, classN
                 </div>
             </div>
 
-            {/* The arithmetic, but only where it is exact. On an armoured hit firing power applies
-                twice and a penetration or blunt scalar sits in the middle, so a three-line chain
-                would be a simplification presented as a derivation. */}
+            {/* Covered shots also need the plate condition and the branch scalar. */}
             <div className="p-4">
                 <p className="eyebrow mb-2">Where {perHit.toFixed(0)} comes from</p>
                 {zone.armour ? (

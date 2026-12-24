@@ -1,9 +1,8 @@
 /**
  * Effective damage for the combat simulator: armour durability, penetration and blunt damage.
  *
- * This follows the decompiled model in the extraction repo's docs/DAMAGE_MODEL.md §3-§7 rather
- * than a fit to measurements - `ProcessDamageReceived` and `GetDamagePostGearProtection` are read
- * out of the shipped binary. The order the game works in, and the order below:
+ * Steam 1.8.0.0. The historical gear equations are in extraction docs/DAMAGE_MODEL.md.
+ * For the current firing power, stop and wear checks see docs/RAID_DAMAGE_1800.md there.
  *
  *   damage   = ammo damage at range                     (DamageOverDistance)
  *   base     = damage x body-part multiplier x firePower
@@ -12,32 +11,32 @@
  *   delta    = armour - pen
  *   through  = dur <= 0 ? always : penetrationChanceCurve(delta) >= roll
  *   body     = base x (through ? penDamageCurve(max(delta,-2))
- *                              : bluntDamageScalar x ammo.bluntDamageScale) x firePower
+ *                              : bluntDamageScalar x ammo.bluntDamageScale x 1.25)
  *   armourHP = base x durabilityDamageScalar x (through ? penDurScale : bluntDurScale)
- *
- * Two traps that cost the previous version its accuracy: firePower is applied TWICE on a hit the
- * armour covers and once on a bare one, and the armour is billed from the same `base` as the body -
- * including the body-part multiplier - using the durability it had BEFORE the bullet landed.
  *
  * Not modelled: `PenetrationUsed` (penetration spent on surfaces the bullet already passed
  * through), the per-shot random seed, bleeding, and a vest's directional ProtectionAngle wedge -
  * so an armoured zone is treated as covering every angle. See docs/ARMOR_PENETRATION_AUDIT.md.
  */
-import {TOTAL_HP} from "@/lib/protection/bodyModel";
+import { applyBodyDamage, isDead, totalHealth } from './health';
+import {PART_HP, TOTAL_HP} from "@/lib/protection/bodyModel";
 import {
     CombatSimulationResult,
     RANGE_VALUES, ShotResult, ShotResultWithLeftovers
 } from "@/app/combat-sim/utils/types";
 import {AmmoProperties, ArmorProperties, CurvePoint} from "@/types/items";
 
-/** The bone that was hit, as the shot loop needs it. Comes off `resolveBone` via `target-model`. */
+// Fitted to vest stops. The same value also occurs on the training doll.
+// Keep it off penetration and durability. Headgear still needs separate checks.
+export const STOPPED_DAMAGE_FACTOR = 1.25;
+
+function stoppedScalar(ammo: AmmoProperties, armor: ArmorProperties): number {
+    return ammo.bluntDamageScale * armor.bluntDamageScalar * STOPPED_DAMAGE_FACTOR;
+}
+
 interface HitPart {
-    /** `BodyPartDamageScalar` for the bone. One scalar, whatever the part's remaining HP. */
+    bone: string;
     scalar: number;
-    /** The pool this bone drains. */
-    maxHealth: number;
-    /** At zero this one kills; everything else is a crippled limb. */
-    vital: boolean;
 }
 
 /**
@@ -46,11 +45,6 @@ interface HitPart {
  * Deterministic: every shot takes the MORE LIKELY of penetrate/blunt rather than rolling. That is
  * not an average - near a 50 % penetration chance the two branches are far apart and the true
  * expected damage sits between them, so shots-to-kill is a modal figure, not a mean.
- *
- * `part` used to be a zone id into a hand-authored table that carried a second, lower multiplier
- * for a limb already at zero HP. Nothing in the decompiled model has one: `GetBodyPartDetail`
- * resolves a bone to a detail and `BodyPartDamageScalar` gives that detail one number. See the
- * header of `target-model.ts`.
  */
 function simulateCombat(
     ammo: AmmoProperties,
@@ -60,16 +54,9 @@ function simulateCombat(
     range: number,
 ): CombatSimulationResult {
     const shots: ShotResultWithLeftovers[] = [];
-    let currentBodyPartHP = part.maxHealth;
-    let currentBodyHP = TOTAL_HP;
+    let health = PART_HP;
     let currentArmorDurability = armor?.currentDurability || 0;
-    let totalDamageDealt = 0;
-    let shotsToKill = 0;
-
-
-    while ((part.vital ? currentBodyPartHP > 0 : currentBodyHP > 0) && shotsToKill < 99) { // Safety limit
-        shotsToKill++;
-
+    while (!isDead(health) && shots.length < 99) {
         const shotResult = calculateShotDamage(
             ammo,
             armor,
@@ -81,10 +68,7 @@ function simulateCombat(
             false,
         );
 
-        // Apply damage to body part
-        currentBodyPartHP = Math.max(0, currentBodyPartHP - shotResult.damageToBodyPart);
-        currentBodyHP -= shotResult.damageToBodyPart;
-        totalDamageDealt += shotResult.damageToBodyPart;
+        health = applyBodyDamage(health, part.bone, shotResult.damageToBodyPart);
 
         // Apply damage to armor durability
         if (armor && currentArmorDurability > 0) {
@@ -92,13 +76,13 @@ function simulateCombat(
             currentArmorDurability = Math.max(0, currentArmorDurability - actualArmorDamage);
         }
 
-        shots.push(extendShotResult(shotResult, currentArmorDurability, currentBodyHP));
+        shots.push(extendShotResult(shotResult, currentArmorDurability, totalHealth(health)));
     }
 
     return {
-        shotsToKill,
+        shotsToKill: shots.length,
         finalArmorDurability: currentArmorDurability,
-        totalDamageDealt,
+        totalDamageDealt: TOTAL_HP - totalHealth(health),
         shots
     };
 }
@@ -182,15 +166,9 @@ function calculateShotDamage(
             armor.penetrationDamageScalarCurve, rangePenetration, effectiveArmorClass);
         damageToArmor *= ammo.protectionGearPenetratedDamageScale;
     } else {
-        damageToBodyPart *= ammo.bluntDamageScale * armor.bluntDamageScalar;
+        damageToBodyPart *= stoppedScalar(ammo, armor);
         damageToArmor *= ammo.protectionGearBluntDamageScale;
     }
-
-    // Firing power a second time. `GetDamagePostGearProtection` applied it once before handing the
-    // hit over, and `ProcessDamageReceived` multiplies its own damage scale by it again - so a hit
-    // the armour covers is scaled twice and a bare hit only once. The armour's durability loss is
-    // NOT scaled again; it is billed from BaseDamage, which carries the single earlier factor.
-    damageToBodyPart *= firePower;
 
     return {
         isPenetrating,
@@ -354,18 +332,8 @@ function applyRangePenetrationFalloff(
 }
 
 /**
- * The weapon's firing-power factor on DAMAGE. `0.9 + 0.2 * FiringPower`, read out of
- * `GetDamagePostGearProtection` and `ProcessDamageReceived`, which each apply it once.
- *
- * This replaces a fitted `1 - (0.5 - fp)/4.479`. That divisor sat between this expression and its
- * square, which is exactly what fitting a single curve to a mix of armoured and unarmoured
- * observations produces - the armoured ones are scaled twice. The old note blaming the mismatch on
- * "some mistake at armor damage reduction part" was half right: the armour side was wrong too, but
- * the doubling is why one factor could never fit both cases.
- *
- * There is deliberately no firing-power term on PENETRATION. `ProcessDamageReceived` never touches
- * the round's penetration with it; the only thing subtracted there is `PenetrationUsed`, the
- * penetration already spent on surfaces the bullet passed through, which we do not model.
+ * Apply once to base damage. Steam 27626852 penetrations disagree with the older
+ * second multiplication. Firing power does not change penetration.
  */
 function firePowerScalar(firingPower: number): number {
     return 0.9 + 0.2 * firingPower;
@@ -437,7 +405,7 @@ function effectiveArmorClass(
  * chance the two are far apart and the honest answer is that the game rolls.
  */
 export interface ShotBranch {
-    /** What multiplies `baseDamage` on this branch, before firing power lands a second time. */
+    /** What multiplies `baseDamage` on this branch. */
     scalar: number;
     damage: number;
     durabilityLoss: number;
@@ -517,7 +485,7 @@ function explainShot(
             scalar: through
                 ? getPenetrationDamageScalar(
                     armor.penetrationDamageScalarCurve, rangePenetration, effective)
-                : ammo.bluntDamageScale * armor.bluntDamageScalar,
+                : stoppedScalar(ammo, armor),
             damage: shot.damageToBodyPart,
             durabilityLoss: shot.damageToArmor,
         };

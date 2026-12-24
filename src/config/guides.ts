@@ -31,7 +31,7 @@ export const guidesConfig: GuideMetadata[] = guideMetadataSchema.array().parse([
         tags: ['getting-started', 'gameplay'],
         relatedSlugs: ['damage-model', 'combat-sim-usage', 'when-is-the-wipe'],
         difficulty: 'beginner', readTimeMinutes: 4, author: 'pogapwnz',
-        publishedAt: '2025-06-15', updatedAt: '2026-09-06', featured: true,
+        publishedAt: '2025-06-15', updatedAt: '2026-12-24', featured: true,
         ogImageUrl: '/og/og-image-guide-survival.jpg',
     },
     {
@@ -58,7 +58,7 @@ export const guidesConfig: GuideMetadata[] = guideMetadataSchema.array().parse([
         tags: ['combat', 'equipment'],
         relatedSlugs: ['armor-penetration-guide', 'ammo-selection-beginners', '1-7-0-0-changes'],
         difficulty: 'advanced', readTimeMinutes: 6, author: 'pogapwnz',
-        publishedAt: '2026-09-06', updatedAt: '2026-11-07', featured: false,
+        publishedAt: '2026-09-06', updatedAt: '2026-12-24', featured: false,
         ogImageUrl: '/og/og-image-guide-damage.jpg',
     },
     {

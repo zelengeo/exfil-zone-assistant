@@ -22,14 +22,10 @@ every zone and produces everything the page draws.
 Read the comments in `damage-calculations.ts` before changing any of it — they cite the decompiled
 functions each rule came from. The parts that have cost time:
 
-- **Firing power is `0.9 + 0.2 * fp`, applied once on a bare hit and twice on a covered one.**
-  `GetDamagePostGearProtection` applies it before offering the hit to any gear, and
-  `ProcessDamageReceived` applies it again to its own damage scale — so armour that covers a hit
-  costs it `fp` a second time, and the plate's durability loss carries only the first. That
-  asymmetry is why the old fitted single curve could never match both armoured and unarmoured
-  observations at once: its divisor sat between `0.9 + 0.2·fp` and its square. Confirmed by the
-  2026-09-05 capture (extraction repo, `docs/DAMAGE_MODEL.md` §7.1) — do not "simplify" it back to
-  one multiplication.
+- **Steam 1.8 applies firing power once** to base damage for body and gear.
+  Earlier builds applied it twice on covered body hits. December raid comparisons supersede
+  the September capture for this patch. Stopped body damage carries a separate 1.25 factor,
+  inferred from vest hits. See extraction `docs/RAID_DAMAGE_1800.md` for assumptions and checks.
 - **A part's `firingPowerModifier` is worth `1/0.2` to the sim.** `GetAttachmentModifiers` divides
   it before the consumer multiplies by 0.2, so `src/lib/gunsmith/assembly.ts` divides too. Adding it
   at face value under-counts every attachment fivefold, and does it invisibly, because the display
@@ -155,8 +151,8 @@ of it.
   for a four-way overlay and wrong the moment the picture showed one loadout. The ramp's worst rung
   covers everything from ten rounds to the ninety-nine-shot safety limit, so it could not tell a
   fight from a decision to disengage — and printing no figure broke the rule `armorClassScale`
-  binds every other surface to. **Never a merged figure:** a calf and a thigh carry different HP
-  pools and different scalars, so one "leg" number would be invented rather than measured. Clutter
+  binds every other surface to. **Never a merged figure:** a calf and a thigh share an HP
+  pool but have different damage and overflow scalars, so one "leg" number would be invented rather than measured. Clutter
   is handled in `BodyViewer` — a projected-radius floor and a greedy vertical de-collision pass —
   not by combining zones. `∞` is drawn hollow, because "never" is a different fact from "eventually".
 - **The camera preset row is gone.** A cosmetic `front | back | left | right` group sat directly
@@ -199,9 +195,9 @@ Everything else about a shot is one tap away on the row rather than four more co
 standing, the class the plate was rating when the round met it, and how close the penetration roll
 was. Three things there are easy to misread and are labelled to prevent it:
 
-- **`remainingHp` is the whole body's pool, not the bone's.** A limb kill drains all 440 HP, which
-  is the entire reason a forearm costs nineteen rounds where the chest costs two. Invisible unless
-  the popover says "of 440", so it does.
+- **`remainingHp` sums seven pools.** Aimed shots and spray share `health.ts`.
+  Only excess over a non-vital pool scales and spreads to the other pools by current HP.
+  The HP column shows the net change. The inspector explains the incoming hit before overflow.
 - **`effectiveArmorClass` is per shot, and it falls.** Durability scales the class itself rather
   than merely running out, so a class 6 plate at 12% durability rates 2.76, and 2.31 one round
   later. That is why the penetration figure moves down the ladder, and it is unreadable from the

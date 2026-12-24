@@ -1,13 +1,6 @@
 /**
  * The shot model, pinned at the points where it has been wrong before.
  *
- * Two of these are regression bars rather than fresh checks. Firing power is `0.9 + 0.2 * fp`,
- * applied once on a bare hit and **twice** on one the armour covers — `GetDamagePostGearProtection`
- * before the gear sees it, `ProcessDamageReceived` again on its own scale — replacing a single
- * fitted curve that could match neither case; and the penetration damage scalar is looked up on
- * `armourClass - penetration` clamped at -2, replacing a clamp at 0 that truncated the whole region
- * where good ammo beats good armour.
- *
  * Everything runs with `applyRandom` off and the penetration roll overridden, so a failure here is
  * the model changing rather than a die landing differently.
  *
@@ -16,7 +9,7 @@
  * and past point blank it supplies the damage outright rather than scaling the round's own figure.
  */
 import { describe, expect, it } from 'vitest';
-import { calculateShotDamage, explainShot } from '@/app/combat-sim/utils/damage-calculations';
+import { calculateShotDamage, explainShot, simulateCombat } from '@/app/combat-sim/utils/damage-calculations';
 import { CALIBERS, type AmmoProperties, type ArmorProperties, type CurvePoint } from '@/types/items';
 
 /** A straight line between the given points — enough to make a lookup predictable. */
@@ -90,7 +83,6 @@ describe('an unarmoured hit at point blank', () => {
     });
 
     it('applies firing power once, as 0.9 + 0.2 * fp', () => {
-        // Once, because nothing covered the hit. The covered case is twice - see below.
         const shot = calculateShotDamage(ammo(), null, null, 1, 1, 0);
 
         expect(shot.damageToBodyPart).toBeCloseTo(110);
@@ -157,24 +149,41 @@ describe('an armoured hit', () => {
         expect(shoot(false).damageToBodyPart).toBeLessThan(unarmoured().damageToBodyPart);
     });
 
-    it('applies firing power a second time, and only to the body', () => {
-        /*
-         * The rule that reads like a bug and is not: `GetDamagePostGearProtection` scales by
-         * firing power before offering the hit to any gear, and `ProcessDamageReceived` scales its
-         * own damage figure by it again. So a covered hit carries `fp` squared while the plate's
-         * durability loss - billed from the same BaseDamage - carries it once.
-         *
-         * At fp 1 the scalar is 1.1. The plate here is transparent (scalar 1 at every lookup, no
-         * durability curve), so the only thing between 100 damage and the result is the exponent.
-         */
+    it('applies power once to a penetration and its wear', () => {
         const plate = armor({
             penetrationDamageScalarCurve: linear([[-2, 1], [10, 1]]),
             durabilityDamageScalar: 1,
         });
         const shot = calculateShotDamage(ammo(), plate, 100, 1, 1, 0, true);
 
-        expect(shot.damageToBodyPart).toBeCloseTo(100 * 1.1 * 1.1);
+        expect(shot.damageToBodyPart).toBeCloseTo(100 * 1.1);
         expect(shot.damageToArmor).toBeCloseTo(100 * 1.1);
+    });
+
+    it('matches the 5.56 FMJ Soft Armor stop without increasing wear', () => {
+        const round = ammo({ damage: 62, bluntDamageScale: 0.172, protectionGearBluntDamageScale: 0.435 });
+        const vest = armor({ durabilityDamageScalar: 0.7, bluntDamageScalar: 0.7 });
+        const shot = calculateShotDamage(round, vest, 100, 0.65, 1, 0, false);
+        expect(shot.damageToBodyPart).toBeCloseTo(9.610931, 4);
+        expect(shot.damageToArmor).toBeCloseTo(19.445366, 4);
+        expect(explainShot(round, vest, 100, 0.65, 1, 0).armour!.stopped.scalar)
+            .toBeCloseTo(0.172 * 0.7 * 1.25);
+    });
+
+    it('matches the incoming MK318 upper-chest penetration at 103%', () => {
+        const round = ammo({ damage: 56, protectionGearPenetratedDamageScale: 0.675 });
+        const vest = armor({ armorClass: 2, durabilityDamageScalar: 0.45 });
+        const shot = calculateShotDamage(round, vest, 70, 0.65, 1, 0, true);
+        expect(shot.damageToBodyPart).toBeCloseTo(57.68, 4);
+        expect(shot.damageToArmor).toBeCloseTo(17.520302, 4);
+    });
+
+    it('matches the 101% MP5 and JPC lower-chest scenario', () => {
+        const round = ammo({ damage: 58, bluntDamageScale: 0.147, protectionGearBluntDamageScale: 0.379 });
+        const vest = armor({ durabilityDamageScalar: 0.25, bluntDamageScalar: 0.5 });
+        const shot = calculateShotDamage(round, vest, 90.276123, 0.55, 0.8, 0, false);
+        expect(shot.damageToBodyPart).toBeCloseTo(4.305634, 4);
+        expect(shot.damageToArmor).toBeCloseTo(4.440361, 4);
     });
 
     it('explains the same shot it resolves', () => {
@@ -211,4 +220,12 @@ describe('an armoured hit', () => {
 
         expect(outclassed.damageToBodyPart).toBeGreaterThan(parity.damageToBodyPart);
     });
+});
+
+it('uses the depleted pool in subsequent aimed shots', () => {
+    const run = (bone: string) => simulateCombat(ammo(), null, 0.5, { bone, scalar: 0.7 }, 0);
+    const arm = run('upperarm_l');
+    expect(arm.shots[0].remainingHp).toBeCloseTo(440 - 60 - 10 * 1.25);
+    expect(arm.shots[1].remainingHp).toBeCloseTo(440 - 60 - 80 * 1.25);
+    expect(arm.shotsToKill).toBeLessThan(run('thigh_l').shotsToKill);
 });

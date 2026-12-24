@@ -81,7 +81,7 @@ function outcomeFor(
         ammoProperties(ammo),
         armorProperties(zone.armour),
         loadout.build.sim.firingPower,
-        { scalar: zone.scalar, maxHealth: zone.maxHealth, vital: zone.vital },
+        zone,
         range,
     );
 

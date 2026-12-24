@@ -13,7 +13,7 @@ import { useFetchItems } from '@/hooks/useFetchItems';
 import { resolveBone } from '@/lib/protection/bodyModel';
 import { armorClassLabel } from '@/lib/protection/armorClassScale';
 import type { Ammunition, Armor, Item } from '@/types/items';
-import { explainShot, type ShotExplanation } from '../utils/damage-calculations';
+import { STOPPED_DAMAGE_FACTOR, explainShot, type ShotExplanation } from '../utils/damage-calculations';
 import { ammoProperties } from '../utils/props';
 import { LABEL_OF_BONE } from '../utils/target-model';
 import { isAmmunition, isArmor, RANGE_VALUES } from '../utils/types';
@@ -76,9 +76,8 @@ const displayFromFp = (fp: number): number => 90 + 20 * fp;
 /**
  * What the page opens on when no link seeds it.
  *
- * Not arbitrary: this is the pairing the 2026-09-05 in-game capture used, so the figures a reader
- * meets first are ones that were checked against the game. It is also the case the guide's own
- * prose leans on — the 6B45 rates its chest class 5 and its pelvis class 4 under one class-5 badge,
+ * The historical September pairing still illustrates coverage differences.
+ * The 6B45 rates its chest class 5 and its pelvis class 4 under one class-5 badge,
  * so tapping between those two bones demonstrates the zone-not-badge rule in a single tap.
  */
 const DEFAULT_ROUND = 'ammo-556x45-tracerv2';
@@ -427,7 +426,7 @@ function Inspector() {
                     <span className="min-w-0 flex-1">
                         <span className="block text-sm text-ink-100 truncate">{round.name}</span>
                         <span className="block micro-label text-ink-700 mt-0.5">
-                            {figures.damage} damage &middot; {figures.blunt}% if stopped
+                            {figures.damage} damage &middot; {figures.blunt}% round blunt scale
                         </span>
                     </span>
                     <ClassLadder value={figures.penetration} size="sm" className="shrink-0" />
@@ -653,7 +652,7 @@ function Inspector() {
                         {([
                             [
                                 'stopped', 'Stopped', armour.stopped, 1 - armour.penetrationChance,
-                                `${figures.blunt}% (round) × ${Math.round(zone.blunt * 100)}% (this zone)`,
+                                `${figures.blunt}% (round) × ${Math.round(zone.blunt * 100)}% (this zone) × ${STOPPED_DAMAGE_FACTOR} (stop)`,
                             ],
                             [
                                 'through', 'Goes through', armour.through, armour.penetrationChance,
@@ -680,7 +679,7 @@ function Inspector() {
                                     <span className="text-ink-600 text-sm ml-1">HP</span>
                                 </p>
                                 <p className="mt-1 font-mono text-xs text-ink-600 break-words">
-                                    {fmt(explanation.baseDamage)} × {fmt(data.scalar, 3)} × {fmt(explanation.firePower, 3)}
+                                    {fmt(explanation.baseDamage)} × {fmt(data.scalar, 4)}
                                 </p>
                                 <p className="mt-1 text-xs text-ink-500">scalar from {source}</p>
                                 <p className="mt-3 pt-3 border-t border-line-800 font-mono tabular text-sm text-ink-200">
@@ -695,7 +694,7 @@ function Inspector() {
                 <p className="mt-4 text-sm text-ink-500">
                     The same round on bare flesh here does{' '}
                     <span className="font-mono tabular text-ink-200">{fmt(explanation.bareDamage)}</span> HP.
-                    {armour && ' A hit the armour covers is scaled by firing power twice; a bare one, once.'}
+                    {armour && ' The base damage already includes firing power.'}
                 </p>
             </div>
 

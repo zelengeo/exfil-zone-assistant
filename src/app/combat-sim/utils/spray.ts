@@ -30,9 +30,10 @@
  * Movement, leaning, and the second and third bursts after a reset are not modelled.
  */
 
-import { segment, type Capsule } from '@/lib/protection/bodyModel';
+import { PART_HP, segment, type Capsule } from '@/lib/protection/bodyModel';
 import { offsetAt, simulateRecoil, spreadRadiusPerMetre } from '@/lib/gunsmith/recoil';
 import type { Ammunition, RecoilParameters } from '@/types/items';
+import { applyBodyDamage, isDead } from './health';
 import { calculateShotDamage } from './damage-calculations';
 import { ammoProperties, armorProperties } from './props';
 import { HEAD_CAPSULE, ZONE_GROUPS, type TargetModel, type TargetZone, type ZoneGroup } from './target-model';
@@ -193,9 +194,8 @@ export function estimateSpray({
 
     for (let seed = 1; seed <= SEEDS; seed++) {
         const random = rng(seed);
-        const health = new Map<string, number>();
+        let health = PART_HP;
         const durability = new Map<string, number>();
-        let pool = target.totalHealth;
         let down = false;
 
         for (let i = 0; i < MAX_ROUNDS; i++) {
@@ -235,11 +235,8 @@ export function estimateSpray({
 
             if (props) durability.set(gearKey, Math.max(0, current - result.damageToArmor));
 
-            const remaining = (health.get(zone.part) ?? zone.maxHealth) - result.damageToBodyPart;
-            health.set(zone.part, Math.max(0, remaining));
-            pool -= result.damageToBodyPart;
-
-            if ((zone.vital && remaining <= 0) || pool <= 0) {
+            health = applyBodyDamage(health, zone.bone, result.damageToBodyPart);
+            if (isDead(health)) {
                 down = true;
                 downs += 1;
                 roundsToDown += i + 1;

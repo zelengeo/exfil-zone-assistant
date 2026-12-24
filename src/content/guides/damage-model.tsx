@@ -32,7 +32,7 @@ const CHAIN = [
     ['armour', 'zone class × effectiveness(1 − durability ÷ max)'],
     ['gap', 'armour − pen'],
     ['through', 'durability ≤ 0 ? always : PenetrationChanceCurve(gap) ≥ roll'],
-    ['body', 'base × (through ? PenetrationDamageScalarCurve(max(gap, −2)) : blunt × zone blunt) × firing power'],
+    ['body', 'base × (through ? PenetrationDamageScalarCurve(max(gap, −2)) : blunt × zone blunt × 1.25)'],
     ['plate', 'base × durability scalar × (through ? penetrated : blunt) durability scale'],
 ] as const;
 
@@ -72,8 +72,8 @@ export default function DamageModelGuide() {
                     below, read the result in plain words, then follow each step if you want to.
                 </p>
                 <p className="text-sm text-ink-500">
-                    The rules are read out of the game itself, not fitted to testing, and the figures
-                    are the simulator&rsquo;s own. Where the game rolls, this page prints the chance
+                    The simulator combines game data with raid measurements. Where the game
+                    rolls for penetration, this page shows the chance
                     and both outcomes.
                 </p>
             </section>
@@ -121,17 +121,15 @@ export default function DamageModelGuide() {
                     </Takeaway>
                     <Takeaway icon={<Wrench size={18} />} title="Firing power barely matters, and never for penetration">
                         <p>
-                            A 105% gun does 5% more damage on a bare hit and about 10% more on a covered
-                            one. It does not push a round through anything a 100% gun would not. Of
+                            A 105% gun deals 5% more damage than a 100% gun on the same hit,
+                            with or without armour. Both have the same penetration chance. Of
                             the six gunsmith figures, this is the only one that reaches the model.
                         </p>
                     </Takeaway>
                     <Takeaway icon={<Dices size={18} />} title="A bounce is small, a penetration is big">
                         <p>
-                            On most vests a stopped round does 1&ndash;7 damage and a penetrating one
-                            18&ndash;60, an order of magnitude apart. You never need a precise reading
-                            to tell which happened. Full damage <em>and</em> no durability lost means
-                            the gear never covered the hit at all.
+                            A stop usually costs less HP than a penetration. Both can wear
+                            down the plate. A single damage number alone cannot tell you which happened.
                         </p>
                     </Takeaway>
                 </div>
@@ -170,11 +168,8 @@ export default function DamageModelGuide() {
                         </p>
                         <Formula>factor = 0.9 + 0.2 × firing power</Formula>
                         <p className="text-sm text-ink-500">
-                            The percentage on the bench is that factor, times 100: a gun reading 105% is
-                            a factor of 1.05. Which is why the inspector asks for the percentage &mdash;
-                            it is the number you can actually see in game. A hit the armour covers is
-                            scaled by it twice, once before the gear sees the hit and once inside the
-                            armour code; a bare hit once.
+                            A bench reading of 105% means a factor of 1.05. The base damage includes
+                            it once, before the armour check.
                         </p>
                     </div>
 
@@ -182,8 +177,8 @@ export default function DamageModelGuide() {
                         <h3 className="text-xl text-ink-100">3. Where it landed</h3>
                         <p className="text-ink-300">
                             Every bone carries one multiplier, and the game applies it before any armour
-                            is consulted. There is no separate, lower multiplier for a limb already at
-                            zero HP &mdash; a destroyed leg takes exactly what an intact one does.
+                            is consulted. Damage that exceeds the remaining HP takes a separate
+                            step after the armour check.
                         </p>
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-sm">
                             {[
@@ -199,10 +194,10 @@ export default function DamageModelGuide() {
                             ))}
                         </div>
                         <p className="text-sm text-ink-500">
-                            Hands and feet have no entry of their own; a recorded foot hit behaves as a
-                            calf hit. Only the head and the upper chest are fatal at zero &mdash;
-                            everything else is a crippled limb, though the damage still comes out of one
-                            shared 440 HP body.
+                            Losing the last HP in the head or upper chest is fatal. For other parts,
+                            excess damage spreads in proportion to the HP left in each pool. Multiply
+                            the excess by 1.25 for an arm, 1.4 for lower chest, 0.7 for a thigh or
+                            0.85 for a calf. The inspector shows damage before that step.
                         </p>
                     </div>
 
@@ -245,9 +240,9 @@ export default function DamageModelGuide() {
                             gives full damage, and there is no reward past that.
                         </p>
                         <p className="text-ink-300">
-                            <strong className="text-ink-100">Stopped:</strong> two multipliers, both small
-                            &mdash; the round&rsquo;s own blunt scale, and the blunt scale of the zone it
-                            hit. On a class 6 vest a 5.56 FMJ comes out at about 2 HP a shot.
+                            <strong className="text-ink-100">Stopped</strong> &mdash; multiply base damage by
+                            the round&rsquo;s blunt scale, the zone&rsquo;s blunt scale and 1.25.
+                            The last factor comes from vest observations. It leaves durability loss unchanged.
                         </p>
                     </div>
 
@@ -324,11 +319,11 @@ export default function DamageModelGuide() {
                     <section className="space-y-3">
                         <h2 className="text-xl text-ink-100">Provenance</h2>
                         <p className="text-ink-300">
-                            None of this is fitted to testing. The rules are read out of the shipped
-                            binary &mdash; <code className="text-ink-300">ProcessDamageReceived</code> and{' '}
-                            <code className="text-ink-300">GetDamagePostGearProtection</code> &mdash; and the
-                            single-shot arithmetic was checked against an in-game capture in September
-                            2026: 53 recorded damage readings reproduced to within 0.0004 HP.
+                            The original gear calculations came from an earlier client. For version
+                            1.8, three penetrations with measured vest wear fit one application of
+                            firing power under short-range assumptions. Likely stops support the
+                            1.25 factor, though those updates omitted the penetration flag. Applying
+                            that factor to headgear remains an estimate.
                         </p>
                         <div className="border-l-2 border-warn bg-steel-800 p-4 text-sm text-ink-400">
                             This is the canonical description of what the simulator currently
@@ -351,10 +346,7 @@ export default function DamageModelGuide() {
                             ))}
                         </div>
                         <p className="text-sm text-ink-500">
-                            The two lines worth reading twice are the last two. Firing power appears in{' '}
-                            <em>base</em> and again in <em>body</em>, so a hit the armour covers is scaled
-                            by it twice and a bare hit once. And the plate is billed from the same{' '}
-                            <em>base</em> the body is &mdash; including the body-part multiplier &mdash;
+                            The body and the plate share the same <em>base</em>. The model checks armour
                             using the durability it held before the bullet landed. The damage curve is
                             clamped at &minus;2, not 0: clamping at zero throws away the whole region
                             where good ammo beats good armour.
@@ -384,9 +376,8 @@ export default function DamageModelGuide() {
                                 bleeding chance and nothing here reads it.
                             </li>
                             <li>
-                                <strong className="text-ink-100">How a killing shot spills over.</strong> Damage
-                                past a destroyed body part redistributes across the others; the simulator budgets
-                                against one pooled 440 HP instead, which is close but is not the seven-pool rule.
+                                <strong className="text-ink-100">Previous injuries.</strong> The simulator
+                                starts at full health. A wounded target can take fewer shots.
                             </li>
                             <li>
                                 <strong className="text-ink-100">Explosions.</strong> Whether grenade damage
