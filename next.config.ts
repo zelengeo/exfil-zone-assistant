@@ -13,12 +13,20 @@ const nextConfig: NextConfig = {
       '/**': ['./public/assets/data/*.json'],
   },
   async headers() {
-      return [{
-          // Only generated, content-hashed assets are immutable. Source URLs keep their
-          // default revalidation policy so old clients and external consumers stay safe.
-          source: '/assets/:path*',
-          headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
-      }];
+      const authHeaders = [
+          { key: 'Referrer-Policy', value: 'no-referrer' },
+          { key: 'Content-Security-Policy', value: "frame-ancestors 'none'; base-uri 'none'; object-src 'none'" },
+      ];
+      return [
+          { source: '/auth/:path*', headers: authHeaders },
+          { source: '/api/auth/:path*', headers: authHeaders },
+          {
+              // Only generated, content-hashed assets are immutable. Source URLs keep their
+              // default revalidation policy so old clients and external consumers stay safe.
+              source: '/assets/:path*',
+              headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+          },
+      ];
   },
   images: {
         minimumCacheTTL: 2678400, // 31 days

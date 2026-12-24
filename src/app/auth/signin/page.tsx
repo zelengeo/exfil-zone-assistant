@@ -2,7 +2,7 @@
 
 import { Suspense, useState } from 'react';
 import { signIn } from 'next-auth/react';
-import { useSearchParams, useRouter } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import Link from "next/link";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -13,14 +13,13 @@ import { getAuthErrorMessage } from "@/lib/auth/errors";
 
 function SignInContent() {
     const searchParams = useSearchParams();
-    const router = useRouter();
-    const callbackUrl = searchParams.get('callbackUrl') || '/';
     const [isLoading, setIsLoading] = useState<string | null>(null);
 
     const handleSignIn = async (provider: string) => {
         setIsLoading(provider);
         try {
-            await signIn(provider, { callbackUrl });
+            // NextAuth also uses this as a browser fallback if initiation fails.
+            await signIn(provider, { callbackUrl: '/' });
         } catch (error) {
             console.error('Sign in error:', error);
             setIsLoading(null);
@@ -109,9 +108,9 @@ function SignInContent() {
                             <Button
                                 variant="ghost"
                                 className="w-full text-ink-400 hover:text-ink-100 hover:bg-steel-700"
-                                onClick={() => router.push(callbackUrl)}
+                                asChild
                             >
-                                Continue as Guest
+                                <Link href="/">Continue as Guest</Link>
                             </Button>
                         </CardContent>
                     </Card>

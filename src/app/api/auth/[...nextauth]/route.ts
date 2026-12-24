@@ -58,6 +58,17 @@ export const authOptions: NextAuthOptions = {
         DiscordProvider({
             clientId: process.env.DISCORD_CLIENT_ID!,
             clientSecret: process.env.DISCORD_CLIENT_SECRET!,
+            issuer: 'https://discord.com',
+            checks: ['state', 'pkce'],
+            token: {
+                async request({ client, provider, params, checks }) {
+                    // Discord always returns iss (RFC 9207). With static endpoints the
+                    // OAuth client checks its value only when present, so require it too.
+                    if (!('iss' in params)) throw new Error('Missing Discord issuer');
+                    const tokens = await client.oauthCallback(provider.callbackUrl, params, checks);
+                    return { tokens };
+                },
+            },
         }),
         GoogleProvider({
             clientId: process.env.GOOGLE_CLIENT_ID!,
@@ -69,52 +80,6 @@ export const authOptions: NextAuthOptions = {
         strategy: "jwt",  // Keep JWT strategy
         maxAge: 30 * 24 * 60 * 60, // 30 days (production standard)
     },
-
-    events: {
-        // async createUser({ user }) {
-        //     await connectDB();
-        //     // This fires AFTER the user is created by the adapter
-        //     const baseUsername = generateUsername(user);
-        //     const username = await ensureUniqueUsername(baseUsername);
-        //     console.log(`User ${user.id} created with username ${username}`, user);
-        //
-        //     // Update the just-created user with custom fields
-        //     await User.findByIdAndUpdate(user.id, {
-        //         username: username,
-        //         // Profile
-        //         vrHeadset: null,
-        //         // Gamification
-        //         level: 1,
-        //         rank: 'recruit',
-        //         badges: [],
-        //         // Contribution Stats
-        //         stats: {
-        //             contributionPoints: 0,
-        //             feedbackSubmitted: 0,
-        //             bugsReported: 0,
-        //             featuresProposed: 0,
-        //             dataCorrections: 0,
-        //             correctionsAccepted: 0,
-        //         },
-        //         // Permissions
-        //         roles: ['user'],
-        //         // Preferences
-        //         preferences: {
-        //             emailNotifications: false,
-        //             publicProfile: true,
-        //             showContributions: true,
-        //         },
-        //         // Metadata
-        //         isActive: true,
-        //         isBanned: false,
-        //     });
-        // },
-        async signIn({ user }) {
-            // Log sign-in event
-            console.log(`User signed in: ${user.email}`);
-        }
-    },
-
 
     callbacks: {
         async signIn({ user, account, profile }) {

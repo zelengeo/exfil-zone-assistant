@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { AlertCircle, Home, RotateCcw } from 'lucide-react';
-import { getAuthErrorMessage } from '@/lib/auth/errors';
+import { authErrorMessages, getAuthErrorMessage } from '@/lib/auth/errors';
 
 function AuthErrorContent() {
     const searchParams = useSearchParams();
@@ -39,7 +39,7 @@ function AuthErrorContent() {
                         </AlertDescription>
                     </Alert>
 
-                    {error && (
+                    {error && Object.hasOwn(authErrorMessages, error) && (
                         <div className="bg-steel-750 border border-line-700 p-3">
                             <p className="text-xs text-muted-foreground">
                                 Error code: <code className="font-mono">{error}</code>

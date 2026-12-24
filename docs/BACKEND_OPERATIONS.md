@@ -76,6 +76,32 @@ syntax to paste literally. The cleanup scripts print the connected database name
 confirm the host separately from the configured URI before applying. Database-name confirmation
 alone cannot distinguish two environments with the same name.
 
+## OAuth callbacks and browser warnings
+
+Set Production `NEXTAUTH_URL` to `https://www.exfil-zone-assistant.app`. The bare domain
+redirects to www. Sending the authorization code through that redirect adds a second host
+to the callback and exposes the code and state to another request. Leave the state and
+PKCE cookies host-only. A missing cookie must stop the exchange.
+
+1. Before switching origins, confirm both provider consoles register these exact URLs.
+   - `https://www.exfil-zone-assistant.app/api/auth/callback/discord`
+   - `https://www.exfil-zone-assistant.app/api/auth/callback/google`
+2. Deploy with the new setting. Check `/api/auth/providers` on www for both callback URLs.
+   Start fresh sign-ins in one browser. Confirm each provider returns directly to www,
+   the session opens, and no browser warning appears. Never replay a callback or copy its
+   query string into reports. Retire obsolete redirect registrations once rollback no
+   longer needs them.
+3. If Chrome warns, stop. Check the [domain security report](https://search.google.com/search-console/security-issues?resource_id=sc-domain%3Aexfil-zone-assistant.app)
+   and [Safe Browsing](https://transparencyreport.google.com/safe-browsing/search)
+   for each affected host and path without query strings. Check deployment history,
+   redirects, third-party content and any sample pages. Resolve all findings before
+   requesting review through Search Console. Changing the callback does not clear a listing.
+
+[Discord documents](https://docs.discord.com/developers/topics/oauth2) the `iss` parameter
+and S256 PKCE. Keep issuer and state validation enabled. The offline regression test in
+`src/lib/auth/discord-callback.test.ts` runs the authorization flow with local token and
+profile endpoints.
+
 ## Deployment and session revocation
 
 1. Record the intended revision and environment. Verify the database target, replica-set transaction
