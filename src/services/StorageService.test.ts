@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { compareVersions, GAME_VERSION } from '@/config/gameVersion';
 
 const progress = { tasks: { ark_1: { objectives: [true], done: true } } };
-const hideout = ['generatorLv1'];
+const hideout = ['GeneratorLv1'];
 const builds = [{ id: 'one', name: 'Raid', receiverId: 'receiver', parts: [] }];
 const consent = { essential: true, analytics: false, thirdParty: false };
 
@@ -39,8 +39,12 @@ describe('game wipe', () => {
         expect(compareVersions(GAME_VERSION.current, GAME_VERSION.lastWipe)).toBeGreaterThanOrEqual(0);
     });
 
-    it('resets progress once when the wipe ID changes, even for a higher stored version', async () => {
-        seedStorage('1.14.0.0', 'previous-wipe');
+    it.each([
+        ['1.7.3.1', '1.7.0.0'],
+        ['1.8.0.0', '1.7.0.0'],
+        ['1.14.0.0', 'previous-wipe'],
+    ])('resets progress once from version %s with wipe ID %s', async (version, wipeId) => {
+        seedStorage(version, wipeId);
         const storage = await newSession();
         expect(storage.getBuilds()).toEqual(builds);
         expect(storage.getCookieConsent()).toEqual(consent);

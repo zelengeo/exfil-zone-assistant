@@ -24,6 +24,8 @@ interface WipeRelease {
     id: string;
     title: string;
     startDate: string;
+    /** Opening game build. Earlier wipes predate version tracking. */
+    wipeVersion?: string;
     additions: readonly (string | { text: string; unverified: true })[];
     sources: readonly WipeSource[];
     undocumentedChanges?: readonly WipePatch[];
@@ -132,6 +134,7 @@ const releases: readonly WipeRelease[] = [
         id: 'fifth-wipe',
         title: 'Season 6',
         startDate: '2026-09-23',
+        wipeVersion: '1.7.0.0',
         additions: [
             'Reworked task chains and hideout upgrades',
             'PvE progress carried over. Task progress was recalculated from Season 5 completions per vendor.',
@@ -150,8 +153,10 @@ const releases: readonly WipeRelease[] = [
         id: 'sixth-wipe',
         title: 'Season 7 · Operation Health Care',
         startDate: '2026-12-23',
+        wipeVersion: '1.8.0.0',
         additions: [
             'The wipe affects PvP. Players keep their in-game PvE progress.',
+            'The wiki resets task and hideout progress on every wipe, including for PvE players. Saved builds and preferences carry over.',
             'Arena Mode adds a VSC Exchange Store with equipment vouchers and high-value items.',
             'A waiting phase lets everyone start the raid together. Bosses can now drop loot.',
             'The patch fixes excessive damage from armor penetration.',

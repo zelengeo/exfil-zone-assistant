@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { GAME_VERSION } from '@/config/gameVersion';
 import {
     buildWipeTimeline,
     differenceInUtcCalendarDays,
@@ -8,6 +9,14 @@ import {
 } from './wipeTimeline';
 
 describe('wipe timeline', () => {
+    it('requires the wiki reset to match the latest wipe, even after later patches', () => {
+        const latest = WIPE_PERIODS.at(-1)?.wipeVersion;
+        expect(latest, 'Record the opening game build on the latest wipe').toBeTruthy();
+        expect(latest).not.toBe(WIPE_PERIODS.at(-2)?.wipeVersion);
+        expect(GAME_VERSION, 'Run node tools/publishGameVersion.js --wipe on the wipe build')
+            .toMatchObject({ lastWipe: latest, wipeId: latest });
+    });
+
     it('calculates every completed period from UTC calendar dates', () => {
         const completedDurations = WIPE_PERIODS
             .filter((period) => period.endDate)

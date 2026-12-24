@@ -50,6 +50,11 @@ relations, tags, component files, internal links and referenced item ids.
 
 ## Wipe guide
 
+Every confirmed wipe resets wiki task and hideout progress, even when in-game PvE progress
+carries over. Follow the [version publishing steps](../../public/data/AGENTS.md#changing-them)
+in the same update. Set the new release's `wipeVersion` to its opening game build.
+`npm test` checks that the latest entry matches both `lastWipe` and `wipeId`.
+
 Keep the highlights short and link the official notes in `src/app/guides/utils/wipeTimeline.ts`.
 Append a release only for a wipe. For a patch within that wipe, add findings to the same
 release's `undocumentedChanges`. The guide groups them by version and keeps them with the

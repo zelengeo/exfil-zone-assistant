@@ -86,6 +86,10 @@ is the account of why, and of what it cost.
 `npm run validate-data` checks the JSON; `npm test` checks the task DAG invariants.
 Run the matching one after touching either.
 
+**Every confirmed wipe resets wiki task and hideout progress.** Follow the
+[wipe publishing steps](public/data/AGENTS.md#changing-them) even when PvE carries over.
+Ordinary patches keep both wipe fields unchanged.
+
 ## Local validation
 
 Use `npm run verify:local` when validation needs the database. It starts the loopback-only Compose

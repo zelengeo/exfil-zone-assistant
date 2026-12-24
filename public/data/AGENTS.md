@@ -27,6 +27,18 @@ chunk, which is how the database once shipped twice over 16 chunks. See
 
 ## Changing them
 
+**Every confirmed game wipe requires a wiki progress reset**, even if PvE carries over or
+the catalogue is unchanged. From the extraction repository, preview the opening build with
+`node tools/publishGameVersion.js --wipe --dry-run`, then publish with
+`node tools/publishGameVersion.js --wipe`. Verify that `current`, `lastWipe` and `wipeId`
+in [gameVersion.ts](../../src/config/gameVersion.ts) all match that build. Updating only
+`current` leaves returning players on the previous wipe.
+
+Record the same build as `wipeVersion` in the [wipe guide](../../src/content/AGENTS.md#wipe-guide)
+and run `npm test`. On ordinary patches omit `--wipe` and advance only `current`. The first
+visit after a wipe clears task and hideout progress once per browser. Saved gunsmith builds
+and preferences survive.
+
 `npm run validate-data` is the gate. It fails on anything that breaks the app at runtime —
 duplicate ids, enum drift, missing required fields, dangling cross-references, missing images, head
 gear with no protection model — and reports without failing on things that are known and deliberate,
