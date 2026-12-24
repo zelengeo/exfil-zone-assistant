@@ -4,7 +4,6 @@ import React from 'react';
 import { cn } from '@/lib/utils';
 import ItemIcon from '@/components/items/ItemIcon';
 import type { Ammunition } from '@/types/items';
-import { bluntDamageScale } from '@/app/combat-sim/utils/props';
 import ClassLadder from './ClassLadder';
 
 /**
@@ -25,12 +24,8 @@ export function ammoFigures(ammo: Ammunition) {
     return {
         penetration: ammo.stats.penetration,
         damage: ammo.stats.damage,
-        /**
-         * The ammo term only. Stopped damage also depends on the zone and the stop factor.
-         * Through `bluntDamageScale` rather than off the row, because nine rounds publish a zero
-         * the game does not have — printing "0% if stopped" over a sim that used another number.
-         */
-        blunt: Math.round(bluntDamageScale(ammo) * 1000) / 10,
+        // Stopped damage also depends on the zone and the stop factor.
+        blunt: Math.round(ammo.stats.bluntDamageScale * 1000) / 10,
     };
 }
 

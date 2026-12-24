@@ -2,7 +2,7 @@
   {
     "id": "holster_556faster",
     "name": "Faster Mag holster",
-    "description": "",
+    "description": "适配：弹匣",
     "category": "gear",
     "subcategory": "Holsters",
     "images": {
@@ -32,7 +32,7 @@
   {
     "id": "holster_grenade",
     "name": "Grenade Holster",
-    "description": "",
+    "description": "Compatible with：Throwables",
     "category": "gear",
     "subcategory": "Holsters",
     "images": {
@@ -81,7 +81,7 @@
   {
     "id": "holster_magd",
     "name": "General Pouch",
-    "description": "",
+    "description": "适配：多种弹匣,食物, 医疗用品",
     "category": "gear",
     "subcategory": "Holsters",
     "images": {
@@ -130,7 +130,7 @@
   {
     "id": "holster_magl",
     "name": "Mag Pouch Large",
-    "description": "",
+    "description": "Compatible with: Magazine",
     "category": "gear",
     "subcategory": "Holsters",
     "images": {
@@ -368,7 +368,7 @@
   {
     "id": "holster_water",
     "name": "Water Pouch",
-    "description": "",
+    "description": "Containable for food,water and medicals,and maybe something eles.",
     "category": "gear",
     "subcategory": "Holsters",
     "images": {

@@ -18,7 +18,7 @@
       "penetration": 3.4,
       "muzzleVelocity": 29000,
       "bleedingChance": 0.12,
-      "bluntDamageScale": 0.06,
+      "bluntDamageScale": 0.185,
       "protectionGearPenetratedDamageScale": 0.6,
       "protectionGearBluntDamageScale": 0.347,
       "damageFalloffFactor": 0.4,
@@ -179,7 +179,7 @@
       "penetration": 4.8,
       "muzzleVelocity": 31000,
       "bleedingChance": 0.1,
-      "bluntDamageScale": 0.08,
+      "bluntDamageScale": 0.229,
       "protectionGearPenetratedDamageScale": 0.75,
       "protectionGearBluntDamageScale": 0.451,
       "damageFalloffFactor": 0.45,
@@ -314,7 +314,7 @@
       "penetration": 1.5,
       "muzzleVelocity": 33000,
       "bleedingChance": 0.15,
-      "bluntDamageScale": 0.04,
+      "bluntDamageScale": 0.117,
       "protectionGearPenetratedDamageScale": 0.4,
       "protectionGearBluntDamageScale": 0.197,
       "damageFalloffFactor": 0.35,
@@ -468,8 +468,8 @@
       "penetration": 1.2,
       "muzzleVelocity": 42000,
       "bleedingChance": 0.04,
-      "bluntDamageScale": 0.05,
-      "protectionGearPenetratedDamageScale": 0.1875,
+      "bluntDamageScale": 0.075,
+      "protectionGearPenetratedDamageScale": 0.22,
       "protectionGearBluntDamageScale": 0.13,
       "damageFalloffFactor": 0.25,
       "penetrationFalloffFactor": 0.25,
@@ -614,7 +614,7 @@
       "penetration": 3.3,
       "muzzleVelocity": 32000,
       "bleedingChance": 0.04,
-      "bluntDamageScale": 0.05,
+      "bluntDamageScale": 0.091,
       "protectionGearPenetratedDamageScale": 0.325,
       "protectionGearBluntDamageScale": 0.235,
       "damageFalloffFactor": 0.35,
@@ -724,19 +724,7 @@
           "requiresDlc": [],
           "exchange": []
         }
-      ],
-      "damageAtRange": {
-        "60m": 14.53,
-        "120m": 9.36,
-        "240m": 7.7,
-        "480m": 7.7
-      },
-      "penetrationAtRange": {
-        "60m": 3.19,
-        "120m": 2.08,
-        "240m": 1.16,
-        "480m": 1.16
-      }
+      ]
     },
     "tips": "Effective against lightly armored targets at close range. Multiple pellets increase hit probability but reduce individual damage.",
     "notes": "Armor-piercing buckshot with hardened pellets. Multiple projectiles provide good armor penetration with spread pattern."
@@ -759,9 +747,9 @@
       "damage": 25,
       "penetration": 0.3,
       "muzzleVelocity": 43000,
-      "bleedingChance": 0.03,
-      "bluntDamageScale": 0,
-      "protectionGearPenetratedDamageScale": 0.06,
+      "bleedingChance": 0.06,
+      "bluntDamageScale": 0.056,
+      "protectionGearPenetratedDamageScale": 0.128,
       "protectionGearBluntDamageScale": 0.064,
       "damageFalloffFactor": 0.25,
       "penetrationFalloffFactor": 0.25,
@@ -878,19 +866,7 @@
           "requiresDlc": [],
           "exchange": []
         }
-      ],
-      "damageAtRange": {
-        "60m": 9.29,
-        "120m": 6.92,
-        "240m": 6.51,
-        "480m": 6.25
-      },
-      "penetrationAtRange": {
-        "60m": 0.27,
-        "120m": 0.17,
-        "240m": 0.08,
-        "480m": 0.08
-      }
+      ]
     },
     "tips": "Most cost-effective shotgun ammunition. Excellent stopping power at close range but limited armor penetration.",
     "notes": "Standard buckshot with multiple 7mm pellets. Classic shotgun round with devastating close-range effectiveness."
@@ -914,8 +890,8 @@
       "penetration": 3.8,
       "muzzleVelocity": 52500,
       "bleedingChance": 0.2,
-      "bluntDamageScale": 0.06,
-      "protectionGearPenetratedDamageScale": 0.175,
+      "bluntDamageScale": 0.126,
+      "protectionGearPenetratedDamageScale": 0.3,
       "protectionGearBluntDamageScale": 0.221,
       "damageFalloffFactor": 0.4,
       "penetrationFalloffFactor": 0.4,
@@ -1016,19 +992,7 @@
             }
           ]
         }
-      ],
-      "damageAtRange": {
-        "60m": 182,
-        "120m": 134.14,
-        "240m": 92.15,
-        "480m": 72.8
-      },
-      "penetrationAtRange": {
-        "60m": 2.6,
-        "120m": 2.02,
-        "240m": 1.2,
-        "480m": 1.04
-      }
+      ]
     },
     "tips": "Ultimate close-quarters anti-armor round. Extremely expensive but can defeat body armor while delivering massive damage.",
     "notes": "Specialized armor-piercing slug with hardened core. Devastating damage with good armor penetration for close-range combat."
@@ -1052,8 +1016,8 @@
       "penetration": 0.2,
       "muzzleVelocity": 41000,
       "bleedingChance": 0.275,
-      "bluntDamageScale": 0.05,
-      "protectionGearPenetratedDamageScale": 0.125,
+      "bluntDamageScale": 0.048,
+      "protectionGearPenetratedDamageScale": 0.091,
       "protectionGearBluntDamageScale": 0.04,
       "damageFalloffFactor": 0.3,
       "penetrationFalloffFactor": 0.3,
@@ -1154,19 +1118,7 @@
             }
           ]
         }
-      ],
-      "damageAtRange": {
-        "60m": 160.43,
-        "120m": 99.01,
-        "240m": 67.25,
-        "480m": 50.4
-      },
-      "penetrationAtRange": {
-        "60m": 1.44,
-        "120m": 0.9,
-        "240m": 0.52,
-        "480m": 0.45
-      }
+      ]
     },
     "tips": "Ultimate stopping power against unarmored targets. Extremely high bleeding chance makes it devastating for hunting or anti-personnel use.",
     "notes": "Massive hollow point slug for maximum tissue damage. Highest damage output but poor armor penetration."
@@ -1190,8 +1142,8 @@
       "penetration": 2.6,
       "muzzleVelocity": 41000,
       "bleedingChance": 0.2,
-      "bluntDamageScale": 0.06,
-      "protectionGearPenetratedDamageScale": 0.175,
+      "bluntDamageScale": 0.087,
+      "protectionGearPenetratedDamageScale": 0.216,
       "protectionGearBluntDamageScale": 0.156,
       "damageFalloffFactor": 0.4,
       "penetrationFalloffFactor": 0.4,
@@ -1323,8 +1275,8 @@
       "penetration": 2,
       "muzzleVelocity": 43000,
       "bleedingChance": 0.2,
-      "bluntDamageScale": 0.05,
-      "protectionGearPenetratedDamageScale": 0.125,
+      "bluntDamageScale": 0.063,
+      "protectionGearPenetratedDamageScale": 0.24,
       "protectionGearBluntDamageScale": 0.17,
       "damageFalloffFactor": 0.4,
       "penetrationFalloffFactor": 0.4,
@@ -1477,8 +1429,8 @@
       "penetration": 1.5,
       "muzzleVelocity": 37000,
       "bleedingChance": 0.275,
-      "bluntDamageScale": 0.05,
-      "protectionGearPenetratedDamageScale": 0.125,
+      "bluntDamageScale": 0.062,
+      "protectionGearPenetratedDamageScale": 0.19,
       "protectionGearBluntDamageScale": 0.125,
       "damageFalloffFactor": 0.3,
       "penetrationFalloffFactor": 0.3,
@@ -1609,9 +1561,9 @@
       "damage": 220,
       "penetration": 0.5,
       "muzzleVelocity": 59400,
-      "bleedingChance": 0.03,
-      "bluntDamageScale": 0,
-      "protectionGearPenetratedDamageScale": 0.11,
+      "bleedingChance": 0.11,
+      "bluntDamageScale": 0.053,
+      "protectionGearPenetratedDamageScale": 0.13,
       "protectionGearBluntDamageScale": 0.08,
       "damageFalloffFactor": 0.3,
       "penetrationFalloffFactor": 0.3,
@@ -1743,8 +1695,8 @@
       "penetration": 6.7,
       "muzzleVelocity": 93000,
       "bleedingChance": 0.13,
-      "bluntDamageScale": 0.3,
-      "protectionGearPenetratedDamageScale": 1,
+      "bluntDamageScale": 0.291,
+      "protectionGearPenetratedDamageScale": 1.211,
       "protectionGearBluntDamageScale": 0.73,
       "damageFalloffFactor": 0.8,
       "penetrationFalloffFactor": 0.8,
@@ -1866,8 +1818,8 @@
       "penetration": 5.6,
       "muzzleVelocity": 90500,
       "bleedingChance": 0.14,
-      "bluntDamageScale": 0.27,
-      "protectionGearPenetratedDamageScale": 0.9,
+      "bluntDamageScale": 0.262,
+      "protectionGearPenetratedDamageScale": 0.998,
       "protectionGearBluntDamageScale": 0.61,
       "damageFalloffFactor": 0.75,
       "penetrationFalloffFactor": 0.75,
@@ -2013,7 +1965,7 @@
       "muzzleVelocity": 79000,
       "bleedingChance": 0.15,
       "bluntDamageScale": 0.13,
-      "protectionGearPenetratedDamageScale": 0.5,
+      "protectionGearPenetratedDamageScale": 0.59,
       "protectionGearBluntDamageScale": 0.331,
       "damageFalloffFactor": 0.6,
       "penetrationFalloffFactor": 0.6,
@@ -2158,8 +2110,8 @@
       "penetration": 3.9,
       "muzzleVelocity": 82500,
       "bleedingChance": 0.18,
-      "bluntDamageScale": 0,
-      "protectionGearPenetratedDamageScale": 0.75,
+      "bluntDamageScale": 0.2,
+      "protectionGearPenetratedDamageScale": 0.832,
       "protectionGearBluntDamageScale": 0.466,
       "damageFalloffFactor": 0.65,
       "penetrationFalloffFactor": 0.65,
@@ -2304,8 +2256,8 @@
       "penetration": 3.6,
       "muzzleVelocity": 39000,
       "bleedingChance": 0.11,
-      "bluntDamageScale": 0,
-      "protectionGearPenetratedDamageScale": 0.5625,
+      "bluntDamageScale": 0.232,
+      "protectionGearPenetratedDamageScale": 0.563,
       "protectionGearBluntDamageScale": 0.465,
       "damageFalloffFactor": 0.43,
       "penetrationFalloffFactor": 0.43,
@@ -2435,19 +2387,7 @@
           "requiresDlc": [],
           "exchange": []
         }
-      ],
-      "damageAtRange": {
-        "60m": 63,
-        "120m": 49.06,
-        "240m": 31.56,
-        "480m": 27.09
-      },
-      "penetrationAtRange": {
-        "60m": 3.6,
-        "120m": 2.91,
-        "240m": 1.82,
-        "480m": 1.55
-      }
+      ]
     },
     "tips": "Best .45 ACP round for penetrating armor. Expensive but necessary when facing armored opponents with large-caliber sidearms.",
     "notes": "Heavy armor piercing pistol round with excellent stopping power. Steel core provides good penetration for a pistol cartridge."
@@ -2472,7 +2412,7 @@
       "muzzleVelocity": 30000,
       "bleedingChance": 0.11,
       "bluntDamageScale": 0.13,
-      "protectionGearPenetratedDamageScale": 0.18,
+      "protectionGearPenetratedDamageScale": 0.44,
       "protectionGearBluntDamageScale": 0.336,
       "damageFalloffFactor": 0.45,
       "penetrationFalloffFactor": 0.45,
@@ -2594,19 +2534,7 @@
           "requiresDlc": [],
           "exchange": []
         }
-      ],
-      "damageAtRange": {
-        "60m": 69.12,
-        "120m": 46.48,
-        "240m": 36.65,
-        "480m": 33.75
-      },
-      "penetrationAtRange": {
-        "60m": 1.66,
-        "120m": 1.13,
-        "240m": 0.86,
-        "480m": 0.81
-      }
+      ]
     },
     "tips": "The standard choice for .45 ACP weapons. High damage and proven reliability make it excellent for general use.",
     "notes": "Classic military .45 ACP ammunition. Time-tested design with excellent stopping power and reliable feeding."
@@ -2630,8 +2558,8 @@
       "penetration": 1.3,
       "muzzleVelocity": 28000,
       "bleedingChance": 0.15,
-      "bluntDamageScale": 0.07,
-      "protectionGearPenetratedDamageScale": 0.15,
+      "bluntDamageScale": 0.105,
+      "protectionGearPenetratedDamageScale": 0.279,
       "protectionGearBluntDamageScale": 0.221,
       "damageFalloffFactor": 0.45,
       "penetrationFalloffFactor": 0.45,
@@ -2776,8 +2704,8 @@
       "penetration": 1.1,
       "muzzleVelocity": 30000,
       "bleedingChance": 0.175,
-      "bluntDamageScale": 0.03,
-      "protectionGearPenetratedDamageScale": 0.075,
+      "bluntDamageScale": 0.087,
+      "protectionGearPenetratedDamageScale": 0.19,
       "protectionGearBluntDamageScale": 0.15,
       "damageFalloffFactor": 0.45,
       "penetrationFalloffFactor": 0.45,
@@ -2891,7 +2819,7 @@
       "muzzleVelocity": 36000,
       "bleedingChance": 0.11,
       "bluntDamageScale": 0.15,
-      "protectionGearPenetratedDamageScale": 0.375,
+      "protectionGearPenetratedDamageScale": 0.5,
       "protectionGearBluntDamageScale": 0.394,
       "damageFalloffFactor": 0.4,
       "penetrationFalloffFactor": 0.4,
@@ -3013,19 +2941,7 @@
           "requiresDlc": [],
           "exchange": []
         }
-      ],
-      "damageAtRange": {
-        "60m": 68,
-        "120m": 45.09,
-        "240m": 30.13,
-        "480m": 27.2
-      },
-      "penetrationAtRange": {
-        "60m": 2.6,
-        "120m": 1.78,
-        "240m": 1.11,
-        "480m": 1.04
-      }
+      ]
     },
     "tips": "Excellent for precision shooting and target marking. The visible trajectory aids in range estimation and follow-up shots.",
     "notes": "Match-grade tracer round with enhanced accuracy. Visible flight path helps with long-range pistol shooting."
@@ -3052,18 +2968,6 @@
       "protectionGearPenetratedDamageScale": 0.294,
       "protectionGearBluntDamageScale": 0.196,
       "caliber": ".45 ACP",
-      "damageAtRange": {
-        "60m": 61.5,
-        "120m": 37,
-        "240m": 29.4,
-        "480m": 27.2
-      },
-      "penetrationAtRange": {
-        "60m": 2.37,
-        "120m": 1.46,
-        "240m": 1.07,
-        "480m": 1.04
-      },
       "ballisticCurves": {
         "damageOverDistance": [
           {
@@ -3402,8 +3306,8 @@
       "penetration": 2.4,
       "muzzleVelocity": 88000,
       "bleedingChance": 0.095,
-      "bluntDamageScale": 0.13,
-      "protectionGearPenetratedDamageScale": 0.465,
+      "bluntDamageScale": 0.18,
+      "protectionGearPenetratedDamageScale": 0.506,
       "protectionGearBluntDamageScale": 0.426,
       "damageFalloffFactor": 0.7,
       "penetrationFalloffFactor": 0.7,
@@ -3512,19 +3416,7 @@
           "requiresDlc": [],
           "exchange": []
         }
-      ],
-      "damageAtRange": {
-        "60m": 61,
-        "120m": 61,
-        "240m": 47.09,
-        "480m": 42.7
-      },
-      "penetrationAtRange": {
-        "60m": 2.4,
-        "120m": 2.4,
-        "240m": 1.84,
-        "480m": 1.68
-      }
+      ]
     },
     "tips": "Most cost-effective ammunition for AK-74 rifles. Good balance of damage and affordability for regular use.",
     "notes": "Standard Soviet military ammunition for AK-74 platform. Reliable performance with good damage output for general combat."
@@ -3548,7 +3440,7 @@
       "penetration": 3.5,
       "muzzleVelocity": 88500,
       "bleedingChance": 0.095,
-      "bluntDamageScale": 0,
+      "bluntDamageScale": 0.209,
       "protectionGearPenetratedDamageScale": 0.675,
       "protectionGearBluntDamageScale": 0.564,
       "damageFalloffFactor": 0.7,
@@ -3681,7 +3573,7 @@
       "penetration": 4.3,
       "muzzleVelocity": 89500,
       "bleedingChance": 0.095,
-      "bluntDamageScale": 0.25,
+      "bluntDamageScale": 0.245,
       "protectionGearPenetratedDamageScale": 0.825,
       "protectionGearBluntDamageScale": 0.698,
       "damageFalloffFactor": 0.65,
@@ -3815,7 +3707,7 @@
       "muzzleVelocity": 86000,
       "bleedingChance": 0.15,
       "bluntDamageScale": 0.137,
-      "protectionGearPenetratedDamageScale": 0.3375,
+      "protectionGearPenetratedDamageScale": 0.389,
       "protectionGearBluntDamageScale": 0.307,
       "damageFalloffFactor": 0.67,
       "penetrationFalloffFactor": 0.67,
@@ -3924,19 +3816,7 @@
           "requiresDlc": [],
           "exchange": []
         }
-      ],
-      "damageAtRange": {
-        "60m": 70,
-        "120m": 70,
-        "240m": 50.87,
-        "480m": 46.9
-      },
-      "penetrationAtRange": {
-        "60m": 1.3,
-        "120m": 1.3,
-        "240m": 0.95,
-        "480m": 0.87
-      }
+      ]
     },
     "tips": "Highest damage 5.45x39mm round against unarmored enemies. Very effective for hunting or anti-personnel use.",
     "notes": "Hollow point design for maximum expansion and tissue damage. Excellent against unarmored targets with high bleeding chance."
@@ -3960,8 +3840,8 @@
       "penetration": 0.8,
       "muzzleVelocity": 88000,
       "bleedingChance": 0.175,
-      "bluntDamageScale": 0.05,
-      "protectionGearPenetratedDamageScale": 0.2625,
+      "bluntDamageScale": 0.1,
+      "protectionGearPenetratedDamageScale": 0.311,
       "protectionGearBluntDamageScale": 0.225,
       "damageFalloffFactor": 0.67,
       "penetrationFalloffFactor": 0.67,
@@ -4114,8 +3994,8 @@
       "penetration": 3,
       "muzzleVelocity": 88500,
       "bleedingChance": 0.095,
-      "bluntDamageScale": 0.16,
-      "protectionGearPenetratedDamageScale": 0.5925,
+      "bluntDamageScale": 0.19,
+      "protectionGearPenetratedDamageScale": 0.597,
       "protectionGearBluntDamageScale": 0.5,
       "damageFalloffFactor": 0.7,
       "penetrationFalloffFactor": 0.7,
@@ -4239,19 +4119,7 @@
           "playerLevel": 5,
           "currency": "VSC"
         }
-      ],
-      "damageAtRange": {
-        "60m": 58,
-        "120m": 58,
-        "240m": 45.9,
-        "480m": 40.6
-      },
-      "penetrationAtRange": {
-        "60m": 3,
-        "120m": 3,
-        "240m": 2.39,
-        "480m": 2.1
-      }
+      ]
     },
     "tips": "Excellent for long-range engagements where you need to see bullet trajectory. Good penetration makes it versatile.",
     "notes": "Tracer round with visible flight path and good penetration. Useful for target correction and squad coordination."
@@ -4275,7 +4143,7 @@
       "penetration": 3.8,
       "muzzleVelocity": 88000,
       "bleedingChance": 0.095,
-      "bluntDamageScale": 0.22,
+      "bluntDamageScale": 0.222,
       "protectionGearPenetratedDamageScale": 0.75,
       "protectionGearBluntDamageScale": 0.62,
       "damageFalloffFactor": 0.7,
@@ -4408,7 +4276,7 @@
       "penetration": 5.3,
       "muzzleVelocity": 101000,
       "bleedingChance": 0.1,
-      "bluntDamageScale": 0.32,
+      "bluntDamageScale": 0.341,
       "protectionGearPenetratedDamageScale": 1.05,
       "protectionGearBluntDamageScale": 0.868,
       "damageFalloffFactor": 0.65,
@@ -4510,19 +4378,7 @@
             }
           ]
         }
-      ],
-      "damageAtRange": {
-        "60m": 46,
-        "120m": 46,
-        "240m": 35.82,
-        "480m": 30.28
-      },
-      "penetrationAtRange": {
-        "60m": 5.3,
-        "120m": 5.3,
-        "240m": 4.13,
-        "480m": 3.49
-      }
+      ]
     },
     "tips": "Best choice against heavily armored opponents. Higher cost but superior penetration makes it worth the investment for tough encounters.",
     "notes": "High-performance armor piercing round with tungsten core. Effective against armored targets."
@@ -4546,7 +4402,7 @@
       "penetration": 5.7,
       "muzzleVelocity": 101000,
       "bleedingChance": 0.1,
-      "bluntDamageScale": 0.4,
+      "bluntDamageScale": 0.411,
       "protectionGearPenetratedDamageScale": 1.35,
       "protectionGearBluntDamageScale": 1.125,
       "damageFalloffFactor": 0.72,
@@ -4653,19 +4509,7 @@
             }
           ]
         }
-      ],
-      "damageAtRange": {
-        "60m": 39,
-        "120m": 39,
-        "240m": 32.72,
-        "480m": 28.79
-      },
-      "penetrationAtRange": {
-        "60m": 5.8,
-        "120m": 5.8,
-        "240m": 4.91,
-        "480m": 4.29
-      }
+      ]
     },
     "tips": "The ultimate anti-armor round. Very expensive but can penetrate the heaviest protection. Save for the toughest opponents.",
     "notes": "Top-tier armor piercing ammunition with depleted uranium core. Maximum penetration available for 5.56mm."
@@ -4689,8 +4533,8 @@
       "penetration": 2.4,
       "muzzleVelocity": 88000,
       "bleedingChance": 0.1,
-      "bluntDamageScale": 0.14,
-      "protectionGearPenetratedDamageScale": 0.465,
+      "bluntDamageScale": 0.172,
+      "protectionGearPenetratedDamageScale": 0.503,
       "protectionGearBluntDamageScale": 0.435,
       "damageFalloffFactor": 0.7,
       "penetrationFalloffFactor": 0.7,
@@ -4799,19 +4643,7 @@
           "requiresDlc": [],
           "exchange": []
         }
-      ],
-      "damageAtRange": {
-        "60m": 62,
-        "120m": 62,
-        "240m": 46.94,
-        "480m": 43.4
-      },
-      "penetrationAtRange": {
-        "60m": 2.4,
-        "120m": 2.4,
-        "240m": 1.79,
-        "480m": 1.68
-      }
+      ]
     },
     "tips": "Good all-around ammunition for medium-range engagements. Cost-effective choice for budget loadouts while maintaining decent stopping power.",
     "notes": "Standard NATO ammunition compatible with most 5.56mm rifles. Reliable performance with moderate armor penetration."
@@ -4835,7 +4667,7 @@
       "penetration": 4.4,
       "muzzleVelocity": 94500,
       "bleedingChance": 0.1,
-      "bluntDamageScale": 0.28,
+      "bluntDamageScale": 0.301,
       "protectionGearPenetratedDamageScale": 0.825,
       "protectionGearBluntDamageScale": 0.745,
       "damageFalloffFactor": 0.7,
@@ -4968,8 +4800,8 @@
       "penetration": 1.2,
       "muzzleVelocity": 93000,
       "bleedingChance": 0.15,
-      "bluntDamageScale": 0.1,
-      "protectionGearPenetratedDamageScale": 0.3375,
+      "bluntDamageScale": 0.127,
+      "protectionGearPenetratedDamageScale": 0.385,
       "protectionGearBluntDamageScale": 0.315,
       "damageFalloffFactor": 0.67,
       "penetrationFalloffFactor": 0.67,
@@ -5122,8 +4954,8 @@
       "penetration": 0.7,
       "muzzleVelocity": 93000,
       "bleedingChance": 0.175,
-      "bluntDamageScale": 0.08,
-      "protectionGearPenetratedDamageScale": 0.2625,
+      "bluntDamageScale": 0.105,
+      "protectionGearPenetratedDamageScale": 0.31,
       "protectionGearBluntDamageScale": 0.247,
       "damageFalloffFactor": 0.653457,
       "penetrationFalloffFactor": 0.67,
@@ -5255,8 +5087,8 @@
       "penetration": 0.3,
       "muzzleVelocity": 93000,
       "bleedingChance": 0.2,
-      "bluntDamageScale": 0.05,
-      "protectionGearPenetratedDamageScale": 0.165,
+      "bluntDamageScale": 0.094,
+      "protectionGearPenetratedDamageScale": 0.244,
       "protectionGearBluntDamageScale": 0.206,
       "damageFalloffFactor": 0.7,
       "penetrationFalloffFactor": 0.7,
@@ -5387,9 +5219,9 @@
       "damage": 56,
       "penetration": 3.3,
       "muzzleVelocity": 95000,
-      "bleedingChance": 0.2,
-      "bluntDamageScale": 0.05,
-      "protectionGearPenetratedDamageScale": 0.372,
+      "bleedingChance": 0.1,
+      "bluntDamageScale": 0.218,
+      "protectionGearPenetratedDamageScale": 0.675,
       "protectionGearBluntDamageScale": 0.563,
       "damageFalloffFactor": 0.7,
       "penetrationFalloffFactor": 0.7,
@@ -5513,19 +5345,7 @@
           "playerLevel": 10,
           "currency": "VSC"
         }
-      ],
-      "damageAtRange": {
-        "60m": 52,
-        "120m": 52,
-        "240m": 41.2,
-        "480m": 36.4
-      },
-      "penetrationAtRange": {
-        "60m": 3.6,
-        "120m": 3.6,
-        "240m": 2.83,
-        "480m": 2.52
-      }
+      ]
     },
     "tips": "Excellent for hunting unarmored targets or dealing maximum damage to flesh. Avoid using against armored opponents.",
     "notes": "Hollow point design maximizes damage against unarmored targets. Poor performance against body armor."
@@ -5703,7 +5523,7 @@
       "penetration": 3.8,
       "muzzleVelocity": 94000,
       "bleedingChance": 0.1,
-      "bluntDamageScale": 0.24,
+      "bluntDamageScale": 0.26,
       "protectionGearPenetratedDamageScale": 0.75,
       "protectionGearBluntDamageScale": 0.644,
       "damageFalloffFactor": 0.7,
@@ -5857,7 +5677,7 @@
       "penetration": 4.7,
       "muzzleVelocity": 93000,
       "bleedingChance": 0.115,
-      "bluntDamageScale": 0,
+      "bluntDamageScale": 0.227,
       "protectionGearPenetratedDamageScale": 0.7125,
       "protectionGearBluntDamageScale": 0.5925,
       "damageFalloffFactor": 0.65,
@@ -5988,19 +5808,7 @@
           "requiresDlc": [],
           "exchange": []
         }
-      ],
-      "damageAtRange": {
-        "60m": 73,
-        "120m": 73,
-        "240m": 60.35,
-        "480m": 49.19
-      },
-      "penetrationAtRange": {
-        "60m": 4.7,
-        "120m": 4.7,
-        "240m": 4.04,
-        "480m": 3.17
-      }
+      ]
     },
     "tips": "Premium armor-piercing round for modern assault rifles. Expensive but highly effective against armored targets at all ranges.",
     "notes": "Advanced armor piercing round with tungsten core for next-generation weapon systems. Excellent balance of damage and penetration."
@@ -6144,7 +5952,7 @@
       "penetration": 3.7,
       "muzzleVelocity": 90100,
       "bleedingChance": 0.115,
-      "bluntDamageScale": 0.16,
+      "bluntDamageScale": 0.173,
       "protectionGearPenetratedDamageScale": 0.495,
       "protectionGearBluntDamageScale": 0.45,
       "damageFalloffFactor": 0.7,
@@ -6254,19 +6062,7 @@
           "requiresDlc": [],
           "exchange": []
         }
-      ],
-      "damageAtRange": {
-        "60m": 80,
-        "120m": 80,
-        "240m": 66.92,
-        "480m": 56.14
-      },
-      "penetrationAtRange": {
-        "60m": 3.7,
-        "120m": 3.7,
-        "240m": 3.12,
-        "480m": 2.6
-      }
+      ]
     },
     "tips": "Excellent all-around ammunition for modern assault rifles. High damage and good long-range performance make it versatile for most situations.",
     "notes": "Next-generation military ammunition with excellent ballistic performance. Modern cartridge design for advanced weapon systems."
@@ -6290,7 +6086,7 @@
       "penetration": 2.9,
       "muzzleVelocity": 84000,
       "bleedingChance": 0.115,
-      "bluntDamageScale": 0.1,
+      "bluntDamageScale": 0.145,
       "protectionGearPenetratedDamageScale": 0.42,
       "protectionGearBluntDamageScale": 0.364,
       "damageFalloffFactor": 0.7,
@@ -6520,19 +6316,7 @@
             }
           ]
         }
-      ],
-      "damageAtRange": {
-        "60m": 57,
-        "120m": 57,
-        "240m": 44.98,
-        "480m": 39.33
-      },
-      "penetrationAtRange": {
-        "60m": 4.7,
-        "120m": 4.7,
-        "240m": 3.73,
-        "480m": 3.24
-      }
+      ]
     },
     "tips": "Ideal for engaging armored targets. Higher penetration than PS rounds while maintaining good damage output.",
     "notes": "High-quality armor piercing round with steel core. Excellent balance of damage and penetration for AK platforms."
@@ -6556,8 +6340,8 @@
       "penetration": 5.8,
       "muzzleVelocity": 87500,
       "bleedingChance": 0.125,
-      "bluntDamageScale": 0.33,
-      "protectionGearPenetratedDamageScale": 1.05,
+      "bluntDamageScale": 0.311,
+      "protectionGearPenetratedDamageScale": 1.1,
       "protectionGearBluntDamageScale": 0.858,
       "damageFalloffFactor": 0.78,
       "penetrationFalloffFactor": 0.78,
@@ -6653,19 +6437,7 @@
             }
           ]
         }
-      ],
-      "damageAtRange": {
-        "60m": 52,
-        "120m": 52,
-        "240m": 48.64,
-        "480m": 41.25
-      },
-      "penetrationAtRange": {
-        "60m": 5.8,
-        "120m": 5.8,
-        "240m": 5.42,
-        "480m": 4.67
-      }
+      ]
     },
     "tips": "The ultimate anti-armor round for AK rifles. Extremely expensive but can defeat the heaviest armor protection.",
     "notes": "Top-tier armor piercing ammunition with tungsten carbide core. Maximum penetration for 7.62x39mm platform."
@@ -6689,8 +6461,8 @@
       "penetration": 2.6,
       "muzzleVelocity": 77000,
       "bleedingChance": 0.125,
-      "bluntDamageScale": 0.12,
-      "protectionGearPenetratedDamageScale": 0.465,
+      "bluntDamageScale": 0.165,
+      "protectionGearPenetratedDamageScale": 0.489,
       "protectionGearBluntDamageScale": 0.425,
       "damageFalloffFactor": 0.72,
       "penetrationFalloffFactor": 0.72,
@@ -6977,7 +6749,7 @@
       "muzzleVelocity": 77000,
       "bleedingChance": 0.17,
       "bluntDamageScale": 0.149,
-      "protectionGearPenetratedDamageScale": 0.3375,
+      "protectionGearPenetratedDamageScale": 0.386,
       "protectionGearBluntDamageScale": 0.333,
       "damageFalloffFactor": 0.69,
       "penetrationFalloffFactor": 0.766667,
@@ -7107,19 +6879,7 @@
           "requiresDlc": [],
           "exchange": []
         }
-      ],
-      "damageAtRange": {
-        "60m": 72,
-        "120m": 72,
-        "240m": 57.87,
-        "480m": 49.68
-      },
-      "penetrationAtRange": {
-        "60m": 1.8,
-        "120m": 1.8,
-        "240m": 1.56,
-        "480m": 1.38
-      }
+      ]
     },
     "tips": "Perfect for hunting or engaging unarmored enemies. High bleeding chance but ineffective against body armor.",
     "notes": "Soft point hunting ammunition with excellent expansion properties. Maximum damage against unarmored targets."
@@ -7143,8 +6903,8 @@
       "penetration": 1.4,
       "muzzleVelocity": 75000,
       "bleedingChance": 0.17,
-      "bluntDamageScale": 0.05,
-      "protectionGearPenetratedDamageScale": 0.27,
+      "bluntDamageScale": 0.121,
+      "protectionGearPenetratedDamageScale": 0.314,
       "protectionGearBluntDamageScale": 0.238,
       "damageFalloffFactor": 0.69,
       "penetrationFalloffFactor": 0.69,
@@ -7276,8 +7036,8 @@
       "penetration": 3.7,
       "muzzleVelocity": 72000,
       "bleedingChance": 0.125,
-      "bluntDamageScale": 0.12,
-      "protectionGearPenetratedDamageScale": 0.465,
+      "bluntDamageScale": 0.21,
+      "protectionGearPenetratedDamageScale": 0.675,
       "protectionGearBluntDamageScale": 0.556,
       "damageFalloffFactor": 0.72,
       "penetrationFalloffFactor": 0.72,
@@ -7401,19 +7161,7 @@
           "playerLevel": 10,
           "currency": "VSC"
         }
-      ],
-      "damageAtRange": {
-        "60m": 67,
-        "120m": 67,
-        "240m": 57.27,
-        "480m": 48.24
-      },
-      "penetrationAtRange": {
-        "60m": 2.6,
-        "120m": 2.6,
-        "240m": 2.17,
-        "480m": 1.87
-      }
+      ]
     },
     "tips": "Excellent all-around ammunition for AK rifles. Good damage and cost-effective for most combat situations.",
     "notes": "Standard Soviet military ammunition. Reliable performance with good damage output for general combat use."
@@ -7547,19 +7295,7 @@
           "requiresDlc": [],
           "exchange": []
         }
-      ],
-      "damageAtRange": {
-        "60m": 65,
-        "120m": 65,
-        "240m": 51.26,
-        "480m": 46.8
-      },
-      "penetrationAtRange": {
-        "60m": 3.3,
-        "120m": 3.3,
-        "240m": 2.7,
-        "480m": 2.38
-      }
+      ]
     },
     "tips": "Useful for spotting shots and target marking. Visible trajectory helps with long-range engagements but can reveal position.",
     "notes": "Tracer round with visible flight path for target correction. Good balance of damage and penetration."
@@ -7685,19 +7421,7 @@
             }
           ]
         }
-      ],
-      "damageAtRange": {
-        "60m": 69,
-        "120m": 69,
-        "240m": 59.08,
-        "480m": 48.88
-      },
-      "penetrationAtRange": {
-        "60m": 6,
-        "120m": 6,
-        "240m": 5.25,
-        "480m": 4.28
-      }
+      ]
     },
     "tips": "Premier choice for engaging heavily armored targets. Expensive but extremely effective against high-tier protection.",
     "notes": "High-performance armor piercing round with tungsten core. Excellent penetration against body armor and vehicles."
@@ -7828,19 +7552,7 @@
             }
           ]
         }
-      ],
-      "damageAtRange": {
-        "60m": 63,
-        "120m": 63,
-        "240m": 60.22,
-        "480m": 52.92
-      },
-      "penetrationAtRange": {
-        "60m": 6.5,
-        "120m": 6.5,
-        "240m": 6.19,
-        "480m": 5.38
-      }
+      ]
     },
     "tips": "The most expensive and effective anti-armor round available. Reserve for the most heavily protected targets.",
     "notes": "Ultimate armor piercing ammunition with depleted uranium core. Capable of defeating any body armor in the field."
@@ -7864,8 +7576,8 @@
       "penetration": 3.6,
       "muzzleVelocity": 84000,
       "bleedingChance": 0.125,
-      "bluntDamageScale": 0.1,
-      "protectionGearPenetratedDamageScale": 0.465,
+      "bluntDamageScale": 0.148,
+      "protectionGearPenetratedDamageScale": 0.506,
       "protectionGearBluntDamageScale": 0.398,
       "damageFalloffFactor": 0.75,
       "penetrationFalloffFactor": 0.75,
@@ -8002,19 +7714,7 @@
           "playerLevel": 10,
           "currency": "VSC"
         }
-      ],
-      "damageAtRange": {
-        "60m": 83,
-        "120m": 83,
-        "240m": 75.83,
-        "480m": 62.76
-      },
-      "penetrationAtRange": {
-        "60m": 3.6,
-        "120m": 3.6,
-        "240m": 3.29,
-        "480m": 2.72
-      }
+      ]
     },
     "tips": "Outstanding all-around ammunition for battle rifles. High damage makes it effective against most targets.",
     "notes": "Standard NATO military ammunition used by Western forces. Excellent damage output with reliable performance."
@@ -8038,7 +7738,7 @@
       "penetration": 5.3,
       "muzzleVelocity": 82000,
       "bleedingChance": 0.125,
-      "bluntDamageScale": 0,
+      "bluntDamageScale": 0.214,
       "protectionGearPenetratedDamageScale": 0.765,
       "protectionGearBluntDamageScale": 0.5775,
       "damageFalloffFactor": 0.7,
@@ -8159,7 +7859,7 @@
       "muzzleVelocity": 79000,
       "bleedingChance": 0.15,
       "bluntDamageScale": 0.15,
-      "protectionGearPenetratedDamageScale": 0.3375,
+      "protectionGearPenetratedDamageScale": 0.453,
       "protectionGearBluntDamageScale": 0.337,
       "damageFalloffFactor": 0.7,
       "penetrationFalloffFactor": 0.7,
@@ -8281,19 +7981,7 @@
           "requiresDlc": [],
           "exchange": []
         }
-      ],
-      "damageAtRange": {
-        "60m": 86,
-        "120m": 86,
-        "240m": 76.12,
-        "480m": 61.65
-      },
-      "penetrationAtRange": {
-        "60m": 2.5,
-        "120m": 2.5,
-        "240m": 2.11,
-        "480m": 1.79
-      }
+      ]
     },
     "tips": "Highest damage output for 7.62x51mm. Excellent for hunting or engaging unarmored enemies. Very high bleeding chance.",
     "notes": "Hunting ammunition with soft point design for maximum expansion. Devastating damage against unarmored targets."
@@ -8317,8 +8005,8 @@
       "penetration": 1.9,
       "muzzleVelocity": 77000,
       "bleedingChance": 0.175,
-      "bluntDamageScale": 0.05,
-      "protectionGearPenetratedDamageScale": 0.3375,
+      "bluntDamageScale": 0.128,
+      "protectionGearPenetratedDamageScale": 0.406,
       "protectionGearBluntDamageScale": 0.3,
       "damageFalloffFactor": 0.75,
       "penetrationFalloffFactor": 0.75,
@@ -8450,8 +8138,8 @@
       "penetration": 1.2,
       "muzzleVelocity": 82000,
       "bleedingChance": 0.175,
-      "bluntDamageScale": 0.03,
-      "protectionGearPenetratedDamageScale": 0.3375,
+      "bluntDamageScale": 0.1,
+      "protectionGearPenetratedDamageScale": 0.342,
       "protectionGearBluntDamageScale": 0.238,
       "damageFalloffFactor": 0.75,
       "penetrationFalloffFactor": 0.75,
@@ -8583,7 +8271,7 @@
       "penetration": 4.3,
       "muzzleVelocity": 80000,
       "bleedingChance": 0.125,
-      "bluntDamageScale": 0.13,
+      "bluntDamageScale": 0.167,
       "protectionGearPenetratedDamageScale": 0.5925,
       "protectionGearBluntDamageScale": 0.451,
       "damageFalloffFactor": 0.75,
@@ -8693,19 +8381,7 @@
           "requiresDlc": [],
           "exchange": []
         }
-      ],
-      "damageAtRange": {
-        "60m": 82,
-        "120m": 82,
-        "240m": 74.5,
-        "480m": 61.77
-      },
-      "penetrationAtRange": {
-        "60m": 4.3,
-        "120m": 4.3,
-        "240m": 3.81,
-        "480m": 3.23
-      }
+      ]
     },
     "tips": "Excellent for long-range engagements where you need to see bullet trajectory. Helps with range estimation and target marking.",
     "notes": "Tracer round with visible flight path for long-range target correction. Good balance of damage and penetration."
@@ -8729,7 +8405,7 @@
       "penetration": 4.5,
       "muzzleVelocity": 84000,
       "bleedingChance": 0.125,
-      "bluntDamageScale": 0.16,
+      "bluntDamageScale": 0.186,
       "protectionGearPenetratedDamageScale": 0.6375,
       "protectionGearBluntDamageScale": 0.52,
       "damageFalloffFactor": 0.75,
@@ -9112,7 +8788,7 @@
       "penetration": 3.4,
       "muzzleVelocity": 76000,
       "bleedingChance": 0.125,
-      "bluntDamageScale": 0.1,
+      "bluntDamageScale": 0.147,
       "protectionGearPenetratedDamageScale": 0.465,
       "protectionGearBluntDamageScale": 0.39,
       "damageFalloffFactor": 0.7,
@@ -9222,19 +8898,7 @@
           "requiresDlc": [],
           "exchange": []
         }
-      ],
-      "damageAtRange": {
-        "60m": 86,
-        "120m": 86,
-        "240m": 77.06,
-        "480m": 60.56
-      },
-      "penetrationAtRange": {
-        "60m": 3.4,
-        "120m": 3.4,
-        "240m": 3.04,
-        "480m": 2.39
-      }
+      ]
     },
     "tips": "Most cost-effective 7.62x54R ammunition. Excellent damage makes it effective against most targets at long range.",
     "notes": "Standard Russian military ammunition for machine guns and sniper rifles. Reliable performance with excellent damage output."
@@ -9258,7 +8922,7 @@
       "penetration": 4.3,
       "muzzleVelocity": 73000,
       "bleedingChance": 0.125,
-      "bluntDamageScale": 0.16,
+      "bluntDamageScale": 0.161,
       "protectionGearPenetratedDamageScale": 0.6375,
       "protectionGearBluntDamageScale": 0.494,
       "damageFalloffFactor": 0.7,
@@ -9391,7 +9055,7 @@
       "penetration": 4.6,
       "muzzleVelocity": 88000,
       "bleedingChance": 0.125,
-      "bluntDamageScale": 0,
+      "bluntDamageScale": 0.2,
       "protectionGearPenetratedDamageScale": 0.765,
       "protectionGearBluntDamageScale": 0.562,
       "damageFalloffFactor": 0.65,
@@ -9511,8 +9175,8 @@
       "penetration": 2.1,
       "muzzleVelocity": 80500,
       "bleedingChance": 0.195,
-      "bluntDamageScale": 0.08,
-      "protectionGearPenetratedDamageScale": 0.3375,
+      "bluntDamageScale": 0.099,
+      "protectionGearPenetratedDamageScale": 0.291,
       "protectionGearBluntDamageScale": 0.265,
       "damageFalloffFactor": 0.7,
       "penetrationFalloffFactor": 0.7,
@@ -9642,19 +9306,7 @@
           "requiresDlc": [],
           "exchange": []
         }
-      ],
-      "damageAtRange": {
-        "60m": 90,
-        "120m": 90,
-        "240m": 81.61,
-        "480m": 66.64
-      },
-      "penetrationAtRange": {
-        "60m": 2.3,
-        "120m": 2.3,
-        "240m": 2.08,
-        "480m": 1.7
-      }
+      ]
     },
     "tips": "Highest damage 7.62x54R round against unarmored targets. Extremely high bleeding chance makes it lethal for precision shooting.",
     "notes": "Hollow point design for maximum expansion and tissue damage. Excellent long-range hunting ammunition with devastating effects."
@@ -9678,8 +9330,8 @@
       "penetration": 2.3,
       "muzzleVelocity": 70600,
       "bleedingChance": 0.195,
-      "bluntDamageScale": 0.08,
-      "protectionGearPenetratedDamageScale": 0.3375,
+      "bluntDamageScale": 0.122,
+      "protectionGearPenetratedDamageScale": 0.359,
       "protectionGearBluntDamageScale": 0.328,
       "damageFalloffFactor": 0.7,
       "penetrationFalloffFactor": 0.7,
@@ -9811,7 +9463,7 @@
       "penetration": 4.1,
       "muzzleVelocity": 73000,
       "bleedingChance": 0.125,
-      "bluntDamageScale": 0.13,
+      "bluntDamageScale": 0.154,
       "protectionGearPenetratedDamageScale": 0.5925,
       "protectionGearBluntDamageScale": 0.447,
       "damageFalloffFactor": 0.7,
@@ -9921,19 +9573,7 @@
           "requiresDlc": [],
           "exchange": []
         }
-      ],
-      "damageAtRange": {
-        "60m": 85,
-        "120m": 85,
-        "240m": 72.75,
-        "480m": 59.57
-      },
-      "penetrationAtRange": {
-        "60m": 4.1,
-        "120m": 4.1,
-        "240m": 3.65,
-        "480m": 2.88
-      }
+      ]
     },
     "tips": "Perfect for precision shooting at extended ranges. The visible trajectory helps with range estimation and target marking.",
     "notes": "Tracer round with visible flight path and good penetration. Excellent for long-range target correction and spotting."
@@ -10087,7 +9727,7 @@
       "penetration": 3.4,
       "muzzleVelocity": 41000,
       "bleedingChance": 0.075,
-      "bluntDamageScale": 0,
+      "bluntDamageScale": 0.245,
       "protectionGearPenetratedDamageScale": 0.645,
       "protectionGearBluntDamageScale": 0.528,
       "damageFalloffFactor": 0.43,
@@ -10244,19 +9884,7 @@
           "requiresDlc": [],
           "exchange": []
         }
-      ],
-      "damageAtRange": {
-        "60m": 53,
-        "120m": 43.95,
-        "240m": 31.44,
-        "480m": 22.79
-      },
-      "penetrationAtRange": {
-        "60m": 3.4,
-        "120m": 2.88,
-        "240m": 2.03,
-        "480m": 1.46
-      }
+      ]
     },
     "tips": "Best pistol round for penetrating armor. Expensive but necessary when facing armored opponents with sidearms.",
     "notes": "Specialized armor piercing pistol round with hardened steel core. Effective against light body armor at close range."
@@ -10280,7 +9908,7 @@
       "penetration": 4.1,
       "muzzleVelocity": 56000,
       "bleedingChance": 0.075,
-      "bluntDamageScale": 0.25,
+      "bluntDamageScale": 0.296,
       "protectionGearPenetratedDamageScale": 0.825,
       "protectionGearBluntDamageScale": 0.7875,
       "damageFalloffFactor": 0.45,
@@ -10434,8 +10062,8 @@
       "penetration": 1.4,
       "muzzleVelocity": 37000,
       "bleedingChance": 0.075,
-      "bluntDamageScale": 0.14,
-      "protectionGearPenetratedDamageScale": 0.315,
+      "bluntDamageScale": 0.147,
+      "protectionGearPenetratedDamageScale": 0.483,
       "protectionGearBluntDamageScale": 0.379,
       "damageFalloffFactor": 0.45,
       "penetrationFalloffFactor": 0.45,
@@ -10585,19 +10213,7 @@
           "requiresDlc": [],
           "exchange": []
         }
-      ],
-      "damageAtRange": {
-        "60m": 58,
-        "120m": 45.68,
-        "240m": 31.52,
-        "480m": 26.1
-      },
-      "penetrationAtRange": {
-        "60m": 1.4,
-        "120m": 1.09,
-        "240m": 0.76,
-        "480m": 0.63
-      }
+      ]
     },
     "tips": "Most cost-effective pistol ammunition. Good all-around performance for general use and training.",
     "notes": "Standard military and police ammunition. Reliable performance with good damage and moderate penetration."
@@ -10621,8 +10237,8 @@
       "penetration": 2.1,
       "muzzleVelocity": 39000,
       "bleedingChance": 0.075,
-      "bluntDamageScale": 0.16,
-      "protectionGearPenetratedDamageScale": 0.5025,
+      "bluntDamageScale": 0.222,
+      "protectionGearPenetratedDamageScale": 0.615,
       "protectionGearBluntDamageScale": 0.481,
       "damageFalloffFactor": 0.4,
       "penetrationFalloffFactor": 0.4,
@@ -10767,8 +10383,8 @@
       "penetration": 0.6,
       "muzzleVelocity": 42000,
       "bleedingChance": 0.175,
-      "bluntDamageScale": 0.07,
-      "protectionGearPenetratedDamageScale": 0.1875,
+      "bluntDamageScale": 0.123,
+      "protectionGearPenetratedDamageScale": 0.301,
       "protectionGearBluntDamageScale": 0.236,
       "damageFalloffFactor": 0.35,
       "penetrationFalloffFactor": 0.35,
@@ -10900,8 +10516,8 @@
       "penetration": 0.2,
       "muzzleVelocity": 38000,
       "bleedingChance": 0.225,
-      "bluntDamageScale": 0.07,
-      "protectionGearPenetratedDamageScale": 0.075,
+      "bluntDamageScale": 0.103,
+      "protectionGearPenetratedDamageScale": 0.227,
       "protectionGearBluntDamageScale": 0.183,
       "damageFalloffFactor": 0.3,
       "penetrationFalloffFactor": 0.3,
@@ -11033,8 +10649,8 @@
       "penetration": 1,
       "muzzleVelocity": 35000,
       "bleedingChance": 0.125,
-      "bluntDamageScale": 0.14,
-      "protectionGearPenetratedDamageScale": 0.2625,
+      "bluntDamageScale": 0.124,
+      "protectionGearPenetratedDamageScale": 0.369,
       "protectionGearBluntDamageScale": 0.285,
       "damageFalloffFactor": 0.45,
       "penetrationFalloffFactor": 0.45,
@@ -11156,19 +10772,7 @@
           "requiresDlc": [],
           "exchange": []
         }
-      ],
-      "damageAtRange": {
-        "60m": 65,
-        "120m": 49.17,
-        "240m": 31.18,
-        "480m": 29.25
-      },
-      "penetrationAtRange": {
-        "60m": 0.9,
-        "120m": 0.79,
-        "240m": 0.69,
-        "480m": 0.68
-      }
+      ]
     },
     "tips": "Highest damage pistol round against unarmored targets. High bleeding chance makes it very effective for self-defense.",
     "notes": "Hollow point design for maximum tissue damage and stopping power. Excellent against unarmored targets."
@@ -11192,8 +10796,8 @@
       "penetration": 1.8,
       "muzzleVelocity": 37000,
       "bleedingChance": 0.075,
-      "bluntDamageScale": 0.16,
-      "protectionGearPenetratedDamageScale": 0.55,
+      "bluntDamageScale": 0.179,
+      "protectionGearPenetratedDamageScale": 0.581,
       "protectionGearBluntDamageScale": 0.449,
       "damageFalloffFactor": 0.392857,
       "penetrationFalloffFactor": 0.4,
@@ -11328,19 +10932,7 @@
           "requiresDlc": [],
           "exchange": []
         }
-      ],
-      "damageAtRange": {
-        "60m": 56,
-        "120m": 42.15,
-        "240m": 28.91,
-        "480m": 22
-      },
-      "penetrationAtRange": {
-        "60m": 1.8,
-        "120m": 1.29,
-        "240m": 0.83,
-        "480m": 0.72
-      }
+      ]
     },
     "tips": "Good for training and target marking. The visible trajectory helps with shot placement but can reveal your position.",
     "notes": "Tracer round with visible flight path for pistols. Useful for target correction and marking at close to medium range."
@@ -11364,7 +10956,7 @@
       "penetration": 4.8,
       "muzzleVelocity": 30500,
       "bleedingChance": 0.1,
-      "bluntDamageScale": 0.18,
+      "bluntDamageScale": 0.316,
       "protectionGearPenetratedDamageScale": 0.75,
       "protectionGearBluntDamageScale": 0.618,
       "damageFalloffFactor": 0.5,
@@ -11484,7 +11076,7 @@
       "penetration": 5.5,
       "muzzleVelocity": 29000,
       "bleedingChance": 0.1,
-      "bluntDamageScale": 0.25,
+      "bluntDamageScale": 0.357,
       "protectionGearPenetratedDamageScale": 0.975,
       "protectionGearBluntDamageScale": 0.719,
       "damageFalloffFactor": 0.6,
@@ -11609,8 +11201,8 @@
       "penetration": 2.7,
       "muzzleVelocity": 29000,
       "bleedingChance": 0.1,
-      "bluntDamageScale": 0.1,
-      "protectionGearPenetratedDamageScale": 0.375,
+      "bluntDamageScale": 0.2,
+      "protectionGearPenetratedDamageScale": 0.493,
       "protectionGearBluntDamageScale": 0.393,
       "damageFalloffFactor": 0.4,
       "penetrationFalloffFactor": 0.4,
@@ -11742,8 +11334,8 @@
       "penetration": 3.5,
       "muzzleVelocity": 31000,
       "bleedingChance": 0.1,
-      "bluntDamageScale": 0.13,
-      "protectionGearPenetratedDamageScale": 0.45,
+      "bluntDamageScale": 0.249,
+      "protectionGearPenetratedDamageScale": 0.537,
       "protectionGearBluntDamageScale": 0.455,
       "damageFalloffFactor": 0.45,
       "penetrationFalloffFactor": 0.45,
@@ -11875,7 +11467,7 @@
       "penetration": 4.3,
       "muzzleVelocity": 32000,
       "bleedingChance": 0.1,
-      "bluntDamageScale": 0.16,
+      "bluntDamageScale": 0.291,
       "protectionGearPenetratedDamageScale": 0.675,
       "protectionGearBluntDamageScale": 0.549,
       "damageFalloffFactor": 0.45,
@@ -12008,8 +11600,8 @@
       "penetration": 1.6,
       "muzzleVelocity": 33000,
       "bleedingChance": 0.125,
-      "bluntDamageScale": 0.08,
-      "protectionGearPenetratedDamageScale": 0.3,
+      "bluntDamageScale": 0.19,
+      "protectionGearPenetratedDamageScale": 0.352,
       "protectionGearBluntDamageScale": 0.329,
       "damageFalloffFactor": 0.35,
       "penetrationFalloffFactor": 0.35,

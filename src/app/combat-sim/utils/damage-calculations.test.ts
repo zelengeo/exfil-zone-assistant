@@ -67,6 +67,17 @@ const unarmoured = (over: { range?: number; modifier?: number; round?: AmmoPrope
         over.range ?? 0,
     );
 
+describe('range samples from older catalogues', () => {
+    it.each([60, 120, 240, 480])('uses both current curves at %i m', range => {
+        const stale = { '60m': 1, '120m': 1, '240m': 1, '480m': 1 };
+        const round = ammo({ damageAtRange: stale, penetrationAtRange: stale });
+        const shot = explainShot(round, null, null, NEUTRAL_FIRING_POWER, 1, range);
+        expect(shot.rangeDamage).toBeCloseTo(100 - range * 0.1);
+        expect(shot.rangePenetration).toBeCloseTo(30 - range * 0.03);
+        expect(unarmoured({ range, round }).damageToBodyPart).toBeCloseTo(shot.rangeDamage);
+    });
+});
+
 describe('an unarmoured hit at point blank', () => {
     // Range zero short-circuits ahead of the curve and uses the round's own damage.
     it('lands the round its full damage', () => {

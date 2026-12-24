@@ -664,7 +664,7 @@
   {
     "id": "taskitem_maggie_camera",
     "name": "Maggie's Camera",
-    "description": "",
+    "description": "Maggie's Precious Camera",
     "category": "task-items",
     "subcategory": "Maggie",
     "images": {
@@ -1734,7 +1734,7 @@
   {
     "id": "taskitem_task_gamedisk",
     "name": "Game Disc",
-    "description": "",
+    "description": "A game disc. It seems to be quite popular among young people lately.",
     "category": "task-items",
     "subcategory": "Maximillian",
     "images": {
@@ -1855,7 +1855,7 @@
   {
     "id": "taskitem_task_vrheadset",
     "name": "VR Headset",
-    "description": "",
+    "description": "An old model VR headset.",
     "category": "task-items",
     "subcategory": "Maximillian",
     "images": {
@@ -1885,7 +1885,7 @@
   {
     "id": "taskitem_taskintelphone",
     "name": "Ark Soldier's Phone",
-    "description": "",
+    "description": "A phone found near a ark soldier's body, might contain some useful intel",
     "category": "task-items",
     "subcategory": "Tommy",
     "images": {
@@ -2035,7 +2035,7 @@
   {
     "id": "taskitem_tracking_device",
     "name": "MS2000 Tracker",
-    "description": "",
+    "description": "Military Tracking Device",
     "category": "task-items",
     "subcategory": "Universal",
     "images": {

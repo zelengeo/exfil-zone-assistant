@@ -34,11 +34,10 @@ functions each rule came from. The parts that have cost time:
 - **The penetration scalar is read on `armourClass - penetration`, clamped at -2**, not at 0.
   Clamping at 0 truncated the whole region where good ammo beats good armour and under-read every
   over-penetrating shot.
-- **Nine rounds publish `bluntDamageScale: 0` and the game does not have that zero.** The profile
-  omits the float because it equals the class default, and the extraction writes a zero for the
-  value it is missing. Substituted in one place, `utils/props.ts`, which every reader goes through —
-  the picker used to print "0% if stopped" over a sim quietly using a different number. 0.2 is
-  measured against a thirteen-shot ApexMC run; the 12GA constant is not.
+- **Use published coefficients directly.** The 1.8 extractor checks all four against the
+  runtime profile and resolves omitted blunt scales there. Preserve numeric zero. See
+  extraction `docs/WIKI_MERGE_AUDIT.md` for the older catalogue and range discrepancies.
+  The simulator ignores legacy range samples because they can outlive a balance change.
 - **Ballistic curves are keyed in centimetres**, and past point blank they supply the damage
   outright rather than scaling the round's own figure — so `damage` and `pellets` stop mattering
   beyond range 0. Every published round carries curves, so the no-curve fallback is unreachable in

@@ -22,7 +22,7 @@ import { applyBodyDamage, isDead, totalHealth } from './health';
 import {PART_HP, TOTAL_HP} from "@/lib/protection/bodyModel";
 import {
     CombatSimulationResult,
-    RANGE_VALUES, ShotResult, ShotResultWithLeftovers
+    ShotResult, ShotResultWithLeftovers
 } from "@/app/combat-sim/utils/types";
 import {AmmoProperties, ArmorProperties, CurvePoint} from "@/types/items";
 
@@ -281,20 +281,14 @@ function applyRangeFalloff(
     ammo: AmmoProperties,
     range: number
 ): number {
-    // Prefer the precalculated cache, but only rounds that were on the published wiki carry it -
-    // the rest fall through to the curve it was computed from.
-    if (RANGE_VALUES.includes(range)) {
-        if (range === 0) return baseDamage;
-        // @ts-expect-error - range is value 60, 120, 240, or 480
-        const cached = ammo.damageAtRange?.[range + 'm'];
-        if (cached) return cached;
-    }
+    // Legacy range samples can describe a previous balance patch.
+    if (range === 0) return baseDamage;
 
     // Convert range from meters to distance units used in curves (appears to be in cm)
     const rangeInCurveUnits = range * 100;
 
     // If we have ballistic curve data, use it
-    if (ammo.ballisticCurves?.damageOverDistance) {
+    if (ammo.ballisticCurves?.damageOverDistance?.length) {
         return interpolateBallisticCurve(ammo.ballisticCurves.damageOverDistance, rangeInCurveUnits);
     }
 
@@ -311,18 +305,13 @@ function applyRangePenetrationFalloff(
     ammo: AmmoProperties,
     range: number
 ): number {
-    if (RANGE_VALUES.includes(range)) {
-        if (range === 0) return basePenetration;
-        // @ts-expect-error - range is value 60, 120, 240, or 480
-        const cached = ammo.penetrationAtRange?.[range + 'm'];
-        if (cached) return cached;
-    }
+    if (range === 0) return basePenetration;
 
     // Convert range from meters to distance units used in curves
     const rangeInCurveUnits = range * 100;
 
     // If we have ballistic curve data for penetration, use it
-    if (ammo.ballisticCurves?.penetrationPowerOverDistance) {
+    if (ammo.ballisticCurves?.penetrationPowerOverDistance?.length) {
         return interpolateBallisticCurve(ammo.ballisticCurves.penetrationPowerOverDistance, rangeInCurveUnits);
     }
 
