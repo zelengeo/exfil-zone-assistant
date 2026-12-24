@@ -3512,7 +3512,9 @@
       "ADSSpeedModifier": 0,
       "ergonomicsModifier": 0.03,
       "compatibleWeapons": [
+        "weapon-asval-scav01",
         "weapon-asval-standard",
+        "weapon-sr3m-scav01",
         "weapon-sr3m-standard",
         "weapon-vss-modernized",
         "weapon-vss-standard"
@@ -3566,7 +3568,9 @@
       "ADSSpeedModifier": 0,
       "ergonomicsModifier": -0.02,
       "compatibleWeapons": [
+        "weapon-asval-scav01",
         "weapon-asval-standard",
+        "weapon-sr3m-scav01",
         "weapon-sr3m-standard",
         "weapon-vss-modernized",
         "weapon-vss-standard"
@@ -3620,7 +3624,9 @@
       "ADSSpeedModifier": 0,
       "ergonomicsModifier": -0.04,
       "compatibleWeapons": [
+        "weapon-asval-scav01",
         "weapon-asval-standard",
+        "weapon-sr3m-scav01",
         "weapon-sr3m-standard",
         "weapon-vss-modernized",
         "weapon-vss-standard"

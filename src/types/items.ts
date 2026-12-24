@@ -457,7 +457,7 @@ export interface Keys extends Item {
 
 export interface Misc extends Item {
     category: 'misc';
-    subcategory: 'Household' | 'Intel' | 'Electric' | 'Power' | 'Tools' | 'Combustible' | 'Building' | 'HighValue' | 'Medicine' | 'Repair';
+    subcategory: 'Household' | 'Intel' | 'Electric' | 'Power' | 'Tools' | 'Combustible' | 'Building' | 'HighValue' | 'Medicine' | 'Repair' | 'Tactical';
     stats: Item['stats'] & {
         /** Raw spray settings. The armor being repaired affects the resulting durability. */
         repair?: {
@@ -944,7 +944,8 @@ export const itemCategories: Record<string, ItemCategory> = {
             'Building',
             'HighValue',
             'Medicine',
-            'Repair'
+            'Repair',
+            'Tactical'
         ]
     }
 };

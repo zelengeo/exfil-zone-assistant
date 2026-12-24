@@ -2206,7 +2206,7 @@
   },
   {
     "id": "taskitem_warfaredlcmica",
-    "name": "M.I.C.A.",
+    "name": "OPS Terminal",
     "description": "Multifunctional Integrated Combat Assistant",
     "category": "task-items",
     "subcategory": "MICA/DLCMica",

@@ -4340,6 +4340,165 @@
     "tips": ""
   },
   {
+    "id": "weapon-asval-scav01",
+    "name": "ASVal 9x39mm assault rifle lite",
+    "description": "The ASVal Lite comes with a suppressor, a folding stock and a 10-round magazine.",
+    "category": "weapons",
+    "subcategory": "9x39mm",
+    "images": {
+      "icon": "/images/items/weapons/weapon-asval-scav01.webp",
+      "thumbnail": "/images/items/weapons/weapon-asval-scav01.webp",
+      "fullsize": "/images/items/weapons/weapon-asval-scav01.webp"
+    },
+    "stats": {
+      "rarity": "Common",
+      "weight": 2.706,
+      "penetration": null,
+      "fireRate": 900,
+      "fireMode": null,
+      "fireModes": [],
+      "MOA": null,
+      "ADSSpeed": null,
+      "ergonomics": 0.42,
+      "recoilParameters": {
+        "shiftMomentum": 66,
+        "pitchBaseMomentum": 28,
+        "yawBaseMomentum": 26,
+        "rollBaseMomentum": 13,
+        "shiftStiffness": 210,
+        "pitchStiffness": 930,
+        "yawStiffness": 475,
+        "rollStiffness": 800,
+        "pitchDamping": 2.58,
+        "yawDamping": 2.4,
+        "rollDamping": 1.17,
+        "pitchMass": 2.33,
+        "yawMass": 1.9,
+        "rollMass": 0.5,
+        "oneHandedMultiplier": 0.05,
+        "oneHandedADSMultiplier": 0.1,
+        "verticalRecoilControl": 0.385,
+        "horizontalRecoilControl": 0.555
+      },
+      "recoilComponentParameters": null,
+      "firingPower": 0.5,
+      "hitDamage": null,
+      "headDamageScale": 1.5,
+      "muzzleVelocity": 85500,
+      "damageRangeCurve": "BR_DOD_74U",
+      "caliber": "9x39",
+      "basePrice": 35462,
+      "sellPrices": [
+        35462,
+        31916,
+        24824,
+        24824,
+        24824,
+        35462
+      ],
+      "buyOffers": [
+        {
+          "vendor": "regiment",
+          "goodsId": "gds.gungenerator.asval_scav01",
+          "level": 4,
+          "price": 92435,
+          "bundle": 1,
+          "bundlePrice": 92435,
+          "stock": 6,
+          "resetType": "daily",
+          "requiresTasks": [],
+          "requiresDlc": [],
+          "exchange": []
+        }
+      ]
+    },
+    "gunsmithDisplay": {
+      "RPM": 900,
+      "caliber": "9x39",
+      "ergonomics": 62,
+      "verticalRecoil": 150.15,
+      "horizontalRecoil": 216.45,
+      "firingPower": 100,
+      "spreadMOA": 3.26
+    },
+    "parts": [
+      {
+        "sellId": "gunsmith.9x39.lowerreceiver.asval",
+        "count": 1,
+        "name": "ASVal 9x39mm assault rifle",
+        "weight": 1.1,
+        "isReceiver": true
+      },
+      {
+        "sellId": "gunsmith.9x39.stock.foldingstock",
+        "count": 1,
+        "name": "ASVal&SR-3M Folder stock",
+        "weight": 0.295,
+        "isReceiver": false
+      },
+      {
+        "sellId": "gunsmith.9x39.handguard.vssred",
+        "count": 1,
+        "name": "ASVal polymer Red handguard",
+        "weight": 0.07,
+        "isReceiver": false
+      },
+      {
+        "sellId": "gunsmith.9x39.upperreceiver.standard",
+        "count": 1,
+        "name": "VSS&ASVal&SR-3M Standard Dust cover",
+        "weight": 0.2,
+        "isReceiver": false
+      },
+      {
+        "sellId": "gunsmith.9x39.barrel.vsssuppressor",
+        "count": 1,
+        "name": "VSS&ASVal 9x39mm suppressor",
+        "weight": 0.485,
+        "isReceiver": false
+      },
+      {
+        "sellId": "gunsmith.9x39.rearsight.rs9x39",
+        "count": 1,
+        "name": "VSS&ASVal Rear Sight",
+        "weight": 0.025,
+        "isReceiver": false
+      },
+      {
+        "sellId": "gunsmith.9x39.pistolgrip.red",
+        "count": 1,
+        "name": "ASVal&SR-3M polymer Red pistol grip",
+        "weight": 0.15,
+        "isReceiver": false
+      },
+      {
+        "sellId": "gunsmith.9x39.clip.10",
+        "count": 1,
+        "name": "VSS 9x39mm 10rnd magazine",
+        "weight": 0.131,
+        "isReceiver": false
+      },
+      {
+        "sellId": "bullet.9x39.fmjv1",
+        "count": 10,
+        "name": null,
+        "weight": null,
+        "isReceiver": false
+      }
+    ],
+    "receiverId": "gunsmith.9x39.lowerreceiver.asval",
+    "defaultClip": "Mag_9x39_10",
+    "compatibleMagazines": [
+      "magazine-9x39-10",
+      "magazine-9x39-20",
+      "magazine-9x39-30"
+    ],
+    "family": "SR3M_VSS_ASVAL",
+    "gameClass": "ScavGenerator_ASVAL_Polymer_10mag_C",
+    "gameId": "gungenerator.asval_scav01",
+    "tips": ""
+  },
+  {
     "id": "weapon-asval-standard",
     "name": "ASVal 9x39mm assault rifle",
     "description": "",
@@ -21929,6 +22088,158 @@
     "family": "SKS",
     "gameClass": "GunGenerator_Voucher1_OPSKS_C",
     "gameId": "gungenerator.sksvoucher1",
+    "tips": ""
+  },
+  {
+    "id": "weapon-sr3m-scav01",
+    "name": "SR-3M 9x39mm carbine rifle",
+    "description": "This unsuppressed SR-3M comes with a vertical foregrip, a folding stock and a 20-round magazine.",
+    "category": "weapons",
+    "subcategory": "9x39mm",
+    "images": {
+      "icon": "/images/items/weapons/weapon-sr3m-scav01.webp",
+      "thumbnail": "/images/items/weapons/weapon-sr3m-scav01.webp",
+      "fullsize": "/images/items/weapons/weapon-sr3m-scav01.webp"
+    },
+    "stats": {
+      "rarity": "Common",
+      "weight": 2.876,
+      "penetration": null,
+      "fireRate": 900,
+      "fireMode": null,
+      "fireModes": [],
+      "MOA": 6.96,
+      "ADSSpeed": null,
+      "ergonomics": 0.44,
+      "recoilParameters": {
+        "shiftMomentum": 66,
+        "pitchBaseMomentum": 28,
+        "yawBaseMomentum": 26,
+        "rollBaseMomentum": 13,
+        "shiftStiffness": 210,
+        "pitchStiffness": 930,
+        "yawStiffness": 475,
+        "rollStiffness": 800,
+        "pitchDamping": 2.58,
+        "yawDamping": 2.4,
+        "rollDamping": 1.17,
+        "pitchMass": 2.33,
+        "yawMass": 1.9,
+        "rollMass": 0.5,
+        "oneHandedMultiplier": 0.05,
+        "oneHandedADSMultiplier": 0.1,
+        "verticalRecoilControl": 0.382,
+        "horizontalRecoilControl": 0.545
+      },
+      "recoilComponentParameters": null,
+      "firingPower": 0.5,
+      "hitDamage": null,
+      "headDamageScale": 1.5,
+      "muzzleVelocity": 85500,
+      "damageRangeCurve": "BR_DOD_74U",
+      "caliber": "9x39",
+      "basePrice": 31020,
+      "sellPrices": [
+        31020,
+        27918,
+        21714,
+        21714,
+        21714,
+        31020
+      ],
+      "buyOffers": [
+        {
+          "vendor": "regiment",
+          "goodsId": "gds.gungenerator.sr3m_scav01",
+          "level": 4,
+          "price": 82210,
+          "bundle": 1,
+          "bundlePrice": 82210,
+          "stock": 6,
+          "resetType": "daily",
+          "requiresTasks": [],
+          "requiresDlc": [],
+          "exchange": []
+        }
+      ]
+    },
+    "gunsmithDisplay": {
+      "RPM": 900,
+      "caliber": "9x39",
+      "ergonomics": 71,
+      "verticalRecoil": 176.484,
+      "horizontalRecoil": 255.06,
+      "firingPower": 100,
+      "spreadMOA": 6.96
+    },
+    "parts": [
+      {
+        "sellId": "gunsmith.9x39.lowerreceiver.sr3m",
+        "count": 1,
+        "name": "SR-3M 9x39mm carbine rifle",
+        "weight": 1.4,
+        "isReceiver": true
+      },
+      {
+        "sellId": "gunsmith.9x39.stock.foldingstock",
+        "count": 1,
+        "name": "ASVal&SR-3M Folder stock",
+        "weight": 0.295,
+        "isReceiver": false
+      },
+      {
+        "sellId": "gunsmith.9x39.handguard.sr3mred",
+        "count": 1,
+        "name": "SR-3M polymer Red handguard",
+        "weight": 0.07,
+        "isReceiver": false
+      },
+      {
+        "sellId": "gunsmith.9x39.upperreceiver.standard",
+        "count": 1,
+        "name": "VSS&ASVal&SR-3M Standard Dust cover",
+        "weight": 0.2,
+        "isReceiver": false
+      },
+      {
+        "sellId": "gunsmith.9x39.foregrip.sr3mred",
+        "count": 1,
+        "name": "SR-3M polymer Red Vertical foregrip",
+        "weight": 0.08,
+        "isReceiver": false
+      },
+      {
+        "sellId": "gunsmith.9x39.pistolgrip.red",
+        "count": 1,
+        "name": "ASVal&SR-3M polymer Red pistol grip",
+        "weight": 0.15,
+        "isReceiver": false
+      },
+      {
+        "sellId": "gunsmith.9x39.clip.20",
+        "count": 1,
+        "name": "ASVal 9x39mm 20rnd magazine",
+        "weight": 0.181,
+        "isReceiver": false
+      },
+      {
+        "sellId": "bullet.9x39.fmjv1",
+        "count": 20,
+        "name": null,
+        "weight": null,
+        "isReceiver": false
+      }
+    ],
+    "receiverId": "gunsmith.9x39.lowerreceiver.sr3m",
+    "defaultClip": "Mag_9x39_20",
+    "compatibleMagazines": [
+      "magazine-9x39-10",
+      "magazine-9x39-20",
+      "magazine-9x39-30"
+    ],
+    "family": "SR3M_VSS_ASVAL",
+    "gameClass": "ScavGenerator_SR3M_Polymer_C",
+    "gameId": "gungenerator.sr3m_scav01",
     "tips": ""
   },
   {

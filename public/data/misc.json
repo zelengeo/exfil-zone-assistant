@@ -4868,6 +4868,101 @@
     "tips": ""
   },
   {
+    "id": "misc_warfaremicadevice",
+    "name": "M.I.C.A. Device",
+    "description": "Multifunctional Integrated Combat Assistant",
+    "category": "misc",
+    "subcategory": "Tactical",
+    "images": {
+      "icon": "/images/items/misc/misc_warfaremicadevice.webp",
+      "thumbnail": "/images/items/misc/misc_warfaremicadevice.webp",
+      "fullsize": "/images/items/misc/misc_warfaremicadevice.webp"
+    },
+    "stats": {
+      "weight": 0,
+      "rarity": "Common",
+      "backpackDimensionMultiplier": null,
+      "safeContainerBoundScale": null,
+      "basePrice": 800,
+      "sellPrices": [
+        560,
+        560,
+        800,
+        480,
+        320,
+        560
+      ],
+      "buyOffers": [
+        {
+          "vendor": "ark",
+          "goodsId": "gds.warfare.mica.device",
+          "level": 1,
+          "price": 1200,
+          "bundle": 1,
+          "bundlePrice": 1200,
+          "stock": 99,
+          "resetType": "daily",
+          "requiresTasks": [],
+          "requiresDlc": [],
+          "exchange": []
+        },
+        {
+          "vendor": "regiment",
+          "goodsId": "gds.warfare.mica.device-1",
+          "level": 1,
+          "price": 1200,
+          "bundle": 1,
+          "bundlePrice": 1200,
+          "stock": 99,
+          "resetType": "daily",
+          "requiresTasks": [],
+          "requiresDlc": [],
+          "exchange": []
+        },
+        {
+          "vendor": "forge",
+          "goodsId": "gds.warfare.mica.device-2",
+          "level": 1,
+          "price": 1200,
+          "bundle": 1,
+          "bundlePrice": 1200,
+          "stock": 99,
+          "resetType": "daily",
+          "requiresTasks": [],
+          "requiresDlc": [],
+          "exchange": []
+        },
+        {
+          "vendor": "ntg",
+          "goodsId": "gds.warfare.mica.device-3",
+          "level": 1,
+          "price": 1200,
+          "bundle": 1,
+          "bundlePrice": 1200,
+          "stock": 99,
+          "resetType": "daily",
+          "requiresTasks": [],
+          "requiresDlc": [],
+          "exchange": []
+        },
+        {
+          "vendor": "trupiks",
+          "goodsId": "gds.warfare.mica.device-4",
+          "level": 1,
+          "price": 1200,
+          "bundle": 1,
+          "bundlePrice": 1200,
+          "stock": 99,
+          "resetType": "daily",
+          "requiresTasks": [],
+          "requiresDlc": [],
+          "exchange": []
+        }
+      ]
+    },
+    "tips": ""
+  },
+  {
     "id": "misc_warfareposter_01",
     "name": "Tanvarian's Poster",
     "description": "",
