@@ -566,6 +566,21 @@
           "requiresTasks": [],
           "requiresDlc": [],
           "exchange": []
+        },
+        {
+          "vendor": "arena",
+          "goodsId": "gds.color.paintcan.plastic.005-arena",
+          "level": 1,
+          "price": 2100,
+          "bundle": 1,
+          "bundlePrice": 2100,
+          "stock": 3,
+          "resetType": "weekly",
+          "requiresTasks": [],
+          "requiresDlc": [],
+          "exchange": [],
+          "playerLevel": 18,
+          "currency": "VSC"
         }
       ]
     },
@@ -1182,6 +1197,21 @@
           "requiresTasks": [],
           "requiresDlc": [],
           "exchange": []
+        },
+        {
+          "vendor": "arena",
+          "goodsId": "gds.color.paintcan.plastic.019-arena",
+          "level": 1,
+          "price": 1600,
+          "bundle": 1,
+          "bundlePrice": 1600,
+          "stock": 3,
+          "resetType": "weekly",
+          "requiresTasks": [],
+          "requiresDlc": [],
+          "exchange": [],
+          "playerLevel": 12,
+          "currency": "VSC"
         }
       ]
     },
@@ -1436,6 +1466,21 @@
           "requiresTasks": [],
           "requiresDlc": [],
           "exchange": []
+        },
+        {
+          "vendor": "arena",
+          "goodsId": "gds.color.paintcan.plastic.024-arena",
+          "level": 1,
+          "price": 1600,
+          "bundle": 1,
+          "bundlePrice": 1600,
+          "stock": 3,
+          "resetType": "weekly",
+          "requiresTasks": [],
+          "requiresDlc": [],
+          "exchange": [],
+          "playerLevel": 16,
+          "currency": "VSC"
         }
       ]
     },
@@ -1640,6 +1685,21 @@
           "requiresTasks": [],
           "requiresDlc": [],
           "exchange": []
+        },
+        {
+          "vendor": "arena",
+          "goodsId": "gds.color.paintcan.plastic.028-arena",
+          "level": 1,
+          "price": 1600,
+          "bundle": 1,
+          "bundlePrice": 1600,
+          "stock": 3,
+          "resetType": "weekly",
+          "requiresTasks": [],
+          "requiresDlc": [],
+          "exchange": [],
+          "playerLevel": 22,
+          "currency": "VSC"
         }
       ]
     },
@@ -2404,6 +2464,21 @@
           "requiresTasks": [],
           "requiresDlc": [],
           "exchange": []
+        },
+        {
+          "vendor": "arena",
+          "goodsId": "gds.color.paintcan.plastic.043-arena",
+          "level": 1,
+          "price": 2200,
+          "bundle": 1,
+          "bundlePrice": 2200,
+          "stock": 3,
+          "resetType": "weekly",
+          "requiresTasks": [],
+          "requiresDlc": [],
+          "exchange": [],
+          "playerLevel": 24,
+          "currency": "VSC"
         }
       ]
     },
@@ -3484,7 +3559,34 @@
         "#68656b"
       ],
       "metallic": 0,
-      "roughness": 0.35
+      "roughness": 0.35,
+      "charges": 100,
+      "basePrice": 100,
+      "sellPrices": [
+        100,
+        100,
+        90,
+        70,
+        70,
+        70
+      ],
+      "buyOffers": [
+        {
+          "vendor": "gunsmith",
+          "goodsId": "gds.color.paintcan.plastic.070",
+          "level": 1,
+          "price": 499865,
+          "bundle": 1,
+          "bundlePrice": 499865,
+          "stock": 99,
+          "resetType": "daily",
+          "requiresTasks": [],
+          "requiresDlc": [
+            "dlc.s7.arcticraid"
+          ],
+          "exchange": []
+        }
+      ]
     },
     "tips": ""
   }

@@ -1285,19 +1285,6 @@
       ],
       "buyOffers": [
         {
-          "vendor": "wipeshop",
-          "goodsId": "gds.gunsmith.9x39.clip.30-wipe",
-          "level": 4,
-          "price": 5,
-          "bundle": 1,
-          "bundlePrice": 5,
-          "stock": -1,
-          "resetType": "daily",
-          "requiresTasks": [],
-          "requiresDlc": [],
-          "exchange": []
-        },
-        {
           "vendor": "regiment",
           "goodsId": "gds.gunsmith.9x39.clip.30",
           "level": 4,
@@ -36727,7 +36714,7 @@
         {
           "vendor": "gunsmith",
           "goodsId": "gds.gunsmith.mx338.clip.5",
-          "level": 1,
+          "level": 4,
           "price": 15951,
           "bundle": 1,
           "bundlePrice": 15951,
@@ -36899,7 +36886,7 @@
         {
           "vendor": "gunsmith",
           "goodsId": "gds.gunsmith.mx338.lowerreceiver.mx338",
-          "level": 1,
+          "level": 4,
           "price": 85216,
           "bundle": 1,
           "bundlePrice": 85216,
@@ -44082,7 +44069,7 @@
         {
           "vendor": "ark",
           "goodsId": "gds.gunsmith.sesa2.clip.5",
-          "level": 1,
+          "level": 4,
           "price": 6215,
           "bundle": 1,
           "bundlePrice": 6215,
@@ -44146,7 +44133,7 @@
         {
           "vendor": "ark",
           "goodsId": "gds.gunsmith.sesa2.clip.8",
-          "level": 1,
+          "level": 4,
           "price": 12745,
           "bundle": 1,
           "bundlePrice": 12745,
@@ -44214,7 +44201,7 @@
         {
           "vendor": "ark",
           "goodsId": "gds.gunsmith.sesa2.handguard.long",
-          "level": 1,
+          "level": 4,
           "price": 38450,
           "bundle": 1,
           "bundlePrice": 38450,
@@ -44284,7 +44271,7 @@
         {
           "vendor": "ark",
           "goodsId": "gds.gunsmith.sesa2.handguard.short",
-          "level": 1,
+          "level": 4,
           "price": 26830,
           "bundle": 1,
           "bundlePrice": 26830,
@@ -44388,7 +44375,7 @@
         {
           "vendor": "ark",
           "goodsId": "gds.gunsmith.sesa2.lowerreceiver.sesa2",
-          "level": 1,
+          "level": 4,
           "price": 109500,
           "bundle": 1,
           "bundlePrice": 109500,

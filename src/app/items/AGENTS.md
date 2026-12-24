@@ -43,6 +43,16 @@ Only an ammo box counts capacity in rounds. A paint's uses come from the granted
 absent without a count. The `loot` URL filter means no recorded offer. Missing vendor data
 cannot establish where an item drops.
 
+Miscellaneous repair tools carry `stats.repair`. The Aegis spray consumes charge during
+effective repair. Divide max charge by consumption rate for nominal spray time. The 50 cm
+measurement is the forward trace length. Armor-specific factors scale both the repair and
+the loss of maximum durability, so the coefficients cannot be displayed as a fixed HP gain.
+
+The Arena filter returns items with VSC offers. The separate static `/items/arena` ledger
+uses `fetchArenaListings()` and keys every row by goods ID so offers without items (including
+the three vouchers and Instant Task Card) remain visible. Player level gates apply only to
+the offer carrying them. Arena has no payout slot, task chain or loyalty thresholds.
+
 ## Hooks
 
 | Hook | Owns |

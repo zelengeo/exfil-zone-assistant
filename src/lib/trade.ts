@@ -3,6 +3,7 @@ import {
     VENDOR_ORDER,
     type BarterUse,
     type BuyOffer,
+    type Currency,
     type TradeStats,
     type VendorKey,
     type VendorPayout,
@@ -52,7 +53,7 @@ export function isPriced(stats: TradeStats): boolean {
 }
 
 /**
- * What the item is worth — `basePrice`, which is the best of the six sell columns.
+ * The item's base value. Use payersByAmount for actual sale proceeds.
  *
  * Returns 0 for the unpriced, which callers should test with `isPriced` rather than by comparing
  * against 0: two items genuinely price at zero.
@@ -88,17 +89,25 @@ export function topPayers(stats: TradeStats): VendorPayout[] {
     return payouts.filter((payout) => payout.amount === best);
 }
 
-/** The offer a player reaches first: lowest loyalty level, then cheapest. */
-export function cheapestOffer(stats: TradeStats): BuyOffer | null {
-    const offers = stats.buyOffers ?? [];
-    if (!offers.length) return null;
-    return [...offers].sort((a, b) => a.level - b.level || a.price - b.price)[0];
+/** Show the actual checkout price. A 15-round bundle can cost 100 VSC. */
+export function formatOfferPrice(offer: BuyOffer): string {
+    const count = offer.bundle ?? 1;
+    const total = offer.bundlePrice ?? offer.price * count;
+    return `${formatAmount(total)} ${offer.currency ?? 'EZD'}${count > 1 ? ` for ${count}` : ''}`;
 }
 
-/** Buy offers in the order a player unlocks them. */
+/** Gunsmith totals and combat costs are in EZD. Never compare two currencies. */
+export function cheapestOffer(stats: TradeStats, currency: Currency = 'EZD'): BuyOffer | null {
+    return offersByLevel(stats).find((offer) => (offer.currency ?? 'EZD') === currency) ?? null;
+}
+
+/** Group by currency, then order by unlock requirements and unit price within each group. */
 export function offersByLevel(stats: TradeStats): BuyOffer[] {
     return [...(stats.buyOffers ?? [])].sort(
-        (a, b) => a.level - b.level || a.price - b.price,
+        (a, b) => (a.currency ?? 'EZD').localeCompare(b.currency ?? 'EZD')
+            || a.level - b.level
+            || (a.playerLevel ?? 0) - (b.playerLevel ?? 0)
+            || a.price - b.price,
     );
 }
 

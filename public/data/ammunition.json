@@ -4223,6 +4223,21 @@
           "requiresTasks": [],
           "requiresDlc": [],
           "exchange": []
+        },
+        {
+          "vendor": "arena",
+          "goodsId": "gds.bullet.545x39.tracerv1-arena",
+          "level": 1,
+          "price": 3,
+          "bundle": 15,
+          "bundlePrice": 45,
+          "stock": 29,
+          "resetType": "daily",
+          "requiresTasks": [],
+          "requiresDlc": [],
+          "exchange": [],
+          "playerLevel": 5,
+          "currency": "VSC"
         }
       ],
       "damageAtRange": {
@@ -5482,6 +5497,21 @@
           "requiresTasks": [],
           "requiresDlc": [],
           "exchange": []
+        },
+        {
+          "vendor": "arena",
+          "goodsId": "gds.bullet.556x45.fmjv2-arena",
+          "level": 1,
+          "price": 6.6667,
+          "bundle": 15,
+          "bundlePrice": 100,
+          "stock": 29,
+          "resetType": "daily",
+          "requiresTasks": [],
+          "requiresDlc": [],
+          "exchange": [],
+          "playerLevel": 10,
+          "currency": "VSC"
         }
       ],
       "damageAtRange": {
@@ -7355,6 +7385,21 @@
           "requiresTasks": [],
           "requiresDlc": [],
           "exchange": []
+        },
+        {
+          "vendor": "arena",
+          "goodsId": "gds.bullet.762x39.fmjv2-arena",
+          "level": 1,
+          "price": 8.6667,
+          "bundle": 15,
+          "bundlePrice": 130,
+          "stock": 29,
+          "resetType": "daily",
+          "requiresTasks": [],
+          "requiresDlc": [],
+          "exchange": [],
+          "playerLevel": 10,
+          "currency": "VSC"
         }
       ],
       "damageAtRange": {
@@ -7941,6 +7986,21 @@
           "requiresTasks": [],
           "requiresDlc": [],
           "exchange": []
+        },
+        {
+          "vendor": "arena",
+          "goodsId": "gds.bullet.762x51.fmjv1-arena",
+          "level": 1,
+          "price": 8.6667,
+          "bundle": 15,
+          "bundlePrice": 130,
+          "stock": 29,
+          "resetType": "daily",
+          "requiresTasks": [],
+          "requiresDlc": [],
+          "exchange": [],
+          "playerLevel": 10,
+          "currency": "VSC"
         }
       ],
       "damageAtRange": {

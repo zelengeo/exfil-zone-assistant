@@ -39,8 +39,9 @@ import { buildBarterIndex } from '@/lib/trade';
 import { breadcrumbData, itemDescription, itemMetadata } from '@/lib/seo';
 import JsonLd from '@/components/JsonLd';
 import ItemTrade from './components/ItemTrade';
-import StatLine, { StatGrid } from './components/StatLine';
-import { containerOrPaintStats } from '@/app/items/utils/cardStats';
+import StatLine, { StatGrid, StatPanel } from './components/StatLine';
+import SourceNote from '@/components/ui/confidence';
+import { containerOrPaintStats, repairStats } from '@/app/items/utils/cardStats';
 import { ItemImage } from '@/app/items/components/ItemImage';
 
 /**
@@ -80,6 +81,33 @@ const renderCategorySpecificStats = (item: AnyItem, peers: Item[]) => {
         case 'task-items':
             if (isTaskItem(item)) return <TaskItemsSpecificStats item={item} />;
             break;
+        case 'misc': {
+            const repair = item.stats.repair;
+            if (!repair) return null;
+            return (
+                <StatPanel
+                    title="Armor repair"
+                    action={
+                        <SourceNote
+                            level="unverified"
+                            heading="Spray settings"
+                            rows={[
+                                { label: 'Repair coefficient', value: repair.repairCoef },
+                                { label: 'Deduction coefficient', value: repair.deductCoef },
+                            ]}
+                        >
+                            Spray time assumes continuous repair from a full charge. The amount of durability
+                            restored and the reduction in maximum durability depend on the target.
+                        </SourceNote>
+                    }
+                >
+                    <StatGrid>
+                        {repairStats(repair).map(stat => <StatLine key={stat.label} {...stat} />)}
+                        <StatLine label="Forward reach" value={`${repair.maxSprayRange} cm`} />
+                    </StatGrid>
+                </StatPanel>
+            );
+        }
         case 'containers':
         case 'paints': {
             const stats = containerOrPaintStats(item);

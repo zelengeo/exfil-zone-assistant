@@ -18,7 +18,7 @@ import {
 import { ItemCategory } from '@/types/items';
 import { cn } from '@/lib/utils';
 import { vendorLabel } from '@/lib/trade';
-import { VENDOR_ORDER } from '@/types/trade';
+import { SELLERS } from '@/types/trade';
 import type { Availability, FilterCounts, ItemFilters } from '@/app/items/utils/filters';
 import { PIP_LABELS, PIP_PARTS } from '@/lib/protection/summary';
 
@@ -355,7 +355,7 @@ function SidebarBody({
                 <div className="pt-1">
                     <div className="micro-label text-ink-700 mb-1.5">Sold by</div>
                     <div className="flex flex-wrap gap-1">
-                        {VENDOR_ORDER.map((vendor) => (
+                        {SELLERS.map((vendor) => (
                             <Chip
                                 key={vendor}
                                 selected={filters.vendors.includes(vendor)}
@@ -368,7 +368,7 @@ function SidebarBody({
                 </div>
             </Group>
 
-            <Group title="Value" active={filters.minValue !== null || filters.maxValue !== null}>
+            <Group title="Base value" active={filters.minValue !== null || filters.maxValue !== null}>
                 {/* Two number inputs, never a slider: the range runs to 5,090,550. */}
                 <div className="flex items-center gap-2">
                     <input
@@ -379,7 +379,7 @@ function SidebarBody({
                         onChange={(e) =>
                             onChange({ minValue: e.target.value === '' ? null : Number(e.target.value) })
                         }
-                        aria-label="Minimum value in EZD"
+                        aria-label="Minimum base value in EZD"
                         className="w-full min-w-0 bg-steel-750 border border-line-600 px-2 py-1.5 font-mono tabular text-xs text-ink-100 placeholder-ink-700 focus:border-line-400 focus:outline-none"
                     />
                     <span className="text-ink-700 text-xs shrink-0">–</span>
@@ -391,7 +391,7 @@ function SidebarBody({
                         onChange={(e) =>
                             onChange({ maxValue: e.target.value === '' ? null : Number(e.target.value) })
                         }
-                        aria-label="Maximum value in EZD"
+                        aria-label="Maximum base value in EZD"
                         className="w-full min-w-0 bg-steel-750 border border-line-600 px-2 py-1.5 font-mono tabular text-xs text-ink-100 placeholder-ink-700 focus:border-line-400 focus:outline-none"
                     />
                 </div>

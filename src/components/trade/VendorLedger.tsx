@@ -1,21 +1,21 @@
 import React from 'react';
 import Image from 'next/image';
 import { cn } from '@/lib/utils';
-import { baseValue, formatAmount, isPriced, offersByLevel, payersByAmount } from '@/lib/trade';
+import { offerGates } from '@/lib/gates';
+import { baseValue, formatAmount, formatOfferPrice, isPriced, offersByLevel, payersByAmount } from '@/lib/trade';
 import { getVendor } from '@/lib/vendors';
 import type { BuyOffer, TradeStats } from '@/types/trade';
 import BarterCosts, { type ResolveItem } from './BarterCosts';
 import BarterMark from './BarterMark';
+import GateList from './GateList';
 import VendorTag from './VendorTag';
-import { Price } from './Price';
 
 /**
  * Every vendor's relationship with one item, on the detail page.
  *
  * Ordered by what they pay rather than by the array's fixed order, and with the buy side on the
  * same row as the sell side: buying and selling the same item from the same trader is one
- * relationship, not two tables. The bar's full width is `basePrice`, which is why it is never shown
- * as a price of its own — it is the denominator that makes the column readable.
+ * relationship, not two tables. A full bar marks the highest actual payout.
  *
  * Vendors paying nothing are dropped. A row reading zero says only that `sellPrices` is six wide,
  * which is a fact about the format rather than about the item.
@@ -43,17 +43,16 @@ function offersByVendor(stats: TradeStats): Map<string, BuyOffer[]> {
 }
 
 function OfferDetail({ offer, resolve }: { offer: BuyOffer; resolve: ResolveItem }) {
-    const bundled = (offer.bundle ?? 1) > 1;
     const isBarter = (offer.exchange?.length ?? 0) > 0;
 
     return (
         <div className="space-y-1">
-            <div className="flex items-baseline gap-2.5">
+            <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
                 {/* A barter listing is paid in goods, so it gets the mark where a price would go. */}
                 {isBarter ? (
                     <BarterMark variant="label" />
                 ) : (
-                    <Price amount={offer.price} size="sm" tone="body" unit={false} />
+                    <span className="font-mono tabular text-sm text-ink-200">{formatOfferPrice(offer)}</span>
                 )}
                 {/* The mark above already carries the arrows, so the tag does not repeat them. */}
                 <VendorTag
@@ -62,11 +61,9 @@ function OfferDetail({ offer, resolve }: { offer: BuyOffer; resolve: ResolveItem
                     barter={false}
                     showIcon={false}
                 />
-                {bundled && (
-                    <span className="micro-label text-ink-700">{`×${offer.bundle} per restock`}</span>
-                )}
             </div>
             <BarterCosts costs={offer.exchange ?? []} resolve={resolve} />
+            <GateList gates={offerGates(offer).filter(gate => gate.kind === 'task')} />
         </div>
     );
 }
@@ -75,8 +72,9 @@ export default function VendorLedger({ stats, resolve, className }: VendorLedger
     const payouts = payersByAmount(stats);
     const buying = offersByVendor(stats);
     const base = baseValue(stats);
+    const best = payouts[0]?.amount ?? 0;
 
-    if (!isPriced(stats)) {
+    if (!isPriced(stats) && !buying.size) {
         return (
             <div className={cn('bg-steel-900 border border-line-900 p-4', className)}>
                 <div className="eyebrow mb-2">Trade</div>
@@ -98,24 +96,24 @@ export default function VendorLedger({ stats, resolve, className }: VendorLedger
 
     return (
         <div className={cn('bg-steel-900 border border-line-900', className)}>
-            <div className="flex items-baseline justify-between px-4 pt-4 pb-3">
+            <div className="flex flex-wrap items-baseline justify-between gap-2 px-4 pt-4 pb-3">
                 <span className="eyebrow">Vendor ledger</span>
                 <span className="font-mono text-[10px] uppercase text-ink-700">
-                    {`Best ${formatAmount(base)} EZD`}
+                    {isPriced(stats) && `Base ${formatAmount(base)} EZD`}
                 </span>
             </div>
 
             <div className="flex items-baseline justify-between gap-4 px-4 pb-1 border-b border-line-900">
                 <span className="eyebrow">Vendor</span>
-                <span className="eyebrow">Pays you</span>
+                <span className="eyebrow">Pays you · EZD</span>
             </div>
 
             <div className="divide-y divide-line-900">
                 {rows.map(({ vendor, amount }) => {
                     const offers = buying.get(vendor) ?? [];
                     const info = getVendor(vendor);
-                    const share = base > 0 ? Math.max(0, Math.min(1, amount / base)) : 0;
-                    const isTop = amount > 0 && amount === base;
+                    const share = best > 0 ? amount / best : 0;
+                    const isTop = amount > 0 && amount === best;
 
                     return (
                         <div key={vendor} className="px-4 py-3">
@@ -140,7 +138,7 @@ export default function VendorLedger({ stats, resolve, className }: VendorLedger
                                         {info?.org ?? vendor.toUpperCase()}
                                     </div>
                                     <div className="micro-label text-ink-700 mt-0.5 truncate">
-                                        {info?.merchant ?? 'Hideout workbench'}
+                                        {info?.merchant ?? 'Purchase only'}
                                     </div>
                                 </div>
 
@@ -169,7 +167,7 @@ export default function VendorLedger({ stats, resolve, className }: VendorLedger
                                     <div className="eyebrow">Sells it to you</div>
                                     {offers.map((offer, i) => (
                                         <OfferDetail
-                                            key={`${offer.vendor}-${offer.level}-${i}`}
+                                            key={offer.goodsId ?? `${offer.vendor}-${offer.level}-${i}`}
                                             offer={offer}
                                             resolve={resolve}
                                         />

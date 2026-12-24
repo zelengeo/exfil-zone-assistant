@@ -1747,6 +1747,21 @@
           "requiresTasks": [],
           "requiresDlc": [],
           "exchange": []
+        },
+        {
+          "vendor": "arena",
+          "goodsId": "gds.vest.centurionv3smc-arena",
+          "level": 1,
+          "price": 3200,
+          "bundle": 1,
+          "bundlePrice": 3200,
+          "stock": 3,
+          "resetType": "weekly",
+          "requiresTasks": [],
+          "requiresDlc": [],
+          "exchange": [],
+          "playerLevel": 27,
+          "currency": "VSC"
         }
       ]
     },
@@ -2980,6 +2995,21 @@
               "count": 1
             }
           ]
+        },
+        {
+          "vendor": "arena",
+          "goodsId": "gds.vest.lv6iotv-arena",
+          "level": 1,
+          "price": 9800,
+          "bundle": 1,
+          "bundlePrice": 9800,
+          "stock": 1,
+          "resetType": "weekly",
+          "requiresTasks": [],
+          "requiresDlc": [],
+          "exchange": [],
+          "playerLevel": 35,
+          "currency": "VSC"
         }
       ]
     },
@@ -4802,6 +4832,21 @@
           ],
           "requiresDlc": [],
           "exchange": []
+        },
+        {
+          "vendor": "arena",
+          "goodsId": "gds.vest.lv5od-arena",
+          "level": 1,
+          "price": 2200,
+          "bundle": 1,
+          "bundlePrice": 2200,
+          "stock": 3,
+          "resetType": "daily",
+          "requiresTasks": [],
+          "requiresDlc": [],
+          "exchange": [],
+          "playerLevel": 8,
+          "currency": "VSC"
         }
       ]
     },

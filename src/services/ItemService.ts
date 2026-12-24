@@ -312,6 +312,7 @@ function transformItemData(rawItem: Item): Item {
 
         if (isMisc(rawItem)) {
             if (!isMisc(baseItem)) return baseItem;
+            if (rawItem.stats.repair) baseItem.stats.repair = rawItem.stats.repair;
             baseItem.stats.backpackDimensionMultiplier = rawItem.stats.backpackDimensionMultiplier;
             baseItem.stats.safeContainerBoundScale = rawItem.stats.safeContainerBoundScale;
         }

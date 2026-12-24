@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { LayoutGrid, Rows3, Search, SlidersHorizontal } from 'lucide-react';
 import { usePathname } from 'next/navigation';
+import Link from 'next/link';
 import { useHydrated, useUrlSearchParams, UrlSearchParamsObserver } from '@/hooks/useUrlSearchParams';
 import Layout from '@/components/layout/Layout';
 import ItemCard from '@/app/items/components/ItemCard';
@@ -96,7 +97,7 @@ export default function ItemsPageContent() {
     const categoryKey = categorySortLabel(filters.category);
     const sortOptions: { key: SortKey; label: string }[] = [
         { key: 'name', label: 'Name' },
-        { key: 'value', label: 'Value' },
+        { key: 'value', label: 'Base value' },
         { key: 'weight', label: 'Weight' },
         ...(categoryKey ? [{ key: 'category' as SortKey, label: categoryKey }] : []),
     ];
@@ -120,6 +121,9 @@ export default function ItemsPageContent() {
                         {items.length.toLocaleString('en-US')} items ·{' '}
                         {Object.keys(itemCategories).length} categories
                     </span>
+                    <Link href="/items/arena" className="inline-flex min-h-11 items-center gap-2 text-sm text-ink-300 hover:text-ink-hi underline underline-offset-4">
+                        Arena offers &amp; tickets
+                    </Link>
                 </header>
 
                 <div className="flex flex-wrap items-center gap-2 mb-5">

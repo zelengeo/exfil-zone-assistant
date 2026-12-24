@@ -4,10 +4,7 @@ import type { BuyOffer, TaskGate } from '@/types/trade';
 /**
  * What stands between a player and an offer.
  *
- * Two kinds, and the difference matters more than the shared heading suggests: a task gate costs
- * playtime, a DLC gate costs money. Both are information rather than locks — the wiki tracks
- * neither a player's progress nor their purchases — but a reader deciding whether an item is
- * reachable wants to know which sort of wall they are looking at.
+ * Player level, tasks and DLC are independent requirements. Vendor loyalty stays on the tag.
  *
  * A gate always carries the raw id the goods data names, so an unresolved one can still be printed
  * as an id. An id rendered in mono reads as an id, which is honest; a guessed name would not be.
@@ -22,6 +19,7 @@ import type { BuyOffer, TaskGate } from '@/types/trade';
 export type GatedTask = Pick<Task, 'id' | 'name' | 'corpId'>;
 
 export type Gate =
+    | { kind: 'player'; id: string; level: number }
     | {
           kind: 'task';
           /** The in-game id the offer names, e.g. `task.marc.part2.01`. */
@@ -97,6 +95,9 @@ export function offerGates(offer: BuyOffer | undefined): Gate[] {
     return [
         ...(offer.requiresTasks ?? []).map(taskGate),
         ...(offer.requiresDlc ?? []).map(dlcGate),
+        ...(offer.playerLevel === undefined ? [] : [
+            { kind: 'player' as const, id: `player:${offer.playerLevel}`, level: offer.playerLevel },
+        ]),
     ];
 }
 
@@ -115,5 +116,6 @@ export function collectGates(offers: readonly BuyOffer[]): Gate[] {
     return [
         ...gates.filter((gate) => gate.kind === 'task'),
         ...gates.filter((gate) => gate.kind === 'dlc'),
+        ...gates.filter((gate) => gate.kind === 'player'),
     ];
 }

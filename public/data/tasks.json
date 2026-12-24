@@ -579,6 +579,12 @@
       "Reach the Halif voyage",
       "Eliminate Scavengers"
     ],
+    "objectiveTotals": [
+      1,
+      1,
+      1,
+      4
+    ],
     "corpId": "ark",
     "type": [
       "reach",
@@ -639,6 +645,9 @@
     "description": "Things around the [Resort Area] are getting more complicated. Someone's spotted a few BMPs out there, and those aren't exactly the kind of vehicles you just stumble across on an island like this.\r\nTake some trackers and tag every BMP you find. I've already sent the trackers to you, so check your mailbox before you head out. One per vehicle is enough.",
     "objectives": [
       "Mark the BMPs"
+    ],
+    "objectiveTotals": [
+      3
     ],
     "corpId": "ark",
     "type": [
@@ -714,6 +723,13 @@
       "Reach the waste station",
       "Reach the basketball court",
       "Turn in Intel Items Found In Raid"
+    ],
+    "objectiveTotals": [
+      1,
+      1,
+      1,
+      1,
+      4
     ],
     "corpId": "ark",
     "type": [
@@ -921,6 +937,9 @@
     "objectives": [
       "Eliminate Scavengers in Metro Area"
     ],
+    "objectiveTotals": [
+      13
+    ],
     "corpId": "ark",
     "type": [
       "eliminate"
@@ -990,6 +1009,11 @@
       "Find the Secret Passage in the Warehouse of the Metro",
       "Successfully extract from Metro Area"
     ],
+    "objectiveTotals": [
+      1,
+      1,
+      2
+    ],
     "corpId": "ark",
     "type": [
       "reach",
@@ -1057,6 +1081,9 @@
     "description": "Some of the intel you brought back suggests the [Metro Area] was converted into a military base at some point. There are BMPs parked down there too.\r\nTake some trackers and tag the BMPs. Make sure you've got the right vehicles—the ones marked with red crosses are medical vehicles, not our targets.",
     "objectives": [
       "Mark BMP Tank without Medical signs"
+    ],
+    "objectiveTotals": [
+      3
     ],
     "corpId": "ark",
     "type": [
@@ -1132,6 +1159,9 @@
     "objectives": [
       "M4A1 series: Eliminate targets"
     ],
+    "objectiveTotals": [
+      11
+    ],
     "corpId": "ark",
     "type": [
       "eliminate"
@@ -1196,6 +1226,9 @@
     "description": "Let's switch things up again. The AUG is compact and accurate, and it'll feel a little different from the rifles you've used so far.\r\nTake one into the field and use an AUG-series weapon against some enemies. The more weapons you're comfortable with, the easier it'll be to find something that works for you when you're operating in unfamiliar territory.",
     "objectives": [
       "AUG series: Eliminate targets"
+    ],
+    "objectiveTotals": [
+      13
     ],
     "corpId": "ark",
     "type": [
@@ -1337,6 +1370,10 @@
       "Find Tommy's cam",
       "Place at Foodtruck; On the warehouse barrel"
     ],
+    "objectiveTotals": [
+      2,
+      2
+    ],
     "corpId": "ark",
     "type": [
       "retrieve",
@@ -1475,6 +1512,13 @@
       "Find the Dock Pylon",
       "Find Ark's disk",
       "Turn in ARK Floppydisk"
+    ],
+    "objectiveTotals": [
+      1,
+      1,
+      1,
+      3,
+      3
     ],
     "corpId": "ark",
     "type": [
@@ -1708,6 +1752,12 @@
       "Find Tommy's hidden camera 2",
       "Turn in Tommy's Baseball Cam"
     ],
+    "objectiveTotals": [
+      1,
+      1,
+      1,
+      2
+    ],
     "corpId": "ark",
     "type": [
       "reach",
@@ -1789,6 +1839,11 @@
       "Mark bridge pier 2",
       "Put magazine Mag MP5 30rnd in place"
     ],
+    "objectiveTotals": [
+      1,
+      1,
+      3
+    ],
     "corpId": "ark",
     "type": [
       "mark",
@@ -1869,6 +1924,12 @@
       "Arrive the Barber Shop",
       "Arrive the Toll Station",
       "Successfully extract from Dam Area"
+    ],
+    "objectiveTotals": [
+      1,
+      1,
+      1,
+      2
     ],
     "corpId": "ark",
     "type": [
@@ -2105,6 +2166,9 @@
     "objectives": [
       "M16A2 series: Eliminate targets"
     ],
+    "objectiveTotals": [
+      8
+    ],
     "corpId": "ark",
     "type": [
       "eliminate"
@@ -2168,6 +2232,9 @@
     "description": "After all that training, you've had your hands on quite a few different rifles. Next up is the MK17. It's accurate and handles well at medium to long range, so the [Resort Area] should be a good place to put it through its paces.\r\nTake an MK17 into the [Resort Area] and use it against a few enemies. Don't just worry about the numbers—try it at different ranges and get a feel for the rifle.\r\nFinish this one and I've got a G3 AK4 for you to try next. It'll feel a little different from the rifles you've used so far. You'll see what I mean once you get your hands on it.",
     "objectives": [
       "SECA17 series: Eliminate targets"
+    ],
+    "objectiveTotals": [
+      10
     ],
     "corpId": "ark",
     "type": [
@@ -2241,6 +2308,9 @@
     "description": "Hey, you new here? I'm Tommy, with ARK Industries.\r\nThings on the island have gotten a lot worse. Scavengers are everywhere, and they don't exactly go easy on strangers.\r\nHead out and take a few of them down. Let's see if you've got what it takes to make it out here.",
     "objectives": [
       "Eliminate Scavengers in Suburb Area"
+    ],
+    "objectiveTotals": [
+      2
     ],
     "corpId": "ark",
     "type": [
@@ -2367,6 +2437,9 @@
     "description": "Good timing. I've got something I could use your help with.\r\nThe island's a mess right now, and the more intel we have, the better. Keep an eye out for anything useful and bring it back to me.",
     "objectives": [
       "Turn in Intel Items Found In Raid"
+    ],
+    "objectiveTotals": [
+      2
     ],
     "corpId": "ark",
     "type": [
@@ -2503,6 +2576,12 @@
       "Find the tracker prototype 2",
       "Turn in Tracker prototype MS1000"
     ],
+    "objectiveTotals": [
+      1,
+      1,
+      1,
+      2
+    ],
     "corpId": "ark",
     "type": [
       "reach",
@@ -2562,6 +2641,9 @@
     "description": "There are several ARK transport trucks near [Trupiks Mall] in the [Suburbs]. We need to confirm their locations and figure out where they're headed. Good chance to put those trackers you brought back to use.\r\nHold a tracker near the target. Once you see the prompt, let go and it'll attach itself. One per truck is enough.\r\nGo tag a few of those trucks. Good luck out there.",
     "objectives": [
       "Mark ARK Truck"
+    ],
+    "objectiveTotals": [
+      3
     ],
     "corpId": "ark",
     "type": [
@@ -2633,6 +2715,9 @@
     "description": "Things on this island can change fast. I want you to get comfortable with different types of weapons, so you'll have more options when things go sideways.\r\nWe'll start with SMGs. Take an MP5 out and use it against some scavengers. Get a feel for how it handles.",
     "objectives": [
       "MP5 series: Eliminate targets"
+    ],
+    "objectiveTotals": [
+      6
     ],
     "corpId": "ark",
     "type": [
@@ -2763,6 +2848,9 @@
     "objectives": [
       "AR15 series: Eliminate targets"
     ],
+    "objectiveTotals": [
+      6
+    ],
     "corpId": "ark",
     "type": [
       "eliminate"
@@ -2836,6 +2924,11 @@
       "Reach the Outdoor drive-in Cinema",
       "Arrive the Office Building",
       "Eliminate Scavengers in Suburb Area"
+    ],
+    "objectiveTotals": [
+      1,
+      1,
+      3
     ],
     "corpId": "ark",
     "type": [
@@ -3209,6 +3302,10 @@
       "Find Max's cash",
       "Put Max's cash in place"
     ],
+    "objectiveTotals": [
+      3,
+      3
+    ],
     "corpId": "forge",
     "type": [
       "retrieve",
@@ -3267,12 +3364,18 @@
     "id": "forge_10",
     "name": "Courier",
     "gameId": "task.gear.a.05",
-    "description": "One of my people got killed while moving merchandise through the [Resort Area]. The shipment's time-sensitive, and right now you're the only person I can think of who can finish the job, my friend.\r\nPick up the cargo from the [supermarket on -1F of Crimson Luxe], then deliver it to the [east skybridge], [west connector], and [hospital connector].",
+    "description": "One of my people got killed while moving merchandise through the [Resort Area]. The shipment's time-sensitive, and right now you're the only person I can think of who can finish the job, my friend.\r\nPick up the cargo from the [supermarket on B1 of Crimson Luxe], then deliver it to the [east skybridge], [west connector], and [hospital connector].",
     "objectives": [
       "Find Max's diamond ring",
       "Place in the East overpass",
       "Place in the West overpass",
       "Place in the Hospital overpass"
+    ],
+    "objectiveTotals": [
+      3,
+      1,
+      1,
+      1
     ],
     "corpId": "forge",
     "type": [
@@ -3449,7 +3552,7 @@
     "id": "forge_32",
     "name": "Final Collector's Set",
     "gameId": "task.gear.a.08",
-    "description": "I'd show you my collection if I could, but the display's still missing a few pieces, and I can't stand leaving a collection incomplete.\r\nMaybe you can help me finish the last set. Find me a [complete set of Contractors game discs]. There are [four versions] in total: [standard and deluxe editions of Contractors], and [standard and deluxe editions of Showdown].",
+    "description": "I'd show you my collection if I could, but the display's still missing a few pieces, and I can't stand leaving a collection incomplete.\r\nMaybe you can help me finish the last set. Find me a [complete set of Contractors game discs], including the [standard and collector's editions of Contractors] and the [standard and collector's editions of Showdown].",
     "objectives": [
       "Turn in Contractors Game Disc",
       "ShowDown Game Disc",
@@ -3516,6 +3619,13 @@
       "Find the VR Headset in Metro area",
       "Find VR Headset in Smuggling Tunnel",
       "Turn in the VR headsets"
+    ],
+    "objectiveTotals": [
+      1,
+      1,
+      1,
+      1,
+      4
     ],
     "corpId": "forge",
     "type": [
@@ -3817,6 +3927,10 @@
       "Find Maximilian's Golden Ingots 1",
       "Turn in Maximilian's Golden Ingots"
     ],
+    "objectiveTotals": [
+      3,
+      3
+    ],
     "corpId": "forge",
     "type": [
       "retrieve",
@@ -3950,6 +4064,10 @@
     "objectives": [
       "Mark the North Barn",
       "Turn in Combustible Items Found In Raid"
+    ],
+    "objectiveTotals": [
+      2,
+      4
     ],
     "corpId": "forge",
     "type": [
@@ -4162,6 +4280,11 @@
       "Find Maximilian's Golden Ingots 1",
       "Turn in Maximilian's Golden Ingots"
     ],
+    "objectiveTotals": [
+      1,
+      3,
+      3
+    ],
     "corpId": "forge",
     "type": [
       "reach",
@@ -4227,6 +4350,12 @@
       "Find the precious game disc 2",
       "Turn in Game Disk"
     ],
+    "objectiveTotals": [
+      1,
+      1,
+      1,
+      2
+    ],
     "corpId": "forge",
     "type": [
       "reach",
@@ -4290,6 +4419,9 @@
     "objectives": [
       "Turn in Old Phone"
     ],
+    "objectiveTotals": [
+      4
+    ],
     "corpId": "forge",
     "type": [
       "submit"
@@ -4348,6 +4480,9 @@
     "description": "Seen any valuable antiques while you've been exploring?\r\nFunny timing—I've got clients looking for used [cameras]. Apparently vintage photography is the latest trend.\r\nI'm not about to let an opportunity like that pass. Try your luck and bring me a few. Maybe I can ride this little trend all the way to the bank.",
     "objectives": [
       "Turn in Camera"
+    ],
+    "objectiveTotals": [
+      3
     ],
     "corpId": "forge",
     "type": [
@@ -4723,7 +4858,7 @@
     "id": "forge_38",
     "name": "Plan Ahead",
     "gameId": "task.gear.c.05",
-    "description": "These scavengers are getting out of hand. They've been hanging around my transport routes far too often.\r\nI need a backup route. Check the [checkpoint], [parking lot], and [lookout tower] in the [Suburbs] and see what the situation looks like along the way.\r\nOnce I have your report, I'll decide whether the route's worth using.",
+    "description": "These scavengers are getting out of hand. They've been hanging around my transport routes far too often.\r\nI need a backup route. Check the [checkpoint], [parking lot], and [two houses to the northeast] in the [Suburbs] and see what the situation looks like along the way.\r\nOnce I have your report, I'll decide whether the route's worth using.",
     "objectives": [
       "Find the Checkpoint",
       "Find the Truck Unloading station",
@@ -4844,6 +4979,9 @@
     "objectives": [
       "Turn in Notebook"
     ],
+    "objectiveTotals": [
+      2
+    ],
     "corpId": "forge",
     "type": [
       "submit"
@@ -4901,6 +5039,9 @@
     "description": "I've noticed people on this island still use cassette tapes sometimes. That's impressively retro.\r\nFunny enough, I found an old [cassette player] buried in the back of my storage room, and the thing still works.\r\nSo now I need some [cassette tapes]. Bring me a few. Let's see if there's anything interesting recorded on them.",
     "objectives": [
       "Turn in Tape"
+    ],
+    "objectiveTotals": [
+      4
     ],
     "corpId": "forge",
     "type": [
@@ -4967,6 +5108,12 @@
       "Find the phone on the old car by the cemetery",
       "Turn in Intel Phone"
     ],
+    "objectiveTotals": [
+      1,
+      1,
+      1,
+      3
+    ],
     "corpId": "forge",
     "type": [
       "retrieve",
@@ -5025,6 +5172,13 @@
       "Take photo of the LGS operative body #2",
       "Take photo of the LGS operative body #3",
       "Eliminate Scav in Suburb Area"
+    ],
+    "objectiveTotals": [
+      1,
+      1,
+      1,
+      1,
+      7
     ],
     "corpId": "forge",
     "type": [
@@ -5153,6 +5307,11 @@
       "Pump Shotgun: Eliminate targets in Suburb Area",
       "Pump Shotgun: Eliminate targets in Resort Area"
     ],
+    "objectiveTotals": [
+      3,
+      3,
+      3
+    ],
     "corpId": "forge",
     "type": [
       "eliminate"
@@ -5225,6 +5384,13 @@
       "Turn in LGS File",
       "Eliminate Scav in Smuggling Tunnel"
     ],
+    "objectiveTotals": [
+      1,
+      1,
+      1,
+      3,
+      7
+    ],
     "corpId": "forge",
     "type": [
       "retrieve",
@@ -5285,6 +5451,12 @@
       "Place in the police office",
       "Place at the diner front desk"
     ],
+    "objectiveTotals": [
+      14,
+      1,
+      1,
+      1
+    ],
     "corpId": "forge",
     "type": [
       "eliminate",
@@ -5344,6 +5516,13 @@
       "Find the Golden Lion Statue",
       "Turn in Golden Lion Statue"
     ],
+    "objectiveTotals": [
+      8,
+      7,
+      3,
+      1,
+      1
+    ],
     "corpId": "forge",
     "type": [
       "eliminate",
@@ -5391,6 +5570,9 @@
     "description": "Their coordinates are pointing toward the [Smuggling Tunnel] now.\r\nSounds like LGS has quite a presence down there too.\r\nI don't care what they're doing.\r\nRemove anyone blocking the way.\r\nDon't let them interfere with my business.",
     "objectives": [
       "Eliminate Scav in Smuggling Tunnel"
+    ],
+    "objectiveTotals": [
+      11
     ],
     "corpId": "forge",
     "type": [
@@ -5447,6 +5629,12 @@
       "Turn in LGS Medal",
       "Eliminate LGS Lv4 in Metro Area",
       "Eliminate LGS Lv5 in Metro Area"
+    ],
+    "objectiveTotals": [
+      1,
+      1,
+      9,
+      9
     ],
     "corpId": "forge",
     "type": [
@@ -5510,6 +5698,10 @@
     "objectives": [
       "Turn in Batteries Items Found In Raid",
       "Find Spray can"
+    ],
+    "objectiveTotals": [
+      5,
+      1
     ],
     "corpId": "gunsmith",
     "type": [
@@ -5659,7 +5851,7 @@
       "Install Front Sight kw1911",
       "Install Grip kw1911",
       "Install Rearsight kw1911",
-      "Install Upper Receiver Bolt kw1911",
+      "Install KW1911 pistol slide",
       "Install Lower Receiver kw1911"
     ],
     "corpId": "gunsmith",
@@ -5842,7 +6034,7 @@
     "objectives": [
       "Install M16 5.56x45mm assault rifle",
       "Install AR-15 M16A2 5.56x45mm upper receiver",
-      "Stock ARbuffer AR15",
+      "AR-15 buffer tube",
       "Install AR-15 M4 Handle Scope Rail mount",
       "Install ACOG 20mm scope",
       "Stock ARStock CAR15"
@@ -6061,6 +6253,16 @@
       "Attaching Foregrip",
       "Install SKS Hexagon suppressor"
     ],
+    "objectiveTotals": [
+      1,
+      1,
+      1,
+      2,
+      1,
+      1,
+      1,
+      1
+    ],
     "corpId": "gunsmith",
     "type": [
       "gunsmith"
@@ -6119,7 +6321,7 @@
       "Install AK74/AKM Zhukov-S stock",
       "Install AK74/AKM PDC dust cover",
       "Install AK74/AKM Titan RIS handguard",
-      "Install AK74 Srvv 5.45x39mm compensator",
+      "Install AK74 SRVV 5.45x39mm compensator",
       "Attaching Foregrip"
     ],
     "corpId": "gunsmith",
@@ -6236,10 +6438,14 @@
     "id": "gunsmith_4",
     "name": "Missing Part",
     "gameId": "task.gunsmith.m02",
-    "description": "Basic handling looks fine. Want to build a gun of your own? Next up is the barrel.\r\nARK's reports mention [508 mm long barrels] showing up in the field from time to time. See if you can track one down.\r\nIf you come up empty, Tommy may have the same model for sale.",
+    "description": "Basic handling looks fine. Want to build a gun of your own? Next up is the barrel.\r\nARK's reports mention [508 mm long barrels with sights] showing up in the field from time to time. See if you can track them down.\r\nIf you come up empty, Tommy may have the same model for sale.",
     "objectives": [
       "Eliminate Scavengers in Suburb Area",
-      "Barrel AR15 508Sight"
+      "AR-15 5.56x45mm 508mm barrel with sight"
+    ],
+    "objectiveTotals": [
+      2,
+      1
     ],
     "corpId": "gunsmith",
     "type": [
@@ -6300,7 +6506,7 @@
     "description": "You've got the barrel. Now we can put the whole thing together.\r\nHead to the [Gunsmith Bench] and start with the [lower receiver]. Add the [upper receiver], [long barrel], [ACOG], and [suppressor]. Pick the tactical attachment yourself, as long as it helps with recoil.\r\nBring me the finished build when you're done.",
     "objectives": [
       "Install M16 5.56x45mm assault rifle",
-      "Insatall Muzzle",
+      "Install Muzzle",
       "Install a Mount",
       "Install a tactical component"
     ],
@@ -6362,6 +6568,10 @@
     "objectives": [
       "Find the Burger Store on the 1F of TRUPIK'S Mall",
       "M16A2 series: Eliminate targets"
+    ],
+    "objectiveTotals": [
+      1,
+      3
     ],
     "corpId": "gunsmith",
     "type": [
@@ -6425,10 +6635,10 @@
     "id": "gunsmith_10",
     "name": "Quick Aim",
     "gameId": "task.gunsmith.m05",
-    "description": "Even an old weapon can wreak havoc with an optic mounted on it. Use an AKS74UN lower receiver, then equip a rail mount and a Cobra sight. Submit it to me once it's assembled.",
+    "description": "Even an old weapon can wreak havoc with an optic mounted on it. Use an AKS74UN lower receiver, then equip a muzzle attachment, a mount, and a Cobra sight. Submit it to me once it's assembled.",
     "objectives": [
       "Install AKS74UN 5.45x39mm carbine rifle",
-      "Insatall Muzzle",
+      "Install Muzzle",
       "Install a Mount",
       "Install Cobra 20mm sight"
     ],
@@ -6494,6 +6704,12 @@
       "Find the WH-03 West side",
       "Turn in Tools Items Found In Raid"
     ],
+    "objectiveTotals": [
+      1,
+      1,
+      1,
+      6
+    ],
     "corpId": "gunsmith",
     "type": [
       "reach",
@@ -6545,6 +6761,13 @@
       "Placement: dock",
       "Placement: warehouse",
       "Placement: southern elevator"
+    ],
+    "objectiveTotals": [
+      4,
+      1,
+      1,
+      1,
+      1
     ],
     "corpId": "gunsmith",
     "type": [
@@ -6606,6 +6829,10 @@
     "objectives": [
       "MP9 series: Eliminate targets",
       "Extract from Smuggling Tunnel"
+    ],
+    "objectiveTotals": [
+      11,
+      1
     ],
     "corpId": "gunsmith",
     "type": [
@@ -6675,6 +6902,12 @@
       "Placement 2: warehouse",
       "Placement 3: warehouse"
     ],
+    "objectiveTotals": [
+      3,
+      1,
+      1,
+      1
+    ],
     "corpId": "gunsmith",
     "type": [
       "retrieve",
@@ -6735,6 +6968,9 @@
     "description": "The cameras are already sending footage back. Another armed group has moved into the [Smuggling Tunnel]. They really don't want to let go of that place.\r\nThis time, switch to the [Malyuk]. Its layout is different from the rifles you've used so far. Take it in and deal with them.",
     "objectives": [
       "Malyuk series: Eliminate targets"
+    ],
+    "objectiveTotals": [
+      13
     ],
     "corpId": "gunsmith",
     "type": [
@@ -6798,6 +7034,12 @@
       "Placement 1: the room on the 2F at Cargo Area 01",
       "White Floppydisk"
     ],
+    "objectiveTotals": [
+      4,
+      1,
+      1,
+      2
+    ],
     "corpId": "gunsmith",
     "type": [
       "retrieve",
@@ -6858,6 +7100,9 @@
     "objectives": [
       "Eliminate Scavengers in Smuggling Tunnel"
     ],
+    "objectiveTotals": [
+      13
+    ],
     "corpId": "gunsmith",
     "type": [
       "eliminate"
@@ -6907,6 +7152,12 @@
       "Placement 1: Fireplace Room",
       "Placement 2: Fireplace Room",
       "Placement: Emergency ladder"
+    ],
+    "objectiveTotals": [
+      3,
+      1,
+      1,
+      1
     ],
     "corpId": "gunsmith",
     "type": [
@@ -6968,6 +7219,11 @@
       "Find the ventilation room control panel",
       "Turn in USB - classified",
       "Turn in Intel Items Found In Raid"
+    ],
+    "objectiveTotals": [
+      1,
+      1,
+      2
     ],
     "corpId": "gunsmith",
     "type": [
@@ -7043,6 +7299,13 @@
       "Find the White Recorder in Ventilation Room 1",
       "Find the White Recorder in control room",
       "Placement: Turtle habitat room"
+    ],
+    "objectiveTotals": [
+      1,
+      1,
+      1,
+      1,
+      4
     ],
     "corpId": "gunsmith",
     "type": [
@@ -7161,6 +7424,9 @@
     "objectives": [
       "Turn in Moldboard"
     ],
+    "objectiveTotals": [
+      2
+    ],
     "corpId": "gunsmith",
     "type": [
       "submit"
@@ -7202,6 +7468,10 @@
     "objectives": [
       "Turn in AR-15 5.56x45mm 20rnd magazine",
       "Turn in Bolts"
+    ],
+    "objectiveTotals": [
+      2,
+      1
     ],
     "corpId": "gunsmith",
     "type": [
@@ -7287,6 +7557,10 @@
       "Turn in AR-15 Hunter Wood buffer tube stock",
       "Turn in Old Phone"
     ],
+    "objectiveTotals": [
+      1,
+      2
+    ],
     "corpId": "gunsmith",
     "type": [
       "submit"
@@ -7328,6 +7602,10 @@
     "objectives": [
       "Turn in AR-10 AR308 7.62x51mm upper receiver",
       "Turn in Wrench"
+    ],
+    "objectiveTotals": [
+      1,
+      2
     ],
     "corpId": "gunsmith",
     "type": [
@@ -7372,6 +7650,11 @@
       "Turn in AR-15 PRS pistolgrip",
       "Turn in Nail"
     ],
+    "objectiveTotals": [
+      1,
+      1,
+      2
+    ],
     "corpId": "gunsmith",
     "type": [
       "submit"
@@ -7413,6 +7696,10 @@
     "objectives": [
       "Turn in AR-15 DD stock",
       "Turn in wastechip"
+    ],
+    "objectiveTotals": [
+      1,
+      2
     ],
     "corpId": "gunsmith",
     "type": [
@@ -7501,6 +7788,11 @@
       "Turn in AR-15 4inch RIS handguard",
       "Turn in Gun oil"
     ],
+    "objectiveTotals": [
+      1,
+      1,
+      2
+    ],
     "corpId": "gunsmith",
     "type": [
       "submit"
@@ -7544,6 +7836,11 @@
       "Turn in G3 polymer Green stock",
       "Turn in Rust cleaner"
     ],
+    "objectiveTotals": [
+      1,
+      1,
+      2
+    ],
     "corpId": "gunsmith",
     "type": [
       "submit"
@@ -7585,6 +7882,10 @@
     "objectives": [
       "G3 7.62x51mm 30rnd magazine",
       "Turn in Socket"
+    ],
+    "objectiveTotals": [
+      1,
+      2
     ],
     "corpId": "gunsmith",
     "type": [
@@ -7628,6 +7929,10 @@
       "Turn in G3 AK4 7.62x51mm assault rifle",
       "Turn in Tape player"
     ],
+    "objectiveTotals": [
+      1,
+      2
+    ],
     "corpId": "gunsmith",
     "type": [
       "submit"
@@ -7669,6 +7974,10 @@
     "objectives": [
       "Turn in AKS74U 6p26-sb5 stock",
       "Turn in Moldboard"
+    ],
+    "objectiveTotals": [
+      1,
+      2
     ],
     "corpId": "gunsmith",
     "type": [
@@ -7712,6 +8021,10 @@
       "Turn in AK74/AKM Scorpius pistol grip",
       "Turn in Wire Cutter"
     ],
+    "objectiveTotals": [
+      1,
+      2
+    ],
     "corpId": "gunsmith",
     "type": [
       "submit"
@@ -7753,6 +8066,10 @@
     "objectives": [
       "Turn in AKM Srvv 7.62x39mm compensator",
       "Turn in Recorder"
+    ],
+    "objectiveTotals": [
+      1,
+      2
     ],
     "corpId": "gunsmith",
     "type": [
@@ -7796,6 +8113,10 @@
       "Turn in AK74/AKM DTK2 5.45x39mm/7.62x39mm compensator",
       "Turn in Socket"
     ],
+    "objectiveTotals": [
+      1,
+      2
+    ],
     "corpId": "gunsmith",
     "type": [
       "submit"
@@ -7837,6 +8158,10 @@
     "objectives": [
       "Turn in Stark vertical short 20mm foregrip",
       "Turn in Hammer"
+    ],
+    "objectiveTotals": [
+      1,
+      2
     ],
     "corpId": "gunsmith",
     "type": [
@@ -7881,6 +8206,11 @@
       "Turn in AR-10 7.62x51mm 20rnd magazine",
       "Turn in Climb rope"
     ],
+    "objectiveTotals": [
+      1,
+      1,
+      2
+    ],
     "corpId": "gunsmith",
     "type": [
       "submit"
@@ -7923,6 +8253,11 @@
       "Turn in SKS UAS stock",
       "Turn in New Phone",
       "Turn in Badge"
+    ],
+    "objectiveTotals": [
+      1,
+      2,
+      1
     ],
     "corpId": "gunsmith",
     "type": [
@@ -8002,8 +8337,8 @@
       {
         "type": "item",
         "quantity": 1,
-        "item_id": "med-stimul-adrenaline",
-        "item_name": "AdrenalineInjector"
+        "item_id": "med-stimul-morphine",
+        "item_name": "Morphine"
       }
     ],
     "preReward": [
@@ -8044,6 +8379,9 @@
     "description": "Things are a mess in the [Resort Area]. The hospital director asked if we could help locate some of the ambulances they've lost track of.\r\nUse the [trackers] to mark a few [ambulances in the Resort Area].",
     "objectives": [
       "Mark the Ambulance"
+    ],
+    "objectiveTotals": [
+      3
     ],
     "corpId": "ntg",
     "type": [
@@ -8168,9 +8506,9 @@
     "id": "ntg_37",
     "name": "Foreign Remedy",
     "gameId": "task.doc.a.04",
-    "description": "I've studied the formula. It shouldn't be too difficult to reproduce, but I'm missing a few ingredients.\r\nThere's a [private garden by the coast] where I left some herbs a while back. Could you retrieve them for me?\r\nI'll also need [asthma medication], a [box of aspirin], and a [bottle of glucose]. Once I have everything, I can start preparing the remedy.",
+    "description": "I've studied the formula. It shouldn't be too difficult to reproduce, but I'm missing a few ingredients.\r\nI left some herbs in the [1F office of the hospital in the Resort Area] a while back. Could you retrieve them for me?\r\nI'll also need [asthma medication], a [box of aspirin], and a [bottle of glucose]. Once I have everything, I can start preparing the remedy.",
     "objectives": [
-      "Find Maggie's herb",
+      "Find Maggie's herbs in the 1F office of the Resort Area hospital",
       "Turn in Maggie's herb",
       "Turn in Asthma medicine",
       "Turn in Aspirin",
@@ -8270,8 +8608,8 @@
       {
         "type": "item",
         "quantity": 2,
-        "item_id": "med-stimul-adrenaline",
-        "item_name": "AdrenalineInjector"
+        "item_id": "med-stimul-morphine",
+        "item_name": "Morphine"
       }
     ],
     "preReward": [],
@@ -8412,8 +8750,8 @@
       {
         "type": "item",
         "quantity": 1,
-        "item_id": "med-stimul-adrenaline",
-        "item_name": "AdrenalineInjector"
+        "item_id": "med-stimul-morphine",
+        "item_name": "Morphine"
       }
     ],
     "preReward": [
@@ -8528,6 +8866,12 @@
       "Capture the Hanging body bags",
       "Capture the Interrogation Tools",
       "Capture the Incinerator"
+    ],
+    "objectiveTotals": [
+      1,
+      1,
+      1,
+      3
     ],
     "corpId": "ntg",
     "type": [
@@ -8713,10 +9057,16 @@
     "gameId": "task.doc.a.14",
     "description": "There are still a few NTG investigation reports scattered around the island. I'd like you to recover another batch for me.\r\nYou'll find them at:\r\n• [Crown Oak on the second floor of Trupiks Mall in the Suburb Area]\r\n• [inside the crashed truck below the Dry Valley in the Dam Area]\r\n• [inside the restroom at the Medical Base on the lowest level of the Metro Area]",
     "objectives": [
-      "Find NTG Medical Report Mall -1F",
-      "Find NTG Medical Report Dam Accident Truck",
-      "Find NTG Medical Report Bunker",
+      "Find the NTG Medical Report at Crown Oak on 2F of Trupiks Mall",
+      "Find the NTG Medical Report inside the crashed truck below Dry Valley",
+      "Find the NTG Medical Report in the restroom of the Medical Base on the lowest level of the Metro Area",
       "Turn in NTG Medical Report"
+    ],
+    "objectiveTotals": [
+      1,
+      1,
+      1,
+      3
     ],
     "corpId": "ntg",
     "type": [
@@ -8863,6 +9213,9 @@
     "objectives": [
       "Put bandages in place"
     ],
+    "objectiveTotals": [
+      3
+    ],
     "corpId": "ntg",
     "type": [
       "place"
@@ -8893,8 +9246,8 @@
       {
         "type": "item",
         "quantity": 1,
-        "item_id": "med-stimul-adrenaline",
-        "item_name": "AdrenalineInjector"
+        "item_id": "med-stimul-morphine",
+        "item_name": "Morphine"
       },
       {
         "type": "item",
@@ -8927,6 +9280,10 @@
     "objectives": [
       "Find NTG Medical Report",
       "Turn in NTG Medical Report"
+    ],
+    "objectiveTotals": [
+      2,
+      2
     ],
     "corpId": "ntg",
     "type": [
@@ -9128,8 +9485,8 @@
       {
         "type": "item",
         "quantity": 1,
-        "item_id": "med-stimul-adrenaline",
-        "item_name": "AdrenalineInjector"
+        "item_id": "med-stimul-morphine",
+        "item_name": "Morphine"
       },
       {
         "type": "item",
@@ -9326,6 +9683,11 @@
       "Arrive the tunnel near Motel",
       "Put Suturing Instrument R2 in place"
     ],
+    "objectiveTotals": [
+      1,
+      1,
+      2
+    ],
     "corpId": "ntg",
     "type": [
       "reach",
@@ -9363,8 +9725,8 @@
       {
         "type": "item",
         "quantity": 2,
-        "item_id": "med-stimul-adrenaline",
-        "item_name": "AdrenalineInjector"
+        "item_id": "med-stimul-morphine",
+        "item_name": "Morphine"
       },
       {
         "type": "item",
@@ -9399,6 +9761,12 @@
       "Find Maggie's medical kit 1",
       "Find Maggie's medical kit 2",
       "Turn in Maggie's MedicalBag"
+    ],
+    "objectiveTotals": [
+      1,
+      1,
+      1,
+      2
     ],
     "corpId": "ntg",
     "type": [
@@ -9538,8 +9906,8 @@
       {
         "type": "item",
         "quantity": 3,
-        "item_id": "med-stimul-adrenaline",
-        "item_name": "AdrenalineInjector"
+        "item_id": "med-stimul-morphine",
+        "item_name": "Morphine"
       }
     ],
     "preReward": [
@@ -9576,6 +9944,13 @@
       "Find the toxic sample 1",
       "Find the toxic sample 2",
       "Turn in Maggie's poison"
+    ],
+    "objectiveTotals": [
+      1,
+      1,
+      1,
+      1,
+      2
     ],
     "corpId": "ntg",
     "type": [
@@ -9720,6 +10095,10 @@
     "objectives": [
       "Find the launch site at [Valley Pylon]",
       "Eliminate Scavengers in Dam Area"
+    ],
+    "objectiveTotals": [
+      1,
+      2
     ],
     "corpId": "ntg",
     "type": [
@@ -10282,6 +10661,10 @@
       "Find Sake",
       "Turn in Sake"
     ],
+    "objectiveTotals": [
+      2,
+      2
+    ],
     "corpId": "regiment",
     "type": [
       "retrieve",
@@ -10486,6 +10869,9 @@
     "objectives": [
       "Mosin series: Eliminate targets"
     ],
+    "objectiveTotals": [
+      8
+    ],
     "corpId": "regiment",
     "type": [
       "eliminate"
@@ -10553,6 +10939,9 @@
     "description": "You know why I like the [AK family]? They're not the most accurate rifles in the world, but they're reliable, simple, and perfect when you need plenty of firepower at close to medium range.\r\nI'm sure you've handled [AK-series rifles] before. Time to give them a little more battlefield glory.",
     "objectives": [
       "AK74 series: Eliminate targets"
+    ],
+    "objectiveTotals": [
+      11
     ],
     "corpId": "regiment",
     "type": [
@@ -10696,6 +11085,10 @@
       "Find Igor's supplycase",
       "Place next to the Sewer Hidden Room"
     ],
+    "objectiveTotals": [
+      3,
+      3
+    ],
     "corpId": "regiment",
     "type": [
       "retrieve",
@@ -10763,6 +11156,9 @@
     "description": "Another one of my favorites—the [Sjogren]! That gun was a lifesaver on more adventures than I can count. With one in my hands, there wasn't much I was afraid to face.\r\nBack in the bad old days, it got me out of more than a few ugly situations.\r\nThis time, I want you to see what it can do. Take a [Sjogren] into the [Metro Area] and give those scavengers a lesson. Make every shot sound like thunder!",
     "objectives": [
       "Sjogren series: Eliminate targets in Metro Area"
+    ],
+    "objectiveTotals": [
+      8
     ],
     "corpId": "regiment",
     "type": [
@@ -10832,6 +11228,12 @@
       "Eliminate targets with M9",
       "Eliminate targets with P226"
     ],
+    "objectiveTotals": [
+      3,
+      3,
+      3,
+      3
+    ],
     "corpId": "regiment",
     "type": [
       "eliminate"
@@ -10889,6 +11291,10 @@
     "objectives": [
       "SA58 (FAL): Eliminate targets",
       "AKM series: Eliminate targets"
+    ],
+    "objectiveTotals": [
+      5,
+      9
     ],
     "corpId": "regiment",
     "type": [
@@ -10958,6 +11364,13 @@
       "Find Wyeth Farm red wine 2",
       "Find Wyeth Farm red wine 3",
       "Turn in Wyeth's Dry Red Wine"
+    ],
+    "objectiveTotals": [
+      2,
+      1,
+      1,
+      1,
+      3
     ],
     "corpId": "regiment",
     "type": [
@@ -11119,6 +11532,9 @@
     "objectives": [
       "Eliminate Contractors or Scavengers"
     ],
+    "objectiveTotals": [
+      33
+    ],
     "corpId": "regiment",
     "type": [
       "eliminate"
@@ -11243,6 +11659,12 @@
       "Find Igor's treasure 2",
       "Turn in Igor's notes"
     ],
+    "objectiveTotals": [
+      1,
+      1,
+      1,
+      2
+    ],
     "corpId": "regiment",
     "type": [
       "reach",
@@ -11310,6 +11732,9 @@
     "description": "An old friend of mine used to live in the [Resort Area]. Loved messing around with rocks and metal. Personally, I never understood why anyone would choose that over a good rifle. A rifle can protect you!\r\nAnd speaking of that, those thugs have turned the [Resort Area] into a damn mess. They must be disturbing my friend's rest.\r\nGo [teach those troublemakers a lesson] for me.",
     "objectives": [
       "Eliminate Scavengers in Resort Area"
+    ],
+    "objectiveTotals": [
+      8
     ],
     "corpId": "regiment",
     "type": [
@@ -11695,6 +12120,9 @@
     "objectives": [
       "Eliminate targets in police outfits"
     ],
+    "objectiveTotals": [
+      7
+    ],
     "corpId": "regiment",
     "type": [
       "eliminate"
@@ -11763,6 +12191,9 @@
     "objectives": [
       "SMG: Eliminate targets"
     ],
+    "objectiveTotals": [
+      11
+    ],
     "corpId": "regiment",
     "type": [
       "eliminate"
@@ -11816,7 +12247,7 @@
     "id": "regiment_41",
     "name": "Personal Grooming",
     "gameId": "task.wp.b.09",
-    "description": "A gentleman has standards. Even under miserable survival conditions, I refuse to let my appearance fall apart.\r\nBring me a few things for personal grooming. This handsome face deserves proper maintenance.\r\nLet's see... one [bottle of shampoo] and one [bottle of beard oil] should do it!",
+    "description": "A gentleman has standards. Even under miserable survival conditions, I refuse to let my appearance fall apart.\r\nBring me a few things for personal grooming. This handsome face deserves proper maintenance.\r\nLet's see... [facial cleanser], [beard oil], and [deodorant] should do it!",
     "objectives": [
       "Turn in Cleanser",
       "Turn in BeardOil",
@@ -11889,6 +12320,11 @@
       "Turn in Computer manual",
       "Turn in Socket"
     ],
+    "objectiveTotals": [
+      1,
+      2,
+      2
+    ],
     "corpId": "regiment",
     "type": [
       "submit"
@@ -11955,6 +12391,10 @@
     "objectives": [
       "Turn in Flash light",
       "Turn in Size D battery2"
+    ],
+    "objectiveTotals": [
+      1,
+      2
     ],
     "corpId": "regiment",
     "type": [
@@ -12026,6 +12466,9 @@
     "objectives": [
       "Submit Pea can"
     ],
+    "objectiveTotals": [
+      6
+    ],
     "corpId": "regiment",
     "type": [
       "submit"
@@ -12096,6 +12539,9 @@
     "objectives": [
       "Eliminate Scavengers in Dam Area"
     ],
+    "objectiveTotals": [
+      3
+    ],
     "corpId": "regiment",
     "type": [
       "eliminate"
@@ -12159,6 +12605,9 @@
     "description": "Well? Told you my gear was different! Ha! Keeping old Igor happy is a lot easier than dealing with those corporate types—just bring me some decent booze.\r\nThere should still be some [beer] at the [convenience store near the Dam]. Bring me a few, but let me warn you: I've got standards. Don't come back with some foul-tasting garbage and expect me to drink it.",
     "objectives": [
       "Submit Beer"
+    ],
+    "objectiveTotals": [
+      2
     ],
     "corpId": "regiment",
     "type": [
@@ -12243,6 +12692,11 @@
       "Find Igor's gunpowder 1",
       "Find Igor's gunpowder 2",
       "Turn in Igor's GunPowder"
+    ],
+    "objectiveTotals": [
+      1,
+      1,
+      2
     ],
     "corpId": "regiment",
     "type": [
@@ -12395,6 +12849,9 @@
     "description": "Hey, what do you think of the hair today? I'll bet you won't find another man around here who looks this good!\r\nWant to learn from the master? Start with the hair. Helmets, hats, all that junk—keep it off your head. Flattens everything!\r\nGo find a few unlucky bastards in Dam Area to practice on. Let's see if you can make it through a fight without ruining the look.",
     "objectives": [
       "Eliminate targets without wearing a helmet"
+    ],
+    "objectiveTotals": [
+      4
     ],
     "corpId": "regiment",
     "type": [
@@ -12553,6 +13010,9 @@
     "objectives": [
       "Bolt-Action: Eliminate targets"
     ],
+    "objectiveTotals": [
+      7
+    ],
     "corpId": "regiment",
     "type": [
       "eliminate"
@@ -12627,6 +13087,13 @@
       "Find canned food in Factory Sector C1",
       "Find canned food in Factory Sector C2",
       "Submit Igor's canned food"
+    ],
+    "objectiveTotals": [
+      1,
+      1,
+      1,
+      1,
+      2
     ],
     "corpId": "regiment",
     "type": [
@@ -12874,6 +13341,14 @@
       "Place walkie-talkie 4 in the Skate park",
       "Place walkie-talkie 5 in the Skate park"
     ],
+    "objectiveTotals": [
+      5,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
     "corpId": "trupiks",
     "type": [
       "retrieve",
@@ -13012,6 +13487,13 @@
       "Turn in Valve",
       "Find Spray can"
     ],
+    "objectiveTotals": [
+      4,
+      4,
+      4,
+      4,
+      2
+    ],
     "corpId": "trupiks",
     "type": [
       "submit"
@@ -13076,6 +13558,13 @@
       "Turn in Hammer",
       "Turn in Wrench"
     ],
+    "objectiveTotals": [
+      4,
+      4,
+      4,
+      4,
+      2
+    ],
     "corpId": "trupiks",
     "type": [
       "submit"
@@ -13139,6 +13628,13 @@
       "Turn in Computer manual",
       "Turn in Recorder"
     ],
+    "objectiveTotals": [
+      4,
+      4,
+      4,
+      4,
+      4
+    ],
     "corpId": "trupiks",
     "type": [
       "submit"
@@ -13201,6 +13697,13 @@
       "Turn in Gas can",
       "Turn in Olive oil",
       "Turn in Large gas can"
+    ],
+    "objectiveTotals": [
+      4,
+      4,
+      4,
+      4,
+      2
     ],
     "corpId": "trupiks",
     "type": [
@@ -13369,6 +13872,9 @@
     "objectives": [
       "Submit Coffee"
     ],
+    "objectiveTotals": [
+      6
+    ],
     "corpId": "trupiks",
     "type": [
       "submit"
@@ -13434,6 +13940,11 @@
       "Turn in Combustible Items Found In Raid",
       "Turn in Building Items Found In Raid",
       "Turn in Tools Items Found In Raid"
+    ],
+    "objectiveTotals": [
+      2,
+      2,
+      2
     ],
     "corpId": "trupiks",
     "type": [
@@ -13716,6 +14227,10 @@
       "Put energy-saving lamp in place",
       "Put UV lamp in place"
     ],
+    "objectiveTotals": [
+      2,
+      2
+    ],
     "corpId": "trupiks",
     "type": [
       "place"
@@ -13820,6 +14335,9 @@
     "description": "I've checked the generator. The main components are still intact—the problem's in the wiring and a few worn-out parts. Good news is, I can fix all of that.\r\nWhat I'm still missing are a few decent tools. Once you find some out there, take them out of your backpack and place them on the [conveyor belt nearby]. I'll collect them from there.",
     "objectives": [
       "Turn in Tools Items Found In Raid"
+    ],
+    "objectiveTotals": [
+      2
     ],
     "corpId": "trupiks",
     "type": [
@@ -13998,6 +14516,11 @@
       "Arrive the Altibuy",
       "Reach the 24H Car Repair",
       "Turn in Building Items Found In Raid"
+    ],
+    "objectiveTotals": [
+      1,
+      1,
+      3
     ],
     "corpId": "trupiks",
     "type": [
@@ -14223,7 +14746,7 @@
       {
         "type": "item",
         "quantity": 1,
-        "item_id": "weapon-m4a1-fullattach-2025hallows",
+        "item_id": "weapon-m4a1-fullattach",
         "item_name": "M4A1 5.56x45mm carbine rifle max-attach edition"
       },
       {
@@ -14256,6 +14779,9 @@
     "description": "That investigation log you brought back says Caleb may have gotten himself into trouble.\r\nIf you want to find him, you’ll need to unlock the OPS Terminal’s signal tracking first. Caleb planted quite a few listening devices around the island, and those devices leave traceable signals behind.\r\nProblem is, terminal needs tracking upgrade module before it can lock onto those signal sources one by one.\r\nScavengers in the Dam area might be carrying them. Go get a few and bring them back to me. I’ll upgrade your terminal.",
     "objectives": [
       "Eliminate SCAVs at Dam, turn in Upgrade Module"
+    ],
+    "objectiveTotals": [
+      2
     ],
     "corpId": "trupiks",
     "type": [

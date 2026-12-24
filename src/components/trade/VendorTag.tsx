@@ -6,7 +6,7 @@ import { Lock } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import InfoPopover from '@/components/ui/info-popover';
 import { PopoverNote, PopoverRow } from '@/components/ui/popover';
-import { formatAmount } from '@/lib/trade';
+import { formatAmount, formatOfferPrice } from '@/lib/trade';
 import { offerGates } from '@/lib/gates';
 import { getVendor, reputationForLevel } from '@/lib/vendors';
 import type { BuyOffer } from '@/types/trade';
@@ -83,7 +83,8 @@ export default function VendorTag({
     className,
 }: VendorTagProps) {
     const info = getVendor(vendor);
-    const shownLevel = level ?? offer?.level;
+    const arena = vendor === 'arena';
+    const shownLevel = arena ? undefined : level ?? offer?.level;
     const gates = offerGates(offer);
     const gated = gates.length > 0;
 
@@ -124,7 +125,10 @@ export default function VendorTag({
             {(showBarterMark || compact) && (
                 <BarterMark size={metrics.glyph} inactive={!showBarterMark} />
             )}
-            {!compact && <span className="text-ink-400">{info?.short ?? vendor.toUpperCase()}</span>}
+            {(!compact || !info?.icon) && <span className="text-ink-400">{info?.short ?? vendor.toUpperCase()}</span>}
+            {offer?.playerLevel !== undefined && !compact && (
+                <span className="font-mono tabular">Player L{offer.playerLevel}</span>
+            )}
             {typeof shownLevel === 'number' && (
                 <span className={cn('font-mono tabular text-ink-500', metrics.level)}>
                     L{shownLevel}
@@ -178,9 +182,8 @@ export default function VendorTag({
             )}
             {/* A barter listing is paid in items, so it has no money row. See `AvailabilityChip`. */}
             {offer && !offerIsBarter && (
-                <PopoverRow label="Price" value={`${formatAmount(offer.price)} EZD`} />
+                <PopoverRow label={bundled ? 'Bundle price' : 'Price'} value={formatOfferPrice(offer)} />
             )}
-            {bundled && <PopoverRow label="Bundle" value={`×${offer?.bundle}`} />}
             {typeof offer?.stock === 'number' && (
                 <PopoverRow label="Stock" value={stockLabel(offer)} />
             )}

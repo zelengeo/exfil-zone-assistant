@@ -15,10 +15,8 @@ import type { TradeStats } from '@/types/trade';
  * Every place that was hand-assembling `formatEZD()` into a span uses it, so a price is the same
  * object on a card, in a ledger row, in a build summary and in the combat simulator.
  *
- * `ItemValue` is that figure applied to an item's sell value, with the answer to the question the
- * figure provokes attached: `basePrice` is the best of six vendor columns, and hovering it says
- * which vendors pay it and what the other five offer. That was previously answerable only by
- * opening the detail page and reading the ledger.
+ * Cards, sorting and filters use the base value. Show the difference explicitly when even
+ * the most generous vendor pays less than that, as for the Key Case.
  */
 
 export interface PriceProps {
@@ -72,26 +70,30 @@ export function ItemValue({ stats, size = 'md', breakdown = true, className }: I
     if (!isPriced(stats) || value <= 0) {
         return (
             <span className={cn('font-mono text-ink-700', size === 'sm' ? 'text-xs' : 'text-sm', className)}>
-                {isPriced(stats) ? 'Not traded' : 'No price'}
+                {isPriced(stats) ? 'No base value' : 'No price'}
             </span>
         );
     }
 
-    const figure = <Price amount={value} size={size} className={breakdown ? undefined : className} />;
+    const best = payouts[0]?.amount ?? 0;
+    const price = <Price amount={value} size={size} className={breakdown ? undefined : className} />;
+    const figure = value === best ? price : (
+        <span className="inline-flex flex-col">
+            <span className="micro-label text-ink-500">Base</span>
+            {price}
+        </span>
+    );
     if (!breakdown || !payouts.length) return figure;
-
-    const best = payouts[0].amount;
-    const matching = payouts.filter((payout) => payout.amount === best).length;
 
     return (
         <InfoPopover
             trigger={figure}
-            label={`${formatAmount(value)} EZD — see what each vendor pays`}
+            label={`Base ${formatAmount(value)} EZD — see what each vendor pays`}
             className={className}
             side="bottom"
             align="start"
         >
-            <PopoverHeading>Pays you</PopoverHeading>
+            <PopoverHeading>Pays you · EZD</PopoverHeading>
             {payouts.map((payout) => (
                 <PopoverRow
                     key={payout.vendor}
@@ -101,9 +103,9 @@ export function ItemValue({ stats, size = 'md', breakdown = true, className }: I
                 />
             ))}
             <PopoverNote>
-                {matching > 1
-                    ? `${matching} vendors match the best price. The figure is that best price.`
-                    : 'The figure is the best of the six vendor columns.'}
+                {value === best
+                    ? 'The highest payout matches the base value.'
+                    : `Best payout ${formatAmount(best)} EZD · Base value ${formatAmount(value)} EZD`}
             </PopoverNote>
         </InfoPopover>
     );

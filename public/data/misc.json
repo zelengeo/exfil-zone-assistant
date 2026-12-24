@@ -385,6 +385,21 @@
           "requiresTasks": [],
           "requiresDlc": [],
           "exchange": []
+        },
+        {
+          "vendor": "arena",
+          "goodsId": "gds.valuable.highvalue.casha-arena",
+          "level": 1,
+          "price": 300,
+          "bundle": 1,
+          "bundlePrice": 300,
+          "stock": 6,
+          "resetType": "daily",
+          "requiresTasks": [],
+          "requiresDlc": [],
+          "exchange": [],
+          "playerLevel": 5,
+          "currency": "VSC"
         }
       ]
     },
@@ -428,6 +443,21 @@
           "requiresTasks": [],
           "requiresDlc": [],
           "exchange": []
+        },
+        {
+          "vendor": "arena",
+          "goodsId": "gds.valuable.highvalue.cashb-arena",
+          "level": 1,
+          "price": 600,
+          "bundle": 1,
+          "bundlePrice": 600,
+          "stock": 4,
+          "resetType": "daily",
+          "requiresTasks": [],
+          "requiresDlc": [],
+          "exchange": [],
+          "playerLevel": 10,
+          "currency": "VSC"
         }
       ]
     },
@@ -471,6 +501,21 @@
           "requiresTasks": [],
           "requiresDlc": [],
           "exchange": []
+        },
+        {
+          "vendor": "arena",
+          "goodsId": "gds.valuable.highvalue.cashc-arena",
+          "level": 1,
+          "price": 1200,
+          "bundle": 1,
+          "bundlePrice": 1200,
+          "stock": 2,
+          "resetType": "daily",
+          "requiresTasks": [],
+          "requiresDlc": [],
+          "exchange": [],
+          "playerLevel": 15,
+          "currency": "VSC"
         }
       ]
     },
@@ -646,7 +691,23 @@
         515007,
         515007
       ],
-      "buyOffers": []
+      "buyOffers": [
+        {
+          "vendor": "arena",
+          "goodsId": "gds.valuable.electric.digitalsensor-arena",
+          "level": 1,
+          "price": 120000,
+          "bundle": 1,
+          "bundlePrice": 120000,
+          "stock": 1,
+          "resetType": "weekly",
+          "requiresTasks": [],
+          "requiresDlc": [],
+          "exchange": [],
+          "playerLevel": 50,
+          "currency": "VSC"
+        }
+      ]
     },
     "tips": ""
   },
@@ -1071,7 +1132,22 @@
         559711,
         559711
       ],
-      "buyOffers": []
+      "buyOffers": [
+        {
+          "vendor": "arena",
+          "goodsId": "gds.valuable.highvalue.goldenknife-arena",
+          "level": 1,
+          "price": 10000,
+          "bundle": 1,
+          "bundlePrice": 10000,
+          "stock": 1,
+          "resetType": "weekly",
+          "requiresTasks": [],
+          "requiresDlc": [],
+          "exchange": [],
+          "currency": "VSC"
+        }
+      ]
     },
     "tips": ""
   },
@@ -1564,7 +1640,23 @@
         602637,
         602637
       ],
-      "buyOffers": []
+      "buyOffers": [
+        {
+          "vendor": "arena",
+          "goodsId": "gds.valuable.highvalue.militaryharddrive-arena",
+          "level": 1,
+          "price": 100000,
+          "bundle": 1,
+          "bundlePrice": 100000,
+          "stock": 1,
+          "resetType": "weekly",
+          "requiresTasks": [],
+          "requiresDlc": [],
+          "exchange": [],
+          "playerLevel": 45,
+          "currency": "VSC"
+        }
+      ]
     },
     "tips": ""
   },
@@ -4086,7 +4178,22 @@
         222618,
         222618
       ],
-      "buyOffers": []
+      "buyOffers": [
+        {
+          "vendor": "arena",
+          "goodsId": "gds.valuable.highvalue.showdown_ed-arena",
+          "level": 1,
+          "price": 5100,
+          "bundle": 1,
+          "bundlePrice": 5100,
+          "stock": 1,
+          "resetType": "daily",
+          "requiresTasks": [],
+          "requiresDlc": [],
+          "exchange": [],
+          "currency": "VSC"
+        }
+      ]
     },
     "tips": ""
   },
@@ -4144,7 +4251,23 @@
         464574,
         464574
       ],
-      "buyOffers": []
+      "buyOffers": [
+        {
+          "vendor": "arena",
+          "goodsId": "gds.valuable.highvalue.goldingot-arena",
+          "level": 1,
+          "price": 6000,
+          "bundle": 1,
+          "bundlePrice": 6000,
+          "stock": 2,
+          "resetType": "weekly",
+          "requiresTasks": [],
+          "requiresDlc": [],
+          "exchange": [],
+          "playerLevel": 30,
+          "currency": "VSC"
+        }
+      ]
     },
     "tips": ""
   },
@@ -4173,7 +4296,23 @@
         247998,
         247998
       ],
-      "buyOffers": []
+      "buyOffers": [
+        {
+          "vendor": "arena",
+          "goodsId": "gds.valuable.electric.graphiccard-arena",
+          "level": 1,
+          "price": 11000,
+          "bundle": 1,
+          "bundlePrice": 11000,
+          "stock": 1,
+          "resetType": "weekly",
+          "requiresTasks": [],
+          "requiresDlc": [],
+          "exchange": [],
+          "playerLevel": 50,
+          "currency": "VSC"
+        }
+      ]
     },
     "tips": ""
   },
@@ -4660,6 +4799,71 @@
       "rarity": "Common",
       "backpackDimensionMultiplier": 0.95,
       "safeContainerBoundScale": 1.005
+    },
+    "tips": ""
+  },
+  {
+    "id": "misc_warfaregearrestoredevice",
+    "name": "Aegis armor restore spray",
+    "description": "Spray a damaged vest, helmet or face shield to restore durability. Each repair lowers the item’s maximum durability.",
+    "category": "misc",
+    "subcategory": "Repair",
+    "images": {
+      "icon": "/images/items/misc/misc_warfaregearrestoredevice.webp",
+      "thumbnail": "/images/items/misc/misc_warfaregearrestoredevice.webp",
+      "fullsize": "/images/items/misc/misc_warfaregearrestoredevice.webp"
+    },
+    "stats": {
+      "weight": 0.5,
+      "rarity": "Legendary",
+      "backpackDimensionMultiplier": null,
+      "safeContainerBoundScale": null,
+      "repair": {
+        "maxCharge": 90,
+        "consumeRate": 5,
+        "maxSprayRange": 50,
+        "repairCoef": 16,
+        "deductCoef": 2.4
+      },
+      "basePrice": 31747,
+      "sellPrices": [
+        22223,
+        22223,
+        31747,
+        22223,
+        22223,
+        22223
+      ],
+      "buyOffers": [
+        {
+          "vendor": "forge",
+          "goodsId": "gds.repair.armorfixgun",
+          "level": 2,
+          "price": 158736,
+          "bundle": 1,
+          "bundlePrice": 158736,
+          "stock": 19,
+          "resetType": "daily",
+          "requiresTasks": [],
+          "requiresDlc": [],
+          "exchange": []
+        },
+        {
+          "vendor": "arena",
+          "goodsId": "gds.repair.armorfixgun-arena",
+          "level": 1,
+          "price": 2600,
+          "bundle": 1,
+          "bundlePrice": 2600,
+          "stock": 3,
+          "resetType": "daily",
+          "requiresTasks": [],
+          "requiresDlc": [],
+          "exchange": [],
+          "playerLevel": 12,
+          "currency": "VSC"
+        }
+      ]
     },
     "tips": ""
   },

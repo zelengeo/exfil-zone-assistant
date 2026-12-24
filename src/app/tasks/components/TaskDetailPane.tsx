@@ -1,6 +1,6 @@
 'use client';
 
-import React, { Suspense, useCallback } from 'react';
+import React, { Suspense, useCallback, useMemo } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { toast } from 'sonner';
@@ -8,6 +8,9 @@ import {
     ArrowRight, Award, Check, CheckCircle2, DollarSign, ExternalLink, Lock, MapPin, Play, Share2, TrendingUp,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { formatOfferPrice } from '@/lib/trade';
+import ItemChip from '@/components/items/ItemChip';
+import VendorTag from '@/components/trade/VendorTag';
 import { Button } from '@/components/ui/button';
 import { loadedTasks, tasksRequiring } from '@/services/TaskService';
 import { communityCreatorMap } from '@/data/community';
@@ -15,6 +18,7 @@ import { useFetchItems } from '@/hooks/useFetchItems';
 import type { Item } from '@/types/items';
 import type { Task, TaskProgress, TaskReward } from '@/types/tasks';
 import { locate } from '../utils/chain';
+import { offersForTask } from '../utils/offers';
 import { canComplete, gatesFor, isDone, nextUpIn, objectiveTicks, stateOf } from '../utils/progress';
 import { type ChainOwner, ownerFace, ownerOf } from '../utils/vendors';
 import { getTaskTypeIcon, getYouTubeUrl, quickHighlight, RenderTipsContent } from '../utils/taskText';
@@ -130,7 +134,8 @@ function rewardView(reward: TaskReward, getItemById?: (id: string) => Item | und
                 value: `×${reward.quantity}`,
                 valueClass: 'text-ink-200',
                 label: item?.name ?? reward.item_name ?? 'Unknown item',
-                href: reward.item_id ? `/items/${reward.item_id}` : undefined,
+                // Gunsmith-only parts have valid reward ids but no item detail page.
+                href: item ? `/items/${item.id}` : undefined,
             };
         }
     }
@@ -192,6 +197,34 @@ function Rewards({ rewards }: { rewards: TaskReward[] }) {
 /* --------------------------------------------------------------------------
  * Related tasks
  * ----------------------------------------------------------------------- */
+
+function ShopOffers({ taskId }: { taskId: string }) {
+    const { items } = useFetchItems();
+    const matches = useMemo(() => offersForTask(items, taskId), [items, taskId]);
+    if (!matches.length) return null;
+
+    return (
+        <Section label="Shop offers unlocked">
+            <div className="flex flex-col gap-1.5">
+                {matches.map(({ item, offer }) => (
+                    <ItemChip
+                        key={`${item.id}-${offer.goodsId}`}
+                        item={item}
+                        className="min-h-11 border border-line-900 bg-steel-850 px-2 py-1.5 hover:border-line-600"
+                        sub={(
+                            <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                                <VendorTag vendor={offer.vendor} offer={offer} interactive={false} />
+                                <span className="font-mono tabular text-warn">
+                                    {offer.exchange?.length ? 'Barter' : formatOfferPrice(offer)}
+                                </span>
+                            </span>
+                        )}
+                    />
+                ))}
+            </div>
+        </Section>
+    );
+}
 
 function RelatedTask({
     taskId, progress, onSelectTask, trailing,
@@ -332,6 +365,11 @@ export default function TaskDetailPane({
                                                     ticks[index] ? 'text-ink-600 line-through decoration-line-500' : 'text-ink-300',
                                                 )}>
                                                     {objective}
+                                                    {(task.objectiveTotals?.[index] ?? 1) > 1 && (
+                                                        <span className="ml-1.5 font-mono tabular whitespace-nowrap">
+                                                            ×{task.objectiveTotals?.[index]}
+                                                        </span>
+                                                    )}
                                                 </span>
                                             </button>
                                         </li>
@@ -371,6 +409,10 @@ export default function TaskDetailPane({
                                 <Rewards rewards={task.reward} />
                             </Section>
                         )}
+
+                        <Suspense fallback={null}>
+                            <ShopOffers taskId={task.id} />
+                        </Suspense>
 
                         {task.videoGuides.length > 0 && (
                             <Section label="Video guides">

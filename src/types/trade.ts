@@ -20,6 +20,10 @@ export const VENDOR_ORDER = ['ark', 'regiment', 'forge', 'ntg', 'trupiks', 'guns
 
 export type VendorKey = typeof VENDOR_ORDER[number];
 
+/** Arena only sells. Keep the six payout slots and task chains unchanged. */
+export const SELLERS = [...VENDOR_ORDER, 'arena'] as const;
+export type Currency = 'EZD' | 'VSC';
+
 /**
  * What each vendor pays you, one entry per `VENDOR_ORDER` slot.
  *
@@ -63,6 +67,10 @@ export interface TaskGate {
 export interface BuyOffer {
     vendor: string;
     goodsId?: string;
+    /** Existing listings omit the default currency, EZD. */
+    currency?: Currency;
+    /** Independent of the vendor's loyalty level. */
+    playerLevel?: number;
     level: number;
     price: number;
     bundle?: number;
@@ -80,10 +88,7 @@ export interface BuyOffer {
  * has the whole block or none of it, which is what lets `isPriced` be a single test.
  */
 export interface TradeStats {
-    /**
-     * The item's value: the maximum of the six sell columns, verified identical to
-     * `Math.max(...sellPrices)` on every priced item. This is the one number a card shows.
-     */
+    /** Backend base value. The best actual vendor payout can be lower, e.g. the Key Case. */
     basePrice?: number;
     sellPrices?: SellPrices;
     buyOffers?: BuyOffer[];

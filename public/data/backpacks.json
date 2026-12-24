@@ -99,6 +99,21 @@
           "requiresTasks": [],
           "requiresDlc": [],
           "exchange": []
+        },
+        {
+          "vendor": "arena",
+          "goodsId": "gds.backpack.lv1.01-arena",
+          "level": 1,
+          "price": 190,
+          "bundle": 1,
+          "bundlePrice": 190,
+          "stock": 40,
+          "resetType": "daily",
+          "requiresTasks": [],
+          "requiresDlc": [],
+          "exchange": [],
+          "playerLevel": 5,
+          "currency": "VSC"
         }
       ]
     },
@@ -426,6 +441,21 @@
           ],
           "requiresDlc": [],
           "exchange": []
+        },
+        {
+          "vendor": "arena",
+          "goodsId": "gds.backpack.bp006-arena",
+          "level": 1,
+          "price": 2100,
+          "bundle": 1,
+          "bundlePrice": 2100,
+          "stock": 6,
+          "resetType": "weekly",
+          "requiresTasks": [],
+          "requiresDlc": [],
+          "exchange": [],
+          "playerLevel": 26,
+          "currency": "VSC"
         }
       ]
     },

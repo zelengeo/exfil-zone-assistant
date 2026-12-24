@@ -3636,19 +3636,6 @@
       ],
       "buyOffers": [
         {
-          "vendor": "wipeshop",
-          "goodsId": "gds.gunsmith.9x39.clip.30-wipe",
-          "level": 4,
-          "price": 5,
-          "bundle": 1,
-          "bundlePrice": 5,
-          "stock": -1,
-          "resetType": "daily",
-          "requiresTasks": [],
-          "requiresDlc": [],
-          "exchange": []
-        },
-        {
           "vendor": "regiment",
           "goodsId": "gds.gunsmith.9x39.clip.30",
           "level": 4,
@@ -5033,7 +5020,7 @@
         {
           "vendor": "gunsmith",
           "goodsId": "gds.gunsmith.mx338.clip.5",
-          "level": 1,
+          "level": 4,
           "price": 15951,
           "bundle": 1,
           "bundlePrice": 15951,
@@ -5663,7 +5650,7 @@
         {
           "vendor": "ark",
           "goodsId": "gds.gunsmith.sesa2.clip.5",
-          "level": 1,
+          "level": 4,
           "price": 6215,
           "bundle": 1,
           "bundlePrice": 6215,
@@ -5715,7 +5702,7 @@
         {
           "vendor": "ark",
           "goodsId": "gds.gunsmith.sesa2.clip.8",
-          "level": 1,
+          "level": 4,
           "price": 12745,
           "bundle": 1,
           "bundlePrice": 12745,

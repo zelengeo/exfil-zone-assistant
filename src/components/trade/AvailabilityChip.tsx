@@ -4,9 +4,8 @@ import React from 'react';
 import { cn } from '@/lib/utils';
 import InfoPopover from '@/components/ui/info-popover';
 import { PopoverHeading, PopoverNote } from '@/components/ui/popover';
-import { cheapestOffer, formatAmount, hasBarter, offersByLevel } from '@/lib/trade';
+import { formatOfferPrice, hasBarter, offersByLevel } from '@/lib/trade';
 import { collectGates } from '@/lib/gates';
-import { vendorOrg } from '@/lib/vendors';
 import type { BuyOffer, TradeStats } from '@/types/trade';
 import VendorTag, { type VendorTagSize } from './VendorTag';
 import BarterMark from './BarterMark';
@@ -59,7 +58,7 @@ export default function AvailabilityChip({
     className,
 }: AvailabilityChipProps) {
     const offers = offersByLevel(stats);
-    const best = cheapestOffer(stats);
+    const best = offers[0];
 
     if (!best) {
         const face = <span className={cn(FACE_TEXT[size], 'text-ink-700')}>No offer</span>;
@@ -91,7 +90,8 @@ export default function AvailabilityChip({
 
     const sold = offers.filter((offer) => !isBarterOffer(offer));
     const bartered = offers.filter(isBarterOffer);
-    const gates = collectGates(offers);
+    // Player levels are printed on their specific listings, never as a shared requirement.
+    const gates = collectGates(offers).filter(gate => gate.kind !== 'player');
 
     return (
         <InfoPopover
@@ -108,11 +108,11 @@ export default function AvailabilityChip({
                         {sold.map((offer, i) => (
                             <li
                                 key={`${offer.vendor}-${offer.level}-${i}`}
-                                className="flex items-baseline justify-between gap-4"
+                                className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1"
                             >
                                 <VendorTag vendor={offer.vendor} offer={offer} interactive={false} />
                                 <span className="font-mono tabular text-xs text-ink-200 shrink-0">
-                                    {formatAmount(offer.price)}
+                                    {formatOfferPrice(offer)}
                                 </span>
                             </li>
                         ))}
@@ -153,7 +153,7 @@ export default function AvailabilityChip({
             <GateList gates={gates} className="mt-3 pt-2.5 border-t border-line-700" />
 
             <PopoverNote>
-                {`First reachable at ${vendorOrg(best.vendor)} L${best.level}. The wiki tracks neither your loyalty levels nor your purchases, so nothing here is locked.`}
+                The wiki tracks neither your loyalty levels nor your purchases, so nothing here is locked.
             </PopoverNote>
         </InfoPopover>
     );

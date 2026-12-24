@@ -40,7 +40,9 @@ export default function GateList({ gates, className }: GateListProps) {
             <ul className="space-y-1">
                 {gates.map((gate) => (
                     <li key={gate.id} className="flex items-center gap-1.5 min-w-0">
-                        {gate.kind === 'task' ? (
+                        {gate.kind === 'player' ? (
+                            <span className="text-xs text-ink-300">Player level {gate.level}</span>
+                        ) : gate.kind === 'task' ? (
                             gate.task ? (
                                 <TaskChip task={gate.task} />
                             ) : (

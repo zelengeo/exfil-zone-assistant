@@ -1,6 +1,6 @@
 import React from 'react';
 import { Cross, Crosshair, Info, ShieldIcon, Zap } from 'lucide-react';
-import { Container, FIRE_MODE_CONFIG, Item, Paint } from '@/types/items';
+import { Container, FIRE_MODE_CONFIG, Item, Misc, Paint } from '@/types/items';
 import {
     isAmmunition,
     isArmor,
@@ -13,6 +13,7 @@ import {
     isLimbRestore,
     isMagazine,
     isMedicine,
+    isMisc,
     isPainkiller,
     isPaint,
     isRail,
@@ -40,6 +41,17 @@ export interface CardStat {
 
 const pct = (scalar: number): string => `${(scalar * 100).toFixed(0)}%`;
 
+/** Charge drains during effective repair. The target determines durability gained per charge. */
+export function repairStats(repair: NonNullable<Misc['stats']['repair']>): CardStat[] {
+    const stats = [{ label: 'Max charge', value: String(repair.maxCharge) }];
+    if (repair.consumeRate > 0) {
+        stats.push({ label: 'Charge drain', value: `${repair.consumeRate}/s` });
+        const seconds = Number((repair.maxCharge / repair.consumeRate).toFixed(2));
+        stats.push({ label: 'Spray time', value: `≈ ${seconds} s` });
+    }
+    return stats;
+}
+
 /** These items have the same short set of readings on a card and on their detail page. */
 export function containerOrPaintStats(item: Container | Paint): CardStat[] {
     if (item.category === 'containers') {
@@ -65,6 +77,7 @@ export function containerOrPaintStats(item: Container | Paint): CardStat[] {
  * come back as data instead of as markup, so every card lays them out the same way.
  */
 export function categoryStats(item: Item): CardStat[] {
+    if (isMisc(item) && item.stats.repair) return repairStats(item.stats.repair);
     if (isContainer(item) || isPaint(item)) {
         const stats = containerOrPaintStats(item);
         if (stats.length) return stats;

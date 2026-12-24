@@ -51,6 +51,8 @@ export const taskSchema = z.object({
     gameId: z.string(),
     description: z.string(),
     objectives: z.array(z.string()),
+    // Same positions as objectives and the player's saved ticks. Absent for single-count and legacy tasks.
+    objectiveTotals: z.array(z.number().int().positive()).optional(),
     corpId: z.string(),
     type: z.array(taskTypeSchema),
     map: z.array(taskMapSchema),
@@ -62,7 +64,10 @@ export const taskSchema = z.object({
     tips: z.string(),
     videoGuides: z.array(taskVideoGuideSchema),
     order: z.number().int().positive(),
-})
+}).refine(task => !task.objectiveTotals || task.objectiveTotals.length === task.objectives.length, {
+    path: ['objectiveTotals'],
+    message: 'Expected one total per objective',
+});
 
 // Tasks database schema
 export const tasksDatabaseSchema = z.record(z.string(), taskSchema);

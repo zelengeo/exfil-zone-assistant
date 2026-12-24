@@ -1115,6 +1115,21 @@
               "count": 2
             }
           ]
+        },
+        {
+          "vendor": "arena",
+          "goodsId": "gds.gungenerator.ak74n-fullattach-arena",
+          "level": 1,
+          "price": 3800,
+          "bundle": 1,
+          "bundlePrice": 3800,
+          "stock": 1,
+          "resetType": "daily",
+          "requiresTasks": [],
+          "requiresDlc": [],
+          "exchange": [],
+          "playerLevel": 37,
+          "currency": "VSC"
         }
       ]
     },
@@ -6990,6 +7005,21 @@
           "requiresTasks": [],
           "requiresDlc": [],
           "exchange": []
+        },
+        {
+          "vendor": "arena",
+          "goodsId": "gds.gungenerator.g3hk51ris-arena",
+          "level": 1,
+          "price": 820,
+          "bundle": 1,
+          "bundlePrice": 820,
+          "stock": 1,
+          "resetType": "daily",
+          "requiresTasks": [],
+          "requiresDlc": [],
+          "exchange": [],
+          "playerLevel": 25,
+          "currency": "VSC"
         }
       ]
     },
@@ -10823,6 +10853,21 @@
               "count": 2
             }
           ]
+        },
+        {
+          "vendor": "arena",
+          "goodsId": "gds.gungenerator.m4a1-fullattach-arena",
+          "level": 1,
+          "price": 4100,
+          "bundle": 1,
+          "bundlePrice": 4100,
+          "stock": 1,
+          "resetType": "daily",
+          "requiresTasks": [],
+          "requiresDlc": [],
+          "exchange": [],
+          "playerLevel": 35,
+          "currency": "VSC"
         }
       ]
     },
@@ -11030,55 +11075,7 @@
       "headDamageScale": null,
       "muzzleVelocity": 91000,
       "damageRangeCurve": "BR_DOD_Rfile_GY",
-      "caliber": "5.56x45",
-      "basePrice": 135296,
-      "sellPrices": [
-        135296,
-        121767,
-        94708,
-        94708,
-        94708,
-        135296
-      ],
-      "buyOffers": [
-        {
-          "vendor": "gunsmith",
-          "goodsId": "gds.gungenerator.m4a1-fullattach",
-          "level": 4,
-          "price": 386878,
-          "bundle": 1,
-          "bundlePrice": 386878,
-          "stock": 1,
-          "resetType": "daily",
-          "requiresTasks": [],
-          "requiresDlc": [],
-          "exchange": []
-        },
-        {
-          "vendor": "gunsmith",
-          "goodsId": "gds.gungenerator.m4a1-fullattach-2",
-          "level": 4,
-          "price": 386878,
-          "bundle": 1,
-          "bundlePrice": 386878,
-          "stock": 2,
-          "resetType": "daily",
-          "requiresTasks": [],
-          "requiresDlc": [],
-          "exchange": [
-            {
-              "itemId": "misc_b_batter_large",
-              "sellId": "valuable.batteries.storagebattery2",
-              "count": 1
-            },
-            {
-              "itemId": "misc_b_visionmodule",
-              "sellId": "valuable.electric.visionmodule",
-              "count": 2
-            }
-          ]
-        }
-      ]
+      "caliber": "5.56x45"
     },
     "gunsmithDisplay": {
       "RPM": 800,
@@ -17487,7 +17484,23 @@
         63847,
         91210
       ],
-      "buyOffers": []
+      "buyOffers": [
+        {
+          "vendor": "arena",
+          "goodsId": "gds.gungenerator.rc416a5_twitchdrop-arena",
+          "level": 1,
+          "price": 6100,
+          "bundle": 1,
+          "bundlePrice": 6100,
+          "stock": 1,
+          "resetType": "daily",
+          "requiresTasks": [],
+          "requiresDlc": [],
+          "exchange": [],
+          "playerLevel": 34,
+          "currency": "VSC"
+        }
+      ]
     },
     "gunsmithDisplay": {
       "RPM": 850,
@@ -17664,6 +17677,21 @@
           "requiresTasks": [],
           "requiresDlc": [],
           "exchange": []
+        },
+        {
+          "vendor": "arena",
+          "goodsId": "gds.gungenerator.rd704-arena",
+          "level": 1,
+          "price": 1200,
+          "bundle": 1,
+          "bundlePrice": 1200,
+          "stock": 1,
+          "resetType": "daily",
+          "requiresTasks": [],
+          "requiresDlc": [],
+          "exchange": [],
+          "playerLevel": 32,
+          "currency": "VSC"
         }
       ]
     },
@@ -20369,7 +20397,23 @@
         72961,
         104230
       ],
-      "buyOffers": []
+      "buyOffers": [
+        {
+          "vendor": "arena",
+          "goodsId": "gds.gungenerator.seca17_fullattachssr-arena",
+          "level": 1,
+          "price": 5500,
+          "bundle": 1,
+          "bundlePrice": 5500,
+          "stock": 1,
+          "resetType": "daily",
+          "requiresTasks": [],
+          "requiresDlc": [],
+          "exchange": [],
+          "playerLevel": 36,
+          "currency": "VSC"
+        }
+      ]
     },
     "gunsmithDisplay": {
       "RPM": 600,
@@ -24385,6 +24429,21 @@
               "count": 3
             }
           ]
+        },
+        {
+          "vendor": "arena",
+          "goodsId": "gds.gungenerator.xm5light-arena",
+          "level": 1,
+          "price": 1320,
+          "bundle": 1,
+          "bundlePrice": 1320,
+          "stock": 1,
+          "resetType": "daily",
+          "requiresTasks": [],
+          "requiresDlc": [],
+          "exchange": [],
+          "playerLevel": 33,
+          "currency": "VSC"
         }
       ]
     },

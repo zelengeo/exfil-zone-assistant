@@ -19,7 +19,38 @@
       "caliber": "127x55",
       "fuel": null,
       "fuelPerPour": null,
-      "accepts": []
+      "accepts": [],
+      "basePrice": 2300,
+      "sellPrices": [
+        1610,
+        1610,
+        1610,
+        2300,
+        2300,
+        1610
+      ],
+      "buyOffers": [
+        {
+          "vendor": "trupiks",
+          "goodsId": "gds.storage.all.ammobox.12755",
+          "level": 1,
+          "price": 200000,
+          "bundle": 1,
+          "bundlePrice": 200000,
+          "stock": 10,
+          "resetType": "daily",
+          "requiresTasks": [
+            {
+              "gameId": "task.wp.a.01",
+              "id": "regiment_23",
+              "name": "Taste of Life: Sake",
+              "corpId": "regiment"
+            }
+          ],
+          "requiresDlc": [],
+          "exchange": []
+        }
+      ]
     },
     "tips": ""
   },
@@ -91,7 +122,38 @@
       "caliber": "338Lapua",
       "fuel": null,
       "fuelPerPour": null,
-      "accepts": []
+      "accepts": [],
+      "basePrice": 2300,
+      "sellPrices": [
+        1610,
+        1610,
+        1610,
+        2300,
+        2300,
+        1610
+      ],
+      "buyOffers": [
+        {
+          "vendor": "trupiks",
+          "goodsId": "gds.storage.all.ammobox.338lapua",
+          "level": 1,
+          "price": 220000,
+          "bundle": 1,
+          "bundlePrice": 220000,
+          "stock": 10,
+          "resetType": "daily",
+          "requiresTasks": [
+            {
+              "gameId": "task.gunsmith.m13",
+              "id": "gunsmith_22",
+              "name": "Blind Spot",
+              "corpId": "gunsmith"
+            }
+          ],
+          "requiresDlc": [],
+          "exchange": []
+        }
+      ]
     },
     "tips": ""
   },
@@ -1221,6 +1283,56 @@
               "corpId": "trupiks"
             }
           ],
+          "requiresDlc": [],
+          "exchange": []
+        }
+      ]
+    },
+    "tips": ""
+  },
+  {
+    "id": "container-keybox",
+    "name": "Key Case",
+    "description": "",
+    "category": "containers",
+    "subcategory": "Collection Box",
+    "images": {
+      "icon": "/images/items/containers/container-keybox.webp",
+      "thumbnail": "/images/items/containers/container-keybox.webp",
+      "fullsize": "/images/items/containers/container-keybox.webp"
+    },
+    "stats": {
+      "weight": 1,
+      "rarity": "Epic",
+      "sellId": "storage.all.keybox",
+      "weightLimit": 30,
+      "capacity": null,
+      "caliber": null,
+      "fuel": null,
+      "fuelPerPour": null,
+      "accepts": [
+        "BP_Key_C"
+      ],
+      "basePrice": 320000,
+      "sellPrices": [
+        21000,
+        21000,
+        21000,
+        30000,
+        30000,
+        21000
+      ],
+      "buyOffers": [
+        {
+          "vendor": "trupiks",
+          "goodsId": "gds.storage.all.keybox",
+          "level": 1,
+          "price": 1200000,
+          "bundle": 1,
+          "bundlePrice": 1200000,
+          "stock": 2,
+          "resetType": "daily",
+          "requiresTasks": [],
           "requiresDlc": [],
           "exchange": []
         }

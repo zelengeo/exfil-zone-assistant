@@ -466,6 +466,21 @@
           "requiresTasks": [],
           "requiresDlc": [],
           "exchange": []
+        },
+        {
+          "vendor": "arena",
+          "goodsId": "gds.food.02-arena",
+          "level": 1,
+          "price": 240,
+          "bundle": 1,
+          "bundlePrice": 240,
+          "stock": 10,
+          "resetType": "daily",
+          "requiresTasks": [],
+          "requiresDlc": [],
+          "exchange": [],
+          "playerLevel": 7,
+          "currency": "VSC"
         }
       ]
     },
@@ -706,6 +721,21 @@
           ],
           "requiresDlc": [],
           "exchange": []
+        },
+        {
+          "vendor": "arena",
+          "goodsId": "gds.food.04-arena",
+          "level": 1,
+          "price": 320,
+          "bundle": 1,
+          "bundlePrice": 320,
+          "stock": 10,
+          "resetType": "daily",
+          "requiresTasks": [],
+          "requiresDlc": [],
+          "exchange": [],
+          "playerLevel": 6,
+          "currency": "VSC"
         }
       ]
     },

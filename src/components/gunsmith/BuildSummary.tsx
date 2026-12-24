@@ -2,6 +2,7 @@
 
 import React, { useMemo } from 'react';
 import { cn } from '@/lib/utils';
+import { cheapestOffer as offerInCurrency, formatAmount } from '@/lib/trade';
 import type { GunsmithPart } from '@/types/gunsmith';
 import VendorTag from '@/components/trade/VendorTag';
 import { Price } from '@/components/trade/Price';
@@ -24,11 +25,18 @@ export default function BuildSummary({ parts, weight, className }: BuildSummaryP
     const summary = useMemo(() => {
         const levels = new Map<string, number>();
         let total = 0;
+        let vsc = 0;
+        let playerLevel = 0;
         let unpriced = 0;
         for (const part of parts) {
-            const offer = cheapestOffer(part);
+            const offer = cheapestOffer(part) ?? offerInCurrency(part.stats, 'VSC');
             if (!offer) {
                 unpriced += 1;
+                continue;
+            }
+            if (offer.currency === 'VSC') {
+                vsc += offer.bundlePrice ?? offer.price;
+                playerLevel = Math.max(playerLevel, offer.playerLevel ?? 0);
                 continue;
             }
             total += offer.price;
@@ -36,6 +44,8 @@ export default function BuildSummary({ parts, weight, className }: BuildSummaryP
         }
         return {
             total,
+            vsc,
+            playerLevel,
             unpriced,
             vendors: [...levels.entries()].sort((a, b) => a[0].localeCompare(b[0])),
         };
@@ -51,8 +61,11 @@ export default function BuildSummary({ parts, weight, className }: BuildSummaryP
             <div>
                 <div className="micro-label text-ink-700">To buy this build</div>
                 <div className="font-mono tabular text-sm text-ink-300 mt-0.5">
-                    {summary.vendors.length ? (
+                    {summary.vendors.length || summary.vsc ? (
                         <span className="inline-flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                            {summary.vsc > 0 && (
+                                <span>Arena{summary.playerLevel > 0 && ` · Player L${summary.playerLevel}`}</span>
+                            )}
                             {summary.vendors.map(([vendor, level]) => (
                                 <VendorTag key={vendor} vendor={vendor} level={level} />
                             ))}
@@ -66,7 +79,10 @@ export default function BuildSummary({ parts, weight, className }: BuildSummaryP
             <div>
                 <div className="micro-label text-ink-700">Parts cost</div>
                 <div className="font-mono tabular text-sm text-ink-400 mt-0.5">
-                    <Price amount={summary.total} size="sm" tone="dim" />
+                    {(summary.total > 0 || !summary.vsc) && <Price amount={summary.total} size="sm" tone="dim" />}
+                    {summary.vsc > 0 && (
+                        <span>{summary.total > 0 && ' + '}{formatAmount(summary.vsc)} VSC</span>
+                    )}
                     {summary.unpriced > 0 && (
                         <span className="text-ink-700">{` + ${summary.unpriced} not sold`}</span>
                     )}

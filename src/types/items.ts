@@ -457,8 +457,16 @@ export interface Keys extends Item {
 
 export interface Misc extends Item {
     category: 'misc';
-    subcategory: 'Household' | 'Intel' | 'Electric' | 'Power' | 'Tools' | 'Combustible' | 'Building' | 'HighValue' | 'Medicine';
+    subcategory: 'Household' | 'Intel' | 'Electric' | 'Power' | 'Tools' | 'Combustible' | 'Building' | 'HighValue' | 'Medicine' | 'Repair';
     stats: Item['stats'] & {
+        /** Raw spray settings. The armor being repaired affects the resulting durability. */
+        repair?: {
+            maxCharge: number;
+            consumeRate: number;
+            maxSprayRange: number;
+            repairCoef: number;
+            deductCoef: number;
+        };
         /** How much the item shrinks when carried in a backpack. */
         backpackDimensionMultiplier?: number;
         /** How much it shrinks in a secure container. */
@@ -935,7 +943,8 @@ export const itemCategories: Record<string, ItemCategory> = {
             'Combustible',
             'Building',
             'HighValue',
-            'Medicine'
+            'Medicine',
+            'Repair'
         ]
     }
 };

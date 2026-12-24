@@ -137,6 +137,21 @@
           "requiresTasks": [],
           "requiresDlc": [],
           "exchange": []
+        },
+        {
+          "vendor": "arena",
+          "goodsId": "gds.medical.bandage_lv3-arena",
+          "level": 1,
+          "price": 100,
+          "bundle": 1,
+          "bundlePrice": 100,
+          "stock": 10,
+          "resetType": "daily",
+          "requiresTasks": [],
+          "requiresDlc": [],
+          "exchange": [],
+          "playerLevel": 9,
+          "currency": "VSC"
         }
       ],
       "canHealDeepWound": true
@@ -354,6 +369,21 @@
           ],
           "requiresDlc": [],
           "exchange": []
+        },
+        {
+          "vendor": "arena",
+          "goodsId": "gds.medical.brokenlimbrestorer_lv3-arena",
+          "level": 1,
+          "price": 700,
+          "bundle": 1,
+          "bundlePrice": 700,
+          "stock": 2,
+          "resetType": "daily",
+          "requiresTasks": [],
+          "requiresDlc": [],
+          "exchange": [],
+          "playerLevel": 12,
+          "currency": "VSC"
         }
       ]
     },
@@ -570,31 +600,31 @@
       ],
       "effectTime": 120,
       "useTime": 1.5,
-      "sellId": "medical.morphineneedle",
-      "basePrice": 22681,
+      "sellId": "medical.injector.adren",
+      "basePrice": 48904,
       "sellPrices": [
-        15877,
-        15877,
-        15877,
-        22681,
-        15877,
-        15877
+        34233,
+        34233,
+        34233,
+        48904,
+        34233,
+        34233
       ],
       "buyOffers": [
         {
           "vendor": "ntg",
-          "goodsId": "gds.medical.morphineneedle",
-          "level": 2,
-          "price": 45363,
+          "goodsId": "gds.medical.injector.adren",
+          "level": 4,
+          "price": 97809,
           "bundle": 1,
-          "bundlePrice": 45363,
-          "stock": 99,
+          "bundlePrice": 97809,
+          "stock": 10,
           "resetType": "daily",
           "requiresTasks": [
             {
-              "gameId": "task.doc.b.03",
-              "id": "ntg_48",
-              "name": "Shadows of the Past",
+              "gameId": "task.doc.a.05",
+              "id": "ntg_38",
+              "name": "Signal Boost",
               "corpId": "ntg"
             }
           ],
@@ -632,31 +662,31 @@
       ],
       "effectTime": 120,
       "useTime": 1.5,
-      "sellId": "medical.morphineneedle",
-      "basePrice": 22681,
+      "sellId": "medical.injector.hc",
+      "basePrice": 23467,
       "sellPrices": [
-        15877,
-        15877,
-        15877,
-        22681,
-        15877,
-        15877
+        16427,
+        16427,
+        16427,
+        23467,
+        16427,
+        16427
       ],
       "buyOffers": [
         {
           "vendor": "ntg",
-          "goodsId": "gds.medical.morphineneedle",
-          "level": 2,
-          "price": 45363,
+          "goodsId": "gds.medical.injector.hc",
+          "level": 3,
+          "price": 46935,
           "bundle": 1,
-          "bundlePrice": 45363,
-          "stock": 99,
+          "bundlePrice": 46935,
+          "stock": 10,
           "resetType": "daily",
           "requiresTasks": [
             {
-              "gameId": "task.doc.b.03",
-              "id": "ntg_48",
-              "name": "Shadows of the Past",
+              "gameId": "task.doc.a.02",
+              "id": "ntg_35",
+              "name": "Where Did the Ambulances Go",
               "corpId": "ntg"
             }
           ],
@@ -706,31 +736,31 @@
       ],
       "effectTime": 600,
       "useTime": 1.5,
-      "sellId": "medical.morphineneedle",
-      "basePrice": 22681,
+      "sellId": "medical.injector.kb-22",
+      "basePrice": 78925,
       "sellPrices": [
-        15877,
-        15877,
-        15877,
-        22681,
-        15877,
-        15877
+        55248,
+        55248,
+        55248,
+        78925,
+        55248,
+        55248
       ],
       "buyOffers": [
         {
           "vendor": "ntg",
-          "goodsId": "gds.medical.morphineneedle",
-          "level": 2,
-          "price": 45363,
+          "goodsId": "gds.medical.injector.kb-22",
+          "level": 4,
+          "price": 157851,
           "bundle": 1,
-          "bundlePrice": 45363,
-          "stock": 99,
+          "bundlePrice": 157851,
+          "stock": 29,
           "resetType": "daily",
           "requiresTasks": [
             {
-              "gameId": "task.doc.b.03",
-              "id": "ntg_48",
-              "name": "Shadows of the Past",
+              "gameId": "task.doc.a.07",
+              "id": "ntg_40",
+              "name": "Way Out",
               "corpId": "ntg"
             }
           ],
@@ -790,6 +820,21 @@
           ],
           "requiresDlc": [],
           "exchange": []
+        },
+        {
+          "vendor": "arena",
+          "goodsId": "gds.medical.morphineneedle-arena",
+          "level": 1,
+          "price": 500,
+          "bundle": 1,
+          "bundlePrice": 500,
+          "stock": 10,
+          "resetType": "daily",
+          "requiresTasks": [],
+          "requiresDlc": [],
+          "exchange": [],
+          "playerLevel": 15,
+          "currency": "VSC"
         }
       ]
     },
@@ -1074,6 +1119,21 @@
           "requiresTasks": [],
           "requiresDlc": [],
           "exchange": []
+        },
+        {
+          "vendor": "arena",
+          "goodsId": "gds.medical.medical_pro_needle_lv1-arena",
+          "level": 1,
+          "price": 280,
+          "bundle": 1,
+          "bundlePrice": 280,
+          "stock": 10,
+          "resetType": "daily",
+          "requiresTasks": [],
+          "requiresDlc": [],
+          "exchange": [],
+          "playerLevel": 10,
+          "currency": "VSC"
         }
       ],
       "canReduceBleeding": true

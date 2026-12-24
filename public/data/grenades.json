@@ -256,6 +256,21 @@
           ],
           "requiresDlc": [],
           "exchange": []
+        },
+        {
+          "vendor": "arena",
+          "goodsId": "gds.grenade.03-arena",
+          "level": 1,
+          "price": 80,
+          "bundle": 1,
+          "bundlePrice": 80,
+          "stock": 10,
+          "resetType": "daily",
+          "requiresTasks": [],
+          "requiresDlc": [],
+          "exchange": [],
+          "playerLevel": 3,
+          "currency": "VSC"
         }
       ]
     },
@@ -570,6 +585,21 @@
           ],
           "requiresDlc": [],
           "exchange": []
+        },
+        {
+          "vendor": "arena",
+          "goodsId": "gds.grenade.01-arena",
+          "level": 1,
+          "price": 50,
+          "bundle": 1,
+          "bundlePrice": 50,
+          "stock": 10,
+          "resetType": "daily",
+          "requiresTasks": [],
+          "requiresDlc": [],
+          "exchange": [],
+          "playerLevel": 1,
+          "currency": "VSC"
         }
       ]
     },
@@ -1173,6 +1203,21 @@
               "count": 1
             }
           ]
+        },
+        {
+          "vendor": "arena",
+          "goodsId": "gds.grenade.rgo-arena",
+          "level": 1,
+          "price": 550,
+          "bundle": 1,
+          "bundlePrice": 550,
+          "stock": 1,
+          "resetType": "daily",
+          "requiresTasks": [],
+          "requiresDlc": [],
+          "exchange": [],
+          "playerLevel": 20,
+          "currency": "VSC"
         }
       ]
     },

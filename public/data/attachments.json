@@ -2928,6 +2928,21 @@
           ],
           "requiresDlc": [],
           "exchange": []
+        },
+        {
+          "vendor": "arena",
+          "goodsId": "gds.gunsmith.20rail.sight.vertex-arena",
+          "level": 1,
+          "price": 3200,
+          "bundle": 1,
+          "bundlePrice": 3200,
+          "stock": 2,
+          "resetType": "daily",
+          "requiresTasks": [],
+          "requiresDlc": [],
+          "exchange": [],
+          "playerLevel": 40,
+          "currency": "VSC"
         }
       ]
     },
