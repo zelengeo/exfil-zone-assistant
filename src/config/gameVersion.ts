@@ -1,6 +1,6 @@
 // Game version configuration
 export const GAME_VERSION = {
-    current: "1.8.0.0", // ContractorsSettings.VersionNum, published by
+    current: "1.8.1.0", // ContractorsSettings.VersionNum, published by
     // exfil-zone-assistant-extraction: node tools/publishGameVersion.js
     lastWipe: "1.8.0.0", // Editorial - not extractable; move it with --wipe on a season reset
     wipeId: "1.8.0.0", // Stable across patches; change only for an intentional progress reset
