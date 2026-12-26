@@ -10,6 +10,14 @@ export const guideTags: GuideTag[] = guideTagSchema.array().parse([
 
 export const guidesConfig: GuideMetadata[] = guideMetadataSchema.array().parse([
     {
+        slug: 'barter', title: 'Season 7 barter guide',
+        description: 'Find out which items to keep, what you can trade them for and how many to bring to each vendor.',
+        tags: ['getting-started', 'gameplay', 'equipment'],
+        relatedSlugs: ['when-is-the-wipe', 'ammo-selection-beginners', 'armor-penetration-guide'],
+        difficulty: 'beginner', readTimeMinutes: 3, author: 'ExfilZone Assistant',
+        publishedAt: '2026-12-26', updatedAt: '2026-12-26', featured: true,
+    },
+    {
         slug: '1-7-0-0-changes', title: '1.7.0.0 changes',
         description: 'What the combat balance changes mean for stopped bullets, body armor penetration and durability, with before-and-after examples. In-game testing is still in progress.',
         tags: ['combat', 'equipment', 'gameplay'],
@@ -21,7 +29,7 @@ export const guidesConfig: GuideMetadata[] = guideMetadataSchema.array().parse([
         slug: 'when-is-the-wipe', title: 'When Is the ExfilZone Wipe?',
         description: 'Season 7 began on December 23, 2026. See the Operation Health Care highlights, official patch notes and undocumented changes in 1.8.0.0.',
         tags: ['getting-started', 'gameplay'],
-        relatedSlugs: ['survival-damage-mechanics', 'combat-sim-usage', 'damage-model'],
+        relatedSlugs: ['barter', 'survival-damage-mechanics', 'combat-sim-usage'],
         difficulty: 'beginner', readTimeMinutes: 2, author: 'pogapwnz',
         publishedAt: '2025-07-08', updatedAt: '2026-12-24', featured: true,
     },

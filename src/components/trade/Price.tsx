@@ -4,9 +4,12 @@ import React from 'react';
 import { cn } from '@/lib/utils';
 import InfoPopover from '@/components/ui/info-popover';
 import { PopoverHeading, PopoverNote, PopoverRow } from '@/components/ui/popover';
-import { baseValue, formatAmount, isPriced, payersByAmount } from '@/lib/trade';
+import { baseValue, formatAmount, hasBarter, isPriced, offersByLevel, payersByAmount } from '@/lib/trade';
 import { vendorOrg } from '@/lib/vendors';
 import type { TradeStats } from '@/types/trade';
+import { offerPanelClass, VendorOffers } from './AvailabilityChip';
+import type { ResolveItem } from './BarterCosts';
+import BarterMark from './BarterMark';
 
 /**
  * Money, in the one shape the app writes it.
@@ -55,15 +58,14 @@ export function Price({ amount, size = 'md', tone = 'hi', unit = true, className
 export interface ItemValueProps {
     stats: TradeStats;
     size?: PriceProps['size'];
-    /**
-     * Whether the figure reveals who pays it. Off inside a card or a row: both are already one big
-     * link, and a popover trigger is a button, which may not live inside one.
-     */
+    /** Include the payout breakdown in table view. */
     breakdown?: boolean;
+    /** Enables the offer preview for items available by barter. */
+    resolve?: ResolveItem;
     className?: string;
 }
 
-export function ItemValue({ stats, size = 'md', breakdown = true, className }: ItemValueProps) {
+export function ItemValue({ stats, size = 'md', breakdown = true, resolve, className }: ItemValueProps) {
     const value = baseValue(stats);
     const payouts = payersByAmount(stats);
 
@@ -76,23 +78,19 @@ export function ItemValue({ stats, size = 'md', breakdown = true, className }: I
     }
 
     const best = payouts[0]?.amount ?? 0;
-    const price = <Price amount={value} size={size} className={breakdown ? undefined : className} />;
+    const barter = !!resolve && hasBarter(stats);
+    const price = <Price amount={value} size={size} className={breakdown || barter ? undefined : className} />;
     const figure = value === best ? price : (
         <span className="inline-flex flex-col">
             <span className="micro-label text-ink-500">Base</span>
             {price}
         </span>
     );
-    if (!breakdown || !payouts.length) return figure;
+    const showPayouts = breakdown && payouts.length > 0;
+    if (!barter && !showPayouts) return figure;
 
-    return (
-        <InfoPopover
-            trigger={figure}
-            label={`Base ${formatAmount(value)} EZD — see what each vendor pays`}
-            className={className}
-            side="bottom"
-            align="start"
-        >
+    const payoutDetails = showPayouts && (
+        <div className={cn(barter && 'mt-3 pt-2.5 border-t border-line-700')}>
             <PopoverHeading>Pays you · EZD</PopoverHeading>
             {payouts.map((payout) => (
                 <PopoverRow
@@ -107,6 +105,20 @@ export function ItemValue({ stats, size = 'md', breakdown = true, className }: I
                     ? 'The highest payout matches the base value.'
                     : `Best payout ${formatAmount(best)} EZD · Base value ${formatAmount(value)} EZD`}
             </PopoverNote>
+        </div>
+    );
+
+    return (
+        <InfoPopover
+            trigger={<>{figure}{barter && <BarterMark size={13} />}</>}
+            label={`Base ${formatAmount(value)} EZD — ${barter ? 'vendor offers and barter' : 'see what each vendor pays'}`}
+            className={cn('items-center before:top-1/2 before:h-11 before:-translate-y-1/2', className)}
+            contentClassName={offerPanelClass}
+            side="bottom"
+            align="start"
+        >
+            {barter && <VendorOffers offers={offersByLevel(stats)} resolve={resolve} />}
+            {payoutDetails}
         </InfoPopover>
     );
 }

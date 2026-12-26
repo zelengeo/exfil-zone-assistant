@@ -1,6 +1,6 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
-import ItemChip, { type ItemRef } from '@/components/items/ItemChip';
+import ItemChip, { type ItemChipProps, type ItemRef } from '@/components/items/ItemChip';
 import type { ExchangeCost } from '@/types/trade';
 
 /**
@@ -21,10 +21,11 @@ export type ResolveItem = (itemId: string) => ItemRef | undefined;
 export interface BarterCostsProps {
     costs: ExchangeCost[];
     resolve: ResolveItem;
+    size?: ItemChipProps['size'];
     className?: string;
 }
 
-export default function BarterCosts({ costs, resolve, className }: BarterCostsProps) {
+export default function BarterCosts({ costs, resolve, size = 'sm', className }: BarterCostsProps) {
     if (!costs.length) return null;
 
     return (
@@ -35,7 +36,7 @@ export default function BarterCosts({ costs, resolve, className }: BarterCostsPr
                         item={resolve(cost.itemId)}
                         id={cost.itemId}
                         count={cost.count}
-                        size="sm"
+                        size={size}
                     />
                 </li>
             ))}

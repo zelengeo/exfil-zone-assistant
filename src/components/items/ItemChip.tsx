@@ -34,24 +34,27 @@ export interface ItemChipProps {
     count?: number;
     /** A second line under the name: a vendor, a loyalty level, whatever the caller is listing. */
     sub?: React.ReactNode;
-    size?: 'sm' | 'md' | 'lg';
+    /** Use xl where recognising the item is the point of the page. */
+    size?: 'sm' | 'md' | 'lg' | 'xl';
     /** `tile` drops the name and leaves the icon square on its own, for grids of many items. */
     layout?: 'chip' | 'tile';
     newTab?: boolean;
     className?: string;
 }
 
-/** Matches `ItemIcon`'s pixel sizing: the chip's three sizes are 20, 32 and 48px tiles. */
+/** Edge length in pixels for ItemIcon. */
 const TILE: Record<NonNullable<ItemChipProps['size']>, number> = {
     sm: 20,
     md: 32,
     lg: 48,
+    xl: 64,
 };
 
 const NAME: Record<NonNullable<ItemChipProps['size']>, string> = {
     sm: 'text-xs',
     md: 'text-sm',
     lg: 'text-sm',
+    xl: 'text-base leading-snug',
 };
 
 function Icon({ item, size }: { item: ItemRef | null; size: NonNullable<ItemChipProps['size']> }) {
@@ -89,7 +92,7 @@ export default function ItemChip({
                 <span className="min-w-0">
                     <span className={cn('flex items-baseline gap-1.5 min-w-0', NAME[size])}>
                         {typeof count === 'number' && (
-                            <span className="font-mono tabular text-ink-600 shrink-0">{count}×</span>
+                            <span className={cn('font-mono tabular shrink-0', size === 'xl' ? 'text-warn' : 'text-ink-600')}>{count}×</span>
                         )}
                         <span
                             className={cn(

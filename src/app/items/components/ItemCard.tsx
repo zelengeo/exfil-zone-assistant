@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Item, getCategoryById } from '@/types/items';
 import { cn } from '@/lib/utils';
 import { ItemValue } from '@/components/trade/Price';
+import type { ResolveItem } from '@/components/trade/BarterCosts';
 import { categoryStats, getPerformanceIndicator } from '@/app/items/utils/cardStats';
 import CoverageStrip from '@/components/protection/CoverageStrip';
 import { isArmor } from '@/app/combat-sim/utils/types';
@@ -12,26 +13,22 @@ import { ItemImage } from './ItemImage';
 /**
  * One item, at a glance, forty at a time.
  *
- * The card's job is to help someone choose which item to look at — not to answer questions about
- * the one they chose. So it carries three stats, one value line and at most one glyph, and nothing
- * else: no vendor table, no coverage canvas, no barter badge. Those are the detail page's.
+ * The link covers the card. Only the barter price sits above it, so a tap on the
+ * price can open the same offers as a table row without following the link.
  */
 
 interface ItemCardProps {
     item: Item;
+    resolve: ResolveItem;
 }
 
-const ItemCard: React.FC<ItemCardProps> = ({ item }) => {
+const ItemCard: React.FC<ItemCardProps> = ({ item, resolve }) => {
     const category = getCategoryById(item.category);
     const stats = categoryStats(item);
     const indicator = getPerformanceIndicator(item);
 
     return (
-        <Link
-            href={`/items/${item.id}`}
-            prefetch={false}
-            className="group block bg-steel-800 border border-line-800 hover:border-line-500 hover:bg-steel-700 transition-colors"
-        >
+        <div className="group relative isolate bg-steel-800 border border-line-800 hover:border-line-500 hover:bg-steel-700 transition-colors">
             <div className="relative aspect-square bg-steel-850 border-b border-line-800 overflow-hidden">
                 <ItemImage item={item} size="thumbnail" className="w-full h-full" showZoom={false} />
 
@@ -56,7 +53,13 @@ const ItemCard: React.FC<ItemCardProps> = ({ item }) => {
 
             <div className="p-3">
                 <h3 className="font-display text-base leading-tight text-ink-100 group-hover:text-ink-hi transition-colors">
-                    {item.name}
+                    <Link
+                        href={`/items/${item.id}`}
+                        prefetch={false}
+                        className="after:absolute after:inset-0 after:z-10"
+                    >
+                        {item.name}
+                    </Link>
                 </h3>
                 <div className="micro-label text-ink-700 mt-1 truncate">
                     {item.subcategory || category?.name}
@@ -79,14 +82,14 @@ const ItemCard: React.FC<ItemCardProps> = ({ item }) => {
                     </div>
                 )}
 
-                <div className="flex items-baseline justify-between gap-2 border-t border-line-800 mt-3 pt-2.5">
-                    <ItemValue stats={item.stats} size="sm" breakdown={false} />
-                    <span className="font-mono text-[11px] text-ink-700 shrink-0">
+                <div className="flex flex-wrap items-center gap-x-1 gap-y-2 border-t border-line-800 mt-3 pt-2.5 [&_button]:z-20">
+                    <ItemValue stats={item.stats} size="sm" breakdown={false} resolve={resolve} />
+                    <span className="ml-auto font-mono text-[11px] text-ink-700 shrink-0">
                         {(item.stats.weight ?? 0).toFixed(2)} kg
                     </span>
                 </div>
             </div>
-        </Link>
+        </div>
     );
 };
 

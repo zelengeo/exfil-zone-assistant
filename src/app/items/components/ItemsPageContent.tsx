@@ -124,6 +124,9 @@ export default function ItemsPageContent() {
                     <Link href="/items/arena" className="inline-flex min-h-11 items-center gap-2 text-sm text-ink-300 hover:text-ink-hi underline underline-offset-4">
                         Arena offers &amp; tickets
                     </Link>
+                    <Link href="/guides/barter" className="inline-flex min-h-11 items-center text-sm text-ink-300 hover:text-ink-hi underline underline-offset-4">
+                        Barter guide
+                    </Link>
                 </header>
 
                 <div className="flex flex-wrap items-center gap-2 mb-5">
@@ -250,6 +253,7 @@ export default function ItemsPageContent() {
                                         // state picks up the new default instead of sticking.
                                         key={`${group.key}${expandGroups ? ':open' : ''}`}
                                         group={group}
+                                        resolve={getItemById}
                                         showCaliber={!filters.subcategory}
                                         defaultExpanded={expandGroups}
                                     />
@@ -257,7 +261,7 @@ export default function ItemsPageContent() {
                                 {singles.length > 0 && (
                                     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
                                         {singles.map((item) => (
-                                            <ItemCard key={item.id} item={item} />
+                                            <ItemCard key={item.id} item={item} resolve={getItemById} />
                                         ))}
                                     </div>
                                 )}

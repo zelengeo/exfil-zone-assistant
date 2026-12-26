@@ -5,6 +5,7 @@ import {ChevronDown} from 'lucide-react';
 import {cn} from '@/lib/utils';
 import {Item} from '@/types/items';
 import {baseValue, formatEZD} from '@/lib/trade';
+import type {ResolveItem} from '@/components/trade/BarterCosts';
 import {WeaponFamily, representativeVariant} from '@/app/items/utils/weaponFamilies';
 import ItemCard from './ItemCard';
 import {ItemImage} from './ItemImage';
@@ -19,12 +20,13 @@ function priceRange(items: Item[]): string {
 
 interface WeaponFamilyGroupProps {
     group: WeaponFamily;
+    resolve: ResolveItem;
     /** Caliber is redundant when the caliber is already the active filter. */
     showCaliber: boolean;
     defaultExpanded: boolean;
 }
 
-const WeaponFamilyGroup: React.FC<WeaponFamilyGroupProps> = ({group, showCaliber, defaultExpanded}) => {
+const WeaponFamilyGroup: React.FC<WeaponFamilyGroupProps> = ({group, resolve, showCaliber, defaultExpanded}) => {
     const [isExpanded, setIsExpanded] = useState(defaultExpanded);
     const cover = representativeVariant(group.items);
 
@@ -72,7 +74,7 @@ const WeaponFamilyGroup: React.FC<WeaponFamilyGroupProps> = ({group, showCaliber
                 <div className="border-t border-line-900 p-3 bg-steel-950">
                     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
                         {group.items.map(item => (
-                            <ItemCard key={item.id} item={item}/>
+                            <ItemCard key={item.id} item={item} resolve={resolve}/>
                         ))}
                     </div>
                 </div>

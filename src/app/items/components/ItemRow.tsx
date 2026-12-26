@@ -34,7 +34,8 @@ export default function ItemRow({ item, resolve, className }: ItemRowProps) {
     return (
         <div
             className={cn(
-                'group relative grid grid-cols-[2.25rem_minmax(0,2fr)_minmax(0,3fr)_minmax(0,7rem)_minmax(0,6rem)] items-center gap-3',
+                'group relative grid grid-cols-[2.25rem_minmax(0,1fr)_7rem] items-center gap-3',
+                'md:grid-cols-[2.25rem_minmax(0,2fr)_minmax(0,3fr)_7rem] lg:grid-cols-[2.25rem_minmax(0,2fr)_minmax(0,3fr)_7rem_6rem]',
                 'px-3 py-2 bg-steel-800 hover:bg-steel-700 transition-colors',
                 className,
             )}
@@ -72,7 +73,7 @@ export default function ItemRow({ item, resolve, className }: ItemRowProps) {
             </div>
 
             <div className="relative text-right">
-                <ItemValue stats={item.stats} size="sm" className="justify-end" />
+                <ItemValue stats={item.stats} size="sm" resolve={resolve} className="justify-end" />
                 <div className="font-mono text-[10px] text-ink-700">
                     {(item.stats.weight ?? 0).toFixed(2)} kg
                 </div>

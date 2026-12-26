@@ -1,6 +1,6 @@
 # Guides
 
-Six guides, each a React component. The retired App Roadmap redirects to the guide index and is not
+Each guide is a React component. The retired App Roadmap redirects to the guide index and is not
 part of the registry.
 
 ## How a guide is wired
@@ -46,7 +46,14 @@ relations, tags, component files, internal links and referenced item ids.
 - Compose from `components/ui/`; a guide is a page, not a place for bespoke primitives.
 - Game facts belong in `public/data` and should be read, not retyped into prose that goes stale.
 - Keep headings shallow. These are read on a phone beside a headset.
-- Guides are static. No data fetching, no client state beyond a disclosure toggle.
+- Guides are static. Read catalogue data at build time only, with no client state beyond a disclosure toggle.
+
+## Barter guide
+
+`barter.tsx` uses the same item catalogue and reverse barter index as the item pages. Keep
+materials separate by id even when names match. Each material points to a specific offer,
+so a second offer for the same reward can have different costs and gates. Review the guide
+title and date in the registry at each wipe.
 
 ## Wipe guide
 

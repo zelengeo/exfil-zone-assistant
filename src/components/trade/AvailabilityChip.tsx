@@ -3,9 +3,9 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
 import InfoPopover from '@/components/ui/info-popover';
-import { PopoverHeading, PopoverNote } from '@/components/ui/popover';
+import { PopoverHeading } from '@/components/ui/popover';
 import { formatOfferPrice, hasBarter, offersByLevel } from '@/lib/trade';
-import { collectGates } from '@/lib/gates';
+import { collectGates, offerGates } from '@/lib/gates';
 import type { BuyOffer, TradeStats } from '@/types/trade';
 import VendorTag, { type VendorTagSize } from './VendorTag';
 import BarterMark from './BarterMark';
@@ -24,8 +24,8 @@ import GateList from './GateList';
  *
  * Inside, the offers split by what they actually cost. A money listing goes under **Sold by** with
  * its price; a barter listing goes under **Barter** with the items it demands and no price at all,
- * because a barter is paid in goods. Gates — the tasks an offer waits on and the DLC it needs —
- * are collected into one **Locked by** section rather than repeated per row.
+ * because a barter is paid in goods. Gates stay with their offer, since a cash alternative
+ * can have different requirements.
  *
  * The wiki tracks neither a player's loyalty levels nor their purchases, so nothing here locks
  * anything: a requirement is information. What it answers is "can I actually buy this yet".
@@ -43,6 +43,9 @@ export interface AvailabilityChipProps {
 }
 
 const isBarterOffer = (offer: BuyOffer) => (offer.exchange?.length ?? 0) > 0;
+
+// Compact rows on hover, with full-size tap targets on touchscreens and headsets.
+export const offerPanelClass = 'max-h-[calc(var(--radix-popover-content-available-height)-4.5rem)] overflow-y-auto overscroll-contain [&_a]:min-h-11 pointer-fine:[&_a]:min-h-6 [&_.truncate]:whitespace-normal';
 
 const FACE_TEXT: Record<VendorTagSize, string> = {
     sm: 'micro-label',
@@ -88,11 +91,6 @@ export default function AvailabilityChip({
 
     if (!interactive) return <span className={cn('inline-flex', className)}>{face}</span>;
 
-    const sold = offers.filter((offer) => !isBarterOffer(offer));
-    const bartered = offers.filter(isBarterOffer);
-    // Player levels are printed on their specific listings, never as a shared requirement.
-    const gates = collectGates(offers).filter(gate => gate.kind !== 'player');
-
     return (
         <InfoPopover
             trigger={face}
@@ -100,7 +98,30 @@ export default function AvailabilityChip({
             className={className}
             side="top"
             align="start"
+            contentClassName={offerPanelClass}
         >
+            <VendorOffers offers={offers} resolve={resolve} />
+        </InfoPopover>
+    );
+}
+
+interface VendorOffersProps {
+    offers: BuyOffer[];
+    resolve?: ResolveItem;
+}
+
+/** The same offer list opens from a vendor mark or from a catalogue price. */
+export function VendorOffers({ offers, resolve }: VendorOffersProps) {
+    const sold = offers.filter((offer) => !isBarterOffer(offer));
+    const bartered = offers.filter(isBarterOffer);
+    // Print a shared task once. Player levels are already on each VendorTag.
+    const shared = collectGates(offers).filter(gate => gate.kind !== 'player'
+        && offers.every(offer => offerGates(offer).some(other => other.id === gate.id)));
+    const specific = (offer: BuyOffer) => offerGates(offer).filter(gate => gate.kind !== 'player'
+        && !shared.some(other => other.id === gate.id));
+
+    return (
+        <>
             {sold.length > 0 && (
                 <>
                     <PopoverHeading>Sold by</PopoverHeading>
@@ -110,10 +131,11 @@ export default function AvailabilityChip({
                                 key={`${offer.vendor}-${offer.level}-${i}`}
                                 className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1"
                             >
-                                <VendorTag vendor={offer.vendor} offer={offer} interactive={false} />
+                                <VendorTag vendor={offer.vendor} offer={offer} size="md" showMerchant interactive={false} />
                                 <span className="font-mono tabular text-xs text-ink-200 shrink-0">
                                     {formatOfferPrice(offer)}
                                 </span>
+                                <GateList gates={specific(offer)} className="w-full" />
                             </li>
                         ))}
                     </ul>
@@ -130,6 +152,8 @@ export default function AvailabilityChip({
                                 <VendorTag
                                     vendor={offer.vendor}
                                     offer={offer}
+                                    size="md"
+                                    showMerchant
                                     barter={false}
                                     interactive={false}
                                 />
@@ -144,17 +168,13 @@ export default function AvailabilityChip({
                                         {`${offer.exchange?.length ?? 0} items`}
                                     </span>
                                 )}
+                                <GateList gates={specific(offer)} className="mt-1" />
                             </li>
                         ))}
                     </ul>
                 </div>
             )}
-
-            <GateList gates={gates} className="mt-3 pt-2.5 border-t border-line-700" />
-
-            <PopoverNote>
-                The wiki tracks neither your loyalty levels nor your purchases, so nothing here is locked.
-            </PopoverNote>
-        </InfoPopover>
+            <GateList gates={shared} className="mt-2 border-t border-line-700 pt-2" />
+        </>
     );
 }

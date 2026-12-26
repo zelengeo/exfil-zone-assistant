@@ -55,6 +55,8 @@ export interface VendorTagProps {
     size?: VendorTagSize;
     /** The organisation's mark. Dropped in dense rows where the name is enough. */
     showIcon?: boolean;
+    /** Spell out both names where there's no separate merchant reveal. */
+    showMerchant?: boolean;
     /** Drop the name and keep the marks, in a fixed-width face: mark · lock · barter · level. */
     compact?: boolean;
     /**
@@ -78,6 +80,7 @@ export default function VendorTag({
     barter,
     size = 'sm',
     showIcon = true,
+    showMerchant = false,
     compact = false,
     interactive = true,
     className,
@@ -125,7 +128,11 @@ export default function VendorTag({
             {(showBarterMark || compact) && (
                 <BarterMark size={metrics.glyph} inactive={!showBarterMark} />
             )}
-            {(!compact || !info?.icon) && <span className="text-ink-400">{info?.short ?? vendor.toUpperCase()}</span>}
+            {(!compact || !info?.icon) && (
+                <span className="text-ink-400">
+                    {showMerchant && info ? `${info.org} · ${info.merchant}` : info?.short ?? vendor.toUpperCase()}
+                </span>
+            )}
             {offer?.playerLevel !== undefined && !compact && (
                 <span className="font-mono tabular">Player L{offer.playerLevel}</span>
             )}

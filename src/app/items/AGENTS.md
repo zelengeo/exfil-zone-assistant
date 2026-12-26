@@ -23,6 +23,11 @@ store's server snapshot is the unfiltered URL. Keep it beside the content, so th
 cannot replace the catalogue with a loading fallback during prerender. Only the first 40 cards
 render before hydration; the browser loads the full catalogue through the existing data cache.
 
+Barter prices in both densities use the same `VendorOffers` as the availability chip. Pass the
+catalogue's `getItemById` through to each card, including expanded weapon families. Resolving
+from the filtered list would drop costs that aren't themselves barter rewards. Keep the price
+button outside the detail link so touch and keyboard users can open either independently.
+
 ## Detail pages dispatch on the discriminant
 
 `/items/[id]` renders one shared frame plus a per-category stats block, one component each:
