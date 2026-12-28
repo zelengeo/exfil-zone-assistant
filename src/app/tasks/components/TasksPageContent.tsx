@@ -1,15 +1,16 @@
 'use client';
 
-import React, {useCallback, useEffect, useMemo, useState} from 'react';
+import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import Link from 'next/link';
 import {usePathname, useSearchParams} from 'next/navigation';
-import {ArrowLeft, Check, Filter, MapPin, Search, X} from 'lucide-react';
+import {ArrowLeft, Check, ChevronDown, Filter, MapPin, Search, X} from 'lucide-react';
 import {cn} from '@/lib/utils';
 import {useDebounce} from '@/hooks/useDebounce';
 import {Button} from '@/components/ui/button';
 import {
     DropdownMenu,
     DropdownMenuContent,
+    DropdownMenuLabel,
     DropdownMenuRadioGroup,
     DropdownMenuRadioItem,
     DropdownMenuTrigger,
@@ -46,8 +47,7 @@ import VendorRail, {VendorStrip} from './VendorRail';
  * ask of me". Status is the spine's shape rather than a set of tabs — there is no filtering by
  * "available" because the position in the chain already says it.
  *
- * Everything except the player's own progress lives in the URL, so a chain someone is looking at is
- * a link they can send.
+ * The URL shares the chain and filters. Progress and starting trust stay on the player's device.
  */
 
 const MAP_LABELS: Record<TaskMap, string> = {
@@ -65,7 +65,9 @@ export default function TasksPageContent() {
     useFetchTasks();
     const pathname = usePathname();
     const searchParams = useSearchParams();
-    const {progress, hydrated, setDone, toggleObjective} = useTaskProgress();
+    const {
+        progress, hydrated, setStartingTrust, setDone, toggleObjective, completePrerequisites, undoBatch,
+    } = useTaskProgress();
 
     const filters = useMemo(() => parseFilters(searchParams), [searchParams]);
 
@@ -272,6 +274,12 @@ export default function TasksPageContent() {
      * entry to get wrong.
      */
     const mobileDetail = filters.task !== '';
+    const mobileBack = useRef<HTMLButtonElement>(null);
+
+    // A deep row leaves the page scrolled past the briefing when the phone replaces the chain.
+    useEffect(() => {
+        mobileBack.current?.scrollIntoView({block: 'start'});
+    }, [filters.task]);
 
     const closeTask = useCallback(() => update({task: ''}), [update]);
 
@@ -285,8 +293,7 @@ export default function TasksPageContent() {
 
     return (
         <div className="flex flex-col gap-3">
-            {/* Header. On a phone the campaign figure moves up beside the title and the search box
-                takes the whole of the next line, rather than three stacked blocks of chrome. */}
+            {/* On phones, search and starting trust share the line below the campaign total. */}
             <div className={cn(
                 'flex-wrap items-end gap-3 shell:gap-5 shell:flex',
                 mobileDetail ? 'hidden' : 'flex',
@@ -300,23 +307,46 @@ export default function TasksPageContent() {
                     </h1>
                 </div>
 
-                <div
-                    className="order-3 shell:order-2 w-full shell:w-72 flex items-center gap-2 h-9 px-3 bg-steel-750 border border-line-600 focus-within:border-ember flex-none">
-                    <Search size={15} className="text-ink-700 flex-none"/>
-                    <input
-                        type="search"
-                        value={searchDraft}
-                        onChange={(event) => setSearchDraft(event.target.value)}
-                        placeholder="Search tasks & objectives"
-                        aria-label="Search tasks and objectives"
-                        className="flex-1 min-w-0 bg-transparent border-0 p-0 min-h-0 font-mono text-[11px] text-ink-100 placeholder:text-ink-700 focus:outline-none"
-                    />
-                    {searchDraft && (
-                        <button type="button" onClick={clearSearch} aria-label="Clear search"
-                                className="text-ink-600 hover:text-ink-200">
-                            <X size={13}/>
-                        </button>
-                    )}
+                <div className="order-3 shell:order-2 flex w-full shell:w-auto gap-2">
+                    <div
+                        className="flex min-w-0 flex-1 shell:w-72 shell:flex-none items-center gap-2 h-11 px-3 bg-steel-750 border border-line-600 focus-within:border-ember">
+                        <Search size={15} className="text-ink-700 flex-none"/>
+                        <input
+                            type="search"
+                            value={searchDraft}
+                            onChange={(event) => setSearchDraft(event.target.value)}
+                            placeholder="Tasks & objectives"
+                            aria-label="Search tasks and objectives"
+                            className="flex-1 min-w-0 bg-transparent border-0 p-0 min-h-0 font-mono text-[11px] text-ink-100 placeholder:text-ink-700 focus:outline-none"
+                        />
+                        {searchDraft && (
+                            <button type="button" onClick={clearSearch} aria-label="Clear search"
+                                    className="text-ink-600 hover:text-ink-200">
+                                <X size={13}/>
+                            </button>
+                        )}
+                    </div>
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button variant="quiet" size="micro" disabled={!hydrated}
+                                    className="h-11 text-[10px] tracking-wide text-ink-300">
+                                Starting trust {progress.startingTrust ?? 1}
+                                <ChevronDown/>
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                            <DropdownMenuLabel className="micro-label">Trust at wipe start</DropdownMenuLabel>
+                            <DropdownMenuRadioGroup
+                                value={String(progress.startingTrust ?? 1)}
+                                onValueChange={(value) => {
+                                    if (value === '1' || value === '2') setStartingTrust(value === '2' ? 2 : 1);
+                                }}
+                            >
+                                <DropdownMenuRadioItem className="min-h-11" value="1">Trust 1</DropdownMenuRadioItem>
+                                <DropdownMenuRadioItem className="min-h-11" value="2">Trust 2</DropdownMenuRadioItem>
+                            </DropdownMenuRadioGroup>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
                 </div>
 
                 <div className="order-2 shell:order-3 flex-none text-right">
@@ -422,9 +452,9 @@ export default function TasksPageContent() {
               * its own that `?task=` switches to. A hidden grid child takes no track, so the desktop
               * layout is unaffected by what the phone adds.
               */}
-            <div className="grid grid-cols-1 shell:grid-cols-[244px_372px_1fr] gap-3 items-start">
+            <div className="grid grid-cols-1 shell:grid-cols-[208px_308px_minmax(0,1fr)] lg:grid-cols-[244px_372px_minmax(0,1fr)] gap-3 items-start">
                 <div
-                    className="hidden shell:flex shell:sticky shell:top-4 shell:max-h-[calc(100vh-2rem)] flex-col min-h-0">
+                    className="hidden shell:flex shell:sticky shell:top-chrome shell:max-h-[calc(100vh-5rem)] flex-col min-h-0">
                     <VendorRail
                         owners={owners}
                         selected={selection}
@@ -459,7 +489,7 @@ export default function TasksPageContent() {
                 {/* Chain column, or the gathered list that replaces it */}
                 <div className={cn(
                     'bg-steel-900 border border-line-900 flex-col min-h-0 shell:flex',
-                    'shell:sticky shell:top-4 shell:max-h-[calc(100vh-2rem)]',
+                    'shell:sticky shell:top-chrome shell:max-h-[calc(100vh-5rem)]',
                     mobileDetail ? 'hidden' : 'flex',
                 )}>
                     {gathered ? (
@@ -503,15 +533,16 @@ export default function TasksPageContent() {
 
                 {/* Detail pane, and on a phone the screen a task opens into */}
                 <div className={cn(
-                    'min-h-0 shell:sticky shell:top-4 shell:max-h-[calc(100vh-2rem)] flex-col gap-2 shell:flex',
+                    'min-h-0 shell:sticky shell:top-chrome shell:max-h-[calc(100vh-5rem)] flex-col gap-2 shell:flex',
                     mobileDetail ? 'flex' : 'hidden',
                 )}>
                     {mobileDetail && (
                         <button
+                            ref={mobileBack}
                             type="button"
                             onClick={closeTask}
                             // `justify-start` is not redundant: the base stylesheet centres buttons.
-                            className="shell:hidden h-11 flex items-center justify-start gap-2 px-3 bg-steel-900 border border-line-900 text-left"
+                            className="shell:hidden scroll-mt-chrome h-11 flex items-center justify-start gap-2 px-3 bg-steel-900 border border-line-900 text-left"
                         >
                             <ArrowLeft size={14} className="text-ink-600 flex-none"/>
                             <span className="micro-label">
@@ -522,11 +553,17 @@ export default function TasksPageContent() {
 
                     {selectedTask ? (
                         <TaskDetailPane
+                            key={selectedTask.id}
                             task={selectedTask}
                             progress={progress}
                             hydrated={hydrated}
                             onToggleObjective={tickObjective}
                             onSetDone={markDone}
+                            onCompletePrerequisites={(task) => {
+                                completePrerequisites(task);
+                                pin(task);
+                            }}
+                            undoBatch={undoBatch}
                             onSelectTask={selectTask}
                         />
                     ) : (

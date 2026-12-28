@@ -121,17 +121,33 @@ been read; controls are inert rather than wrong until then.
 
 - `stateOf(task, progress)` → `completed | open | locked`. Locked means an unmet prerequisite;
   nothing is stored for it.
-- Objectives tick individually; ticking the last one does **not** auto-complete the task.
-- `canComplete` refuses to record a locked task and refuses to un-complete one something completed
-  depends on. The rule lives in `progress.ts`, so components only disable the affordance.
-- `standingFor(owner)` sums reputation from the owner's own tasks. Trupik's pays none and publishes
-  no tiers: `hasReputation` is false and the UI prints "no rep", not `0/0`.
+- Ticking the last objective completes the task. `canComplete` blocks individual edits on locked
+  tasks. **Mark incomplete** and unticking an objective on a completed task both ask for confirmation
+  if a dependent task has progress. Traverse all branches across vendors, including gaps in older
+  saves. Clear dependent records once, including partial ticks. On the selected task, unticking
+  one objective keeps the others. **Undo reset** restores the whole batch until the next edit or reload.
+- **Mark complete** always acts on the selected task and stays disabled while locked. **Unlock**
+  previews the prerequisite count on hover and asks for confirmation on every device. It follows
+  `requiredTasks` across vendors, including through completed parents in older saves.
+  One write records the prerequisites and leaves the selected task
+  open. Undo restores the previous task records, including partial ticks, until the next task edit or reload.
+- **Starting trust** defaults to 1. The setting survives wipes separately from task records. A
+  Trust 2 start puts every tiered vendor at the first threshold before crediting any tasks. The
+  game reports points within each tier, so the next two levels cost 200 and 500 more points.
+  Changing this preference recalculates past and future milestones and preserves catch-up undo.
+- `standingFor` sums each vendor's own reputation. `trustMilestones` credits completed tasks in
+  saved record order, then estimates future crossings in full chain order, even under filters.
+  Task ids are non-numeric and JSON preserves their order. Keep partially ticked records moving
+  to the end on completion. Older records can only tell us when they were first touched.
+  A catch-up records its prerequisites in dependency order. The medal marks a future crossing,
+  the check a recorded one. A parallel branch can move the milestone, so the shortcut's tooltip
+  explains the order and the open task shows what finishing it now would earn.
 
 ---
 
 ## URL state
 
-Everything except progress is in the query string (`utils/filters.ts`): `vendor`, `task`, `q`,
+Everything except progress and starting trust is in the query string (`utils/filters.ts`): `vendor`, `task`, `q`,
 `map`, `type`, `done`. A chain someone is looking at is a link they can send.
 
 > **Write filters with `window.history.replaceState`, not `router.replace`.** The App Router treats

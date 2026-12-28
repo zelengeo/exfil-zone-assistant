@@ -43,8 +43,12 @@ export interface TaskRecord {
     done: boolean;
 }
 
+export type StartingTrust = 1 | 2;
+
 export interface TaskProgress {
     tasks: Record<string, TaskRecord>;
+    /** A device preference stored separately from task records. Defaults to Trust 1. */
+    startingTrust?: StartingTrust;
 }
 
 /** How a task reads right now. Derived on every read, never stored. */
@@ -60,6 +64,7 @@ export const isTaskProgress = (value: unknown): value is TaskProgress => {
     if (typeof value !== 'object' || value === null) return false;
 
     const obj = value as Record<string, unknown>;
+    if (obj.startingTrust !== undefined && obj.startingTrust !== 1 && obj.startingTrust !== 2) return false;
     if (!('tasks' in obj) || typeof obj.tasks !== 'object' || obj.tasks === null) return false;
 
     for (const record of Object.values(obj.tasks as Record<string, unknown>)) {

@@ -55,7 +55,7 @@ Owns every localStorage key, so nothing else names one. Two classes of key, and 
 the whole point:
 
 - **Game progress** — tasks, hideout — cleared on a wipe
-- **Player-authored content and preferences** — gunsmith builds, cookie consent — preserved
+- **Player-authored content and preferences** — gunsmith builds, starting trust, cookie consent — preserved
 
 A game-version check runs once per session and drives the wipe; keys nothing writes any more are
 removed outright, which is a separate idea from a wipe. Storage is a text file a user can edit, so

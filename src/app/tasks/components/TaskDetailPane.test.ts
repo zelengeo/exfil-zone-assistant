@@ -6,7 +6,8 @@ import { fetchItemsData } from '@/services/ItemService';
 import { fetchTasks } from '@/services/TaskService';
 import VendorLedger from '@/components/trade/VendorLedger';
 import { offersForTask } from '../utils/offers';
-import { EMPTY_PROGRESS } from '../utils/progress';
+import { completePrerequisites, EMPTY_PROGRESS, setDone } from '../utils/progress';
+import { TrustMarker } from './ChainRow';
 import TaskDetailPane from './TaskDetailPane';
 
 const tasks = await fetchTasks();
@@ -15,12 +16,46 @@ vi.mock('@/hooks/useFetchItems', () => ({
     useFetchItems: () => ({ items, getItemById: (id: string) => itemMap.get(id) }),
 }));
 
-function briefing(id: string) {
+function briefing(id: string, progress = EMPTY_PROGRESS, hydrated = false) {
     return renderToStaticMarkup(createElement(TaskDetailPane, {
-        task: tasks[id], progress: EMPTY_PROGRESS, hydrated: false,
-        onToggleObjective: vi.fn(), onSetDone: vi.fn(),
+        task: tasks[id], progress, hydrated,
+        onToggleObjective: vi.fn(), onSetDone: vi.fn(), onCompletePrerequisites: vi.fn(),
     }));
 }
+
+it('keeps completion disabled until a separate unlock action has cleared the prerequisites', () => {
+    const buttons = (html: string) => html.match(/<button\b[^>]*>[\s\S]*?<\/button>/g) ?? [];
+    const locked = buttons(briefing('ark_67', EMPTY_PROGRESS, true));
+    const unlock = locked.find(button => button.includes('Unlock task by completing 13 prerequisites'));
+    expect(unlock).toContain('aria-haspopup="dialog"');
+    expect(unlock).toContain('<svg');
+    expect(unlock).not.toContain('>Unlock<');
+    expect(unlock).not.toContain('disabled=""');
+    expect(locked.find(button => button.includes('Mark complete'))).toContain('disabled=""');
+    expect(buttons(briefing('ark_67')).find(button => button.includes('Unlock task'))).toContain('disabled=""');
+
+    const ready = completePrerequisites(EMPTY_PROGRESS, tasks.ark_67);
+    const open = briefing('ark_67', ready, true);
+    expect(open).not.toContain('Unlock task');
+    expect(buttons(open).find(button => button.includes('Mark complete'))).not.toContain('disabled=""');
+});
+
+it('keeps trust badges compact and distinguishes reached milestones for screen readers', () => {
+    for (const reached of [true, false]) {
+        const html = renderToStaticMarkup(createElement(TrustMarker, { level: 2, reached }));
+        expect(html).toContain('Trust 2');
+        expect(html).toContain(reached ? 'Reached' : 'In chain order');
+        expect(html).not.toMatch(/Est\.|estimate/i);
+    }
+});
+
+it('distinguishes a chain estimate from the reputation earned by finishing the open task now', () => {
+    const progress = completePrerequisites(EMPTY_PROGRESS, tasks.ark_52);
+    expect(briefing('ark_52', progress)).toContain('17 reputation short after task');
+    const ready = setDone(progress, tasks.ark_60, true);
+    expect(briefing('ark_52', ready)).toContain('Reaches trust 3');
+    expect(briefing('ark_52', setDone(ready, tasks.ark_52, true))).toContain('Trust 3 · Reached');
+});
 
 it('shows each shotgun requirement once and keeps one tick per area', () => {
     const task = tasks.forge_45;

@@ -6,10 +6,10 @@ import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import type { Task, TaskProgress } from '@/types/tasks';
 import { locate } from '../utils/chain';
-import { stateOf } from '../utils/progress';
+import { stateOf, trustMilestones } from '../utils/progress';
 import { type ChainOwner, ownerFace } from '../utils/vendors';
 import { highlightMatch } from '../utils/taskText';
-import { TaskMarker } from './ChainRow';
+import { TaskMarker, TrustMarker } from './ChainRow';
 
 /**
  * The chain column's other face: tasks gathered from every vendor instead of one vendor's sequence.
@@ -57,13 +57,14 @@ function matchedLine(task: Task, query: string): string | null {
 }
 
 function ResultRow({
-    task, progress, nextUp, query, isSelected, onSelect,
+    task, progress, nextUp, query, isSelected, trustLevel, onSelect,
 }: {
     task: Task;
     progress: TaskProgress;
     nextUp: Set<string>;
     query: string;
     isSelected: boolean;
+    trustLevel?: number;
     onSelect: (taskId: string) => void;
 }) {
     const state = stateOf(task, progress);
@@ -99,10 +100,14 @@ function ResultRow({
                     )}>
                         {query ? highlightMatch(task.name, query) : task.name}
                     </span>
-                    <span className="hidden shell:inline-flex items-center gap-1 flex-none font-mono text-[9px] leading-none px-1.5 py-1 border border-line-700 text-ink-600">
-                        <MapPin size={9} />
-                        {task.map[0]}
-                    </span>
+                    {trustLevel ? (
+                        <TrustMarker level={trustLevel} reached={state === 'completed'} />
+                    ) : (
+                        <span className="hidden shell:inline-flex items-center gap-1 flex-none font-mono text-[9px] leading-none px-1.5 py-1 border border-line-700 text-ink-600">
+                            <MapPin size={9} />
+                            {task.map[0]}
+                        </span>
+                    )}
                 </span>
                 {line && (
                     <span className="block truncate text-[11px] text-ink-700 mt-1.5">
@@ -139,6 +144,7 @@ export default function SearchResults({
 
                 {groups.map(({ owner, tasks }) => {
                     const face = ownerFace(owner);
+                    const milestones = trustMilestones(owner, progress);
                     return (
                         <section key={owner}>
                             <div className="sticky top-0 z-10 h-7 flex items-center gap-2 px-3 bg-steel-850 border-y border-line-900">
@@ -153,6 +159,7 @@ export default function SearchResults({
                                     <li key={task.id}>
                                         <ResultRow
                                             task={task}
+                                            trustLevel={milestones.get(task.id)}
                                             progress={progress}
                                             nextUp={nextUp}
                                             query={query}

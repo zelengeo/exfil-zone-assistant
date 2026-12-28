@@ -1,5 +1,5 @@
 import {z} from 'zod';
-import {UserProgress, TaskStatus, isUserProgress, TaskProgress, isTaskProgress} from '@/types/tasks';
+import {UserProgress, TaskStatus, isUserProgress, TaskProgress, isTaskProgress, StartingTrust} from '@/types/tasks';
 import {SavedBuild} from '@/types/gunsmith';
 import {GAME_VERSION, compareVersions} from "@/config/gameVersion";
 
@@ -41,6 +41,7 @@ export class StorageService {
         hideout: 'exfilzone-hideout-progress',
 
         // UI preferences and player-authored content - preserved on wipe
+        startingTrust: 'exfilzone-starting-trust',
         gunsmithBuilds: 'exfilzone-gunsmith-builds',
         cookieConsent: 'cookie-consent',
         cookieConsentDate: 'cookie-consent-date',
@@ -59,6 +60,7 @@ export class StorageService {
 
     // Keys to preserve during wipe
     private static PRESERVE_ON_WIPE = [
+        'startingTrust',
         // A gun build is a design the player wrote, not progress the wipe resets.
         'gunsmithBuilds',
         'cookieConsent',
@@ -91,7 +93,15 @@ export class StorageService {
 
     static setTaskProgress(progress: TaskProgress): void {
         this.checkAndHandleWipe();
-        localStorage.setItem(this.STORAGE_KEYS.taskProgress, JSON.stringify(progress));
+        localStorage.setItem(this.STORAGE_KEYS.taskProgress, JSON.stringify({tasks: progress.tasks}));
+    }
+
+    static getStartingTrust(): StartingTrust {
+        return localStorage.getItem(this.STORAGE_KEYS.startingTrust) === '2' ? 2 : 1;
+    }
+
+    static setStartingTrust(level: StartingTrust): void {
+        localStorage.setItem(this.STORAGE_KEYS.startingTrust, String(level));
     }
 
     // Tasks methods

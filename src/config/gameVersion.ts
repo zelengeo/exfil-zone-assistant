@@ -20,6 +20,6 @@ export const compareVersions = (v1: string, v2: string): number => {
 
 
 // Update stored version
-export const                                                                            getVersion = () => {
+export const getVersion = () => {
     return GAME_VERSION.current
 };

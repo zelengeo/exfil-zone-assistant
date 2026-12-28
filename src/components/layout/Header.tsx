@@ -343,7 +343,7 @@ const Header: React.FC = () => {
                                         prefetch={false}
                                         aria-current={active ? 'page' : undefined}
                                         className={cn(
-                                            "relative flex items-center gap-2 h-full px-4",
+                                            "relative flex items-center gap-2 h-full px-1.5 lg:px-4",
                                             "font-display text-base font-semibold uppercase tracking-nav",
                                             "transition-colors",
                                             active

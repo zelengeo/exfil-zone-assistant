@@ -12,8 +12,8 @@ import {
     buildChains, laneX, locate, rowTextX, visibleRows,
 } from '@/app/tasks/utils/chain';
 import {
-    EMPTY_PROGRESS, countsFor, gatesFor, nextUpIn, objectiveTicks,
-    setDone, stateOf, toggleObjective,
+    EMPTY_PROGRESS, completePrerequisites, countsFor, dependentProgress, gatesFor, missingPrerequisites, nextUpIn,
+    objectiveTicks, setDone, standingFor, stateOf, toggleObjective, trustMilestones,
 } from '@/app/tasks/utils/progress';
 import { externalPrereqsOf, ownerOf, populatedOwners, tasksForOwner } from '@/app/tasks/utils/vendors';
 import type { TaskProgress } from '@/types/tasks';
@@ -165,6 +165,153 @@ describe('walking a vendor to a standstill', () => {
 
     it('leaves ark with progress on the board', () => {
         expect(countsFor(tasksForOwner('ark'), walk()).completed).toBeGreaterThan(0);
+    });
+});
+
+describe('catching up to a task', () => {
+    it('follows shared prerequisites across vendors once, leaving the selected task open', () => {
+        const target = tasksData.ark_63;
+        const expected = ['ark_1', 'ark_62', 'ark_3', 'trupiks_2', 'trupiks_3', 'trupiks_28', 'trupiks_30'];
+        const next = completePrerequisites(EMPTY_PROGRESS, target);
+        expect(Object.keys(next.tasks)).toEqual(expected);
+        expect(stateOf(target, next)).toBe('open');
+        expect(completePrerequisites(next, target)).toBe(next);
+        expect(EMPTY_PROGRESS.tasks).toEqual({});
+    });
+
+    it('leaves unrelated work alone and ticks every missing objective in dependency order', () => {
+        const target = tasksData.ark_52;
+        const start = completePrerequisites(EMPTY_PROGRESS, tasksData.ark_57);
+        const partial = toggleObjective(start, tasksData.ark_57, 0);
+        const before = setDone(partial, tasksData.daily_1, true);
+        const missing = missingPrerequisites(target, before)!;
+        let manual = before;
+        for (const task of missing) {
+            expect(stateOf(task, manual)).toBe('open');
+            manual = setDone(manual, task, true);
+        }
+        const next = completePrerequisites(before, target);
+        expect(next).toEqual(manual);
+        expect(next.tasks.ark_57.objectives).toEqual([true, true, true, true]);
+        expect(before.tasks.ark_57.done).toBe(false);
+        expect(next.tasks.ark_60).toBeUndefined();
+        expect(next.tasks.daily_1).toBe(before.tasks.daily_1);
+        expect(stateOf(target, next)).toBe('open');
+    });
+
+    it('leaves progress untouched if a requirement is missing or cyclic', () => {
+        const task = tasksData.ark_63;
+        for (const id of ['unknown', task.id]) {
+            const invalid = { ...task, requiredTasks: [...task.requiredTasks, id] };
+            expect(completePrerequisites(EMPTY_PROGRESS, invalid)).toBe(EMPTY_PROGRESS);
+        }
+    });
+});
+
+describe('reopening a prerequisite', () => {
+    const root = tasksData.ark_1;
+    const end = tasksData.ark_67;
+    const before = completePrerequisites({ tasks: {}, startingTrust: 2 }, end);
+
+    it('clears only dependent branches across vendors, including a shared descendant once', () => {
+        const affected = dependentProgress(root, before).map(task => task.id);
+        expect(affected.sort()).toEqual([
+            'ark_62', 'ark_3', 'trupiks_30', 'ark_63', 'ark_64', 'ark_65',
+            'ntg_56', 'trupiks_29', 'ark_66',
+        ].sort());
+        const after = setDone(before, root, false);
+        expect(Object.keys(after.tasks)).toEqual(['trupiks_2', 'trupiks_3', 'trupiks_28']);
+        expect(after.startingTrust).toBe(2);
+        expect(stateOf(root, after)).toBe('open');
+        for (const id of affected) expect(stateOf(tasksData[id], after)).toBe('locked');
+        expect(stateOf(end, before)).toBe('open');
+        expect(completePrerequisites(after, end)).toEqual(before);
+    });
+
+    it('keeps the other ticks on the reopened task and clears partially checked dependents', () => {
+        const parent = tasksData.ark_63;
+        const child = tasksData.ark_64;
+        const partial = toggleObjective(completePrerequisites(EMPTY_PROGRESS, child), child, 0);
+        expect(dependentProgress(parent, partial)).toEqual([child]);
+        const after = toggleObjective(partial, parent, 0);
+        expect(objectiveTicks(parent, after)).toEqual([false, true]);
+        expect(after.tasks[child.id]).toBeUndefined();
+        expect(stateOf(child, after)).toBe('locked');
+        expect(dependentProgress(parent, after)).toEqual([]);
+        expect(stateOf(parent, partial)).toBe('completed');
+    });
+
+    it('traverses a gap in an older save without clearing unrelated progress', () => {
+        const older = { tasks: { ...before.tasks } };
+        delete older.tasks.ark_62;
+        const after = setDone(older, root, false);
+        expect(after.tasks.ark_66).toBeUndefined();
+        expect(after.tasks.trupiks_28).toBe(before.tasks.trupiks_28);
+    });
+});
+
+describe('trust milestones', () => {
+    const boosted: TaskProgress = { tasks: {}, startingTrust: 2 };
+
+    it('starts only tiered vendors at Trust 2 without crediting a task for it', () => {
+        for (const owner of owners) {
+            const tiered = owner !== 'trupiks' && owner !== 'daily';
+            expect(standingFor(owner, boosted)).toMatchObject({
+                level: tiered ? 2 : 1, reputation: 0, done: 0,
+                levelProgress: tiered ? { earned: 0, required: 200 } : null,
+            });
+            expect([...trustMilestones(owner, boosted).values()]).toEqual(tiered ? [3, 4] : []);
+        }
+    });
+
+    it('crosses Trust 3 on Tommy’s Ravager task and carries the extra 15 points into Trust 4', () => {
+        const traitor = tasksData.ark_54;
+        expect([...trustMilestones('ark', boosted)]).toEqual([['ark_54', 3], ['ark_41', 4]]);
+        const before = completePrerequisites(boosted, traitor);
+        expect(standingFor('ark', before).levelProgress).toEqual({ earned: 198, required: 200 });
+        const after = setDone(before, traitor, true);
+        expect(standingFor('ark', after)).toMatchObject({ level: 3, levelProgress: { earned: 15, required: 500 } });
+        expect(trustMilestones('ark', after).get(traitor.id)).toBe(3);
+        expect(standingFor('ark', { ...after, startingTrust: 1 }).level).toBe(2);
+        expect(setDone(after, traitor, false)).toEqual(before);
+    });
+
+    it('credits whichever of Igor’s two branches actually brings reputation to 200', () => {
+        const drink = tasksData.regiment_14;
+        const grooming = tasksData.regiment_41;
+        expect(trustMilestones('regiment', boosted).get(drink.id)).toBe(3);
+        const required = completePrerequisites(boosted, drink);
+        const drinkOnly = setDone(required, drink, true);
+        expect(standingFor('regiment', drinkOnly)).toMatchObject({ level: 2, reputation: 183 });
+        const ready = completePrerequisites(required, grooming);
+        for (const [first, last] of [[drink, grooming], [grooming, drink]]) {
+            const both = setDone(setDone(ready, first, true), last, true);
+            expect(standingFor('regiment', both)).toMatchObject({ level: 3, reputation: 200 });
+            expect(trustMilestones('regiment', both).get(last.id)).toBe(3);
+        }
+    });
+
+    it('projects crossings in chain order and omits vendors without trust', () => {
+        expect([...trustMilestones('ark', EMPTY_PROGRESS)]).toEqual([
+            ['ark_67', 2], ['ark_52', 3], ['ark_48', 4],
+        ]);
+        expect(trustMilestones('daily', EMPTY_PROGRESS).size).toBe(0);
+        expect(trustMilestones('trupiks', EMPTY_PROGRESS).size).toBe(0);
+    });
+
+    it('credits the task that actually crossed the threshold, including out-of-order branches', () => {
+        const start = completePrerequisites(EMPTY_PROGRESS, tasksData.ark_52);
+        const partial = toggleObjective(start, tasksData.ark_52, 0);
+        const first = setDone(partial, tasksData.ark_60, true);
+        const finished = setDone(first, tasksData.ark_52, true);
+        expect(standingFor('ark', finished)).toMatchObject({ reputation: 300, level: 3 });
+        expect(trustMilestones('ark', finished).get('ark_52')).toBe(3);
+
+        const otherOrder = setDone(partial, tasksData.ark_52, true);
+        expect(standingFor('ark', otherOrder).level).toBe(2);
+        const last = setDone(otherOrder, tasksData.ark_60, true);
+        expect(trustMilestones('ark', last).get('ark_60')).toBe(3);
+        expect(trustMilestones('ark', last).has('ark_52')).toBe(false);
     });
 });
 

@@ -60,6 +60,7 @@ Common to every role (`BaseContributor`):
 | `featured` | see gotcha | `true` to render a non-partner; badge-only on a partner |
 | `description` | no | one or two sentences. `\n` renders as a line break. Keep it short — the page discloses detail, it does not park it ([components/ui](../components/ui/AGENTS.md)) |
 | `link` | no | external URL; opens in a new tab. Omit and the card is not clickable |
+| `socialLinks` | no | `readonly { label: string; href: string }[]` of named links opening in a new tab. For several equally important destinations, omit `link` and list them here. |
 | `logo` | no | see below |
 | `platform` | no | `youtube \| twitch \| website \| github \| discord \| telegram`. Picks the icon; anything else or absent → globe |
 
@@ -70,7 +71,6 @@ Common to every role (`BaseContributor`):
 | `priority` | sort order within Partners, lower first; default `999` |
 | `highlighted` | heavier border treatment |
 | `tags` | `readonly string[]` of short labels, e.g. `['Tutorial Creator']` |
-| `socialLinks` | optional `readonly { label: string; href: string }[]`, rendered below the main link as named links opening in a new tab |
 | `stats` | `{ subscribers?, videos?, followers? }`, all strings |
 | `customComponent` | a React component that replaces the whole card — rare, needs a real code review |
 

@@ -79,9 +79,12 @@ const supporters: StandardContributor[] = [
         name: 'Genosse aus der UsbSSR',
         role: 'supporter',
         featured: true,
-        description: '3D Artist',
-        link: 'https://t.me/fox_valger_3dsmax',
+        description: 'Shares ExfilZone 3D models and chat stickers.',
         platform: 'telegram',
+        socialLinks: [
+            {label: 'Telegram', href: 'https://t.me/Valger3D'},
+            {label: 'Sketchfab', href: 'https://sketchfab.com/Valger/collections/contractors-showdown-exfilzone-5d45f6c45a6c434dbaff9aa90fa28c5f'},
+        ],
     },
     {
         name: 'zaymax',

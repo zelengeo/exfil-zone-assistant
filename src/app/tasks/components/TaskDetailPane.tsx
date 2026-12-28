@@ -1,25 +1,34 @@
 'use client';
 
-import React, { Suspense, useCallback, useMemo } from 'react';
+import React, { Suspense, useCallback, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { toast } from 'sonner';
 import {
-    ArrowRight, Award, Check, CheckCircle2, DollarSign, ExternalLink, Lock, MapPin, Play, Share2, TrendingUp,
+    ArrowRight, Award, Check, CheckCircle2, DollarSign, ExternalLink, Lock, LockOpen, MapPin, Play, Share2, TrendingUp, Undo2,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { formatOfferPrice } from '@/lib/trade';
 import ItemChip from '@/components/items/ItemChip';
 import VendorTag from '@/components/trade/VendorTag';
-import { Button } from '@/components/ui/button';
+import {
+    AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
+    AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { loadedTasks, tasksRequiring } from '@/services/TaskService';
 import { communityCreatorMap } from '@/data/community';
 import { useFetchItems } from '@/hooks/useFetchItems';
 import type { Item } from '@/types/items';
 import type { Task, TaskProgress, TaskReward } from '@/types/tasks';
+import type { UseTaskProgress } from '../hooks/useTaskProgress';
 import { locate } from '../utils/chain';
 import { offersForTask } from '../utils/offers';
-import { canComplete, gatesFor, isDone, nextUpIn, objectiveTicks, stateOf } from '../utils/progress';
+import {
+    canComplete, dependentProgress, gatesFor, isDone, missingPrerequisites, nextUpIn, objectiveTicks, reputationFor,
+    standingFor, stateOf, trustMilestones,
+} from '../utils/progress';
 import { type ChainOwner, ownerFace, ownerOf } from '../utils/vendors';
 import { getTaskTypeIcon, getYouTubeUrl, quickHighlight, RenderTipsContent } from '../utils/taskText';
 
@@ -42,6 +51,8 @@ export interface TaskDetailPaneProps {
     hydrated: boolean;
     onToggleObjective: (task: Task, index: number) => void;
     onSetDone: (task: Task, done: boolean) => void;
+    onCompletePrerequisites: (task: Task) => void;
+    undoBatch?: UseTaskProgress['undoBatch'];
     /**
      * Move the selection within the chain column. Absent on the standalone task page, where the
      * same rows are links to another route instead.
@@ -69,6 +80,112 @@ function Chip({ tone, children }: { tone: ChipTone; children: React.ReactNode })
         )}>
             {children}
         </span>
+    );
+}
+
+function TrustChip({ task, progress }: { task: Task; progress: TaskProgress }) {
+    const owner = ownerOf(task);
+    if (!ownerFace(owner).hasReputation) return null;
+    const state = stateOf(task, progress);
+    const milestone = trustMilestones(owner, progress).get(task.id);
+
+    // An open task can be finished before a parallel branch the chain estimate counted.
+    if (state === 'open') {
+        const { level, levelProgress } = standingFor(owner, progress);
+        if (!levelProgress) return null;
+        const shortfall = levelProgress.required - levelProgress.earned - reputationFor(task, owner);
+        if (shortfall <= 0) return <Chip tone="info"><Award size={10} />Reaches trust {level + 1}</Chip>;
+        if (!milestone) return null;
+        return <Chip tone="warn">Trust {level + 1} · {shortfall} reputation short after task</Chip>;
+    }
+
+    if (!milestone) return null;
+    return (
+        <Chip tone={state === 'completed' ? 'good' : 'info'}>
+            <Award size={10} />Trust {milestone}{state === 'completed' && ' · Reached'}
+        </Chip>
+    );
+}
+
+function ProgressConfirmation({ title, children, action, onConfirm, onCloseAutoFocus }: {
+    title: string;
+    children: React.ReactNode;
+    action: string;
+    onConfirm: () => void;
+    onCloseAutoFocus: React.ComponentProps<typeof AlertDialogContent>['onCloseAutoFocus'];
+}) {
+    return (
+        <AlertDialogContent
+            className="max-h-[90dvh] overflow-y-auto rounded-none border-line-600 bg-steel-850 p-5 shadow-none sm:max-w-md"
+            onCloseAutoFocus={onCloseAutoFocus}
+        >
+            <AlertDialogHeader className="text-left">
+                <AlertDialogTitle className="font-display text-2xl font-bold text-ink-hi">{title}</AlertDialogTitle>
+                <AlertDialogDescription className="text-ink-300">{children}</AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+                <AlertDialogCancel className={cn(buttonVariants({ variant: 'quiet' }), 'h-11')}>
+                    Cancel
+                </AlertDialogCancel>
+                <AlertDialogAction
+                    className={cn(buttonVariants({ variant: 'ember' }), 'h-11 font-semibold')}
+                    onClick={onConfirm}
+                >
+                    {action}
+                </AlertDialogAction>
+            </AlertDialogFooter>
+        </AlertDialogContent>
+    );
+}
+
+interface UnlockTaskButtonProps {
+    task: Task;
+    missing: Task[];
+    disabled: boolean;
+    onConfirm: (task: Task) => void;
+    completeButton: React.RefObject<HTMLButtonElement | null>;
+}
+
+function UnlockTaskButton({ task, missing, disabled, onConfirm, completeButton }: UnlockTaskButtonProps) {
+    const count = missing.length;
+    const vendors = new Set(missing.map(ownerOf)).size;
+    const prerequisites = `${count} prerequisite${count === 1 ? '' : 's'}`;
+
+    return (
+        <AlertDialog>
+            <Tooltip>
+                <TooltipTrigger asChild>
+                    <AlertDialogTrigger asChild>
+                        <Button
+                            variant="ember"
+                            size="icon"
+                            className="size-11"
+                            disabled={disabled}
+                            aria-label={`Unlock task by completing ${prerequisites}`}
+                        >
+                            <LockOpen className="size-4" aria-hidden="true" />
+                        </Button>
+                    </AlertDialogTrigger>
+                </TooltipTrigger>
+                <TooltipContent>Mark {prerequisites} complete to unlock this task.</TooltipContent>
+            </Tooltip>
+            <ProgressConfirmation
+                title={`Unlock ${task.name}?`}
+                action={`Complete ${prerequisites}`}
+                onConfirm={() => onConfirm(task)}
+                onCloseAutoFocus={(event) => {
+                    // Confirming replaces Unlock with Undo. Cancel returns to the original trigger.
+                    const button = completeButton.current;
+                    if (button && !button.disabled) {
+                        event.preventDefault();
+                        button.focus();
+                    }
+                }}
+            >
+                This will mark <strong>{prerequisites}</strong>
+                {vendors > 1 && ` across ${vendors} vendors`} as complete. The selected task will stay open.
+            </ProgressConfirmation>
+        </AlertDialog>
     );
 }
 
@@ -264,12 +381,15 @@ function RelatedTask({
  * ----------------------------------------------------------------------- */
 
 export default function TaskDetailPane({
-    task, progress, hydrated, onToggleObjective, onSetDone, onSelectTask, variant = 'pane',
+    task, progress, hydrated, onToggleObjective, onSetDone, onCompletePrerequisites, undoBatch,
+    onSelectTask, variant = 'pane',
 }: TaskDetailPaneProps) {
     const Heading = variant === 'page' ? 'h1' : 'h2';
     const owner = ownerOf(task);
     const face = ownerFace(owner);
     const state = stateOf(task, progress);
+    const missing = state === 'locked' ? missingPrerequisites(task, progress) : [];
+    const completeButton = useRef<HTMLButtonElement>(null);
     const found = locate(task.id);
     const nextId = found ? nextUpIn(found.chain, progress) : null;
     const isNext = face.hasChain && nextId === task.id;
@@ -277,6 +397,24 @@ export default function TaskDetailPane({
     const gates = gatesFor(task);
     const editable = hydrated && canComplete(task, progress);
     const unlocks = tasksRequiring(task.id);
+    const [pending, setPending] = useState<{
+        trigger: HTMLButtonElement;
+        index?: number;
+        count: number;
+        vendors: number;
+    } | null>(null);
+
+    function applyEdit(index?: number) {
+        if (index === undefined) onSetDone(task, state !== 'completed');
+        else onToggleObjective(task, index);
+    }
+
+    function requestEdit(trigger: HTMLButtonElement, index?: number) {
+        const affected = state === 'completed' ? dependentProgress(task, progress) : [];
+        if (!affected.length) return applyEdit(index);
+        const vendors = new Set(affected.map(ownerOf)).size;
+        setPending({ trigger, index, count: affected.length, vendors });
+    }
 
     const share = useCallback(() => {
         const url = window.location.href;
@@ -312,6 +450,7 @@ export default function TaskDetailPane({
                     {state === 'completed' && <Chip tone="good"><Check size={10} />Done</Chip>}
                     {state === 'locked' && <Chip tone="muted"><Lock size={10} />Locked</Chip>}
                     {state === 'open' && <Chip tone={isNext ? 'ember' : 'neutral'}>{isNext ? 'Next up' : 'Open'}</Chip>}
+                    <TrustChip task={task} progress={progress} />
 
                     {task.map.map((map) => (
                         <Chip key={map} tone="neutral"><MapPin size={10} />{map}</Chip>
@@ -325,7 +464,7 @@ export default function TaskDetailPane({
                         <Chip tone="warn"><TrendingUp size={10} />Level {gates.playerLevel}</Chip>
                     )}
                     {gates.trust !== null && (
-                        <Chip tone="warn"><Award size={10} />{ownerFace(gates.trust.owner).short} loyalty {gates.trust.level}</Chip>
+                        <Chip tone="warn"><Award size={10} />Requires {ownerFace(gates.trust.owner).short} trust {gates.trust.level}</Chip>
                     )}
                 </div>
 
@@ -339,7 +478,10 @@ export default function TaskDetailPane({
                     </p>
                 )}
 
-                <div className="grid grid-cols-1 min-[900px]:grid-cols-2 gap-5 min-[900px]:gap-6 mt-5">
+                <div className={cn(
+                    'grid grid-cols-1 gap-5 shell:gap-6 mt-5',
+                    variant === 'page' ? 'shell:grid-cols-2' : 'xl:grid-cols-2',
+                )}>
                     <div className="min-w-0 flex flex-col gap-5">
                         {task.objectives.length > 0 && (
                             <Section label={`Objectives · ${ticks.filter(Boolean).length}/${task.objectives.length}`}>
@@ -349,7 +491,7 @@ export default function TaskDetailPane({
                                             <button
                                                 type="button"
                                                 disabled={!editable}
-                                                onClick={() => onToggleObjective(task, index)}
+                                                onClick={(event) => requestEdit(event.currentTarget, index)}
                                                 aria-pressed={ticks[index]}
                                                 className="w-full flex items-center justify-start gap-2.5 text-left group disabled:cursor-default"
                                             >
@@ -454,11 +596,11 @@ export default function TaskDetailPane({
               * is pinned to the foot of the screen rather than to the end of the briefing — clearing
               * the bottom bar, which is fixed over it. On the desktop the column already ends here.
               */}
-            <div className="sticky bottom-bottomnav z-10 shell:static flex-none flex flex-wrap items-center gap-3 bg-steel-800 border-t border-line-900 mt-4 px-4 py-3 shell:px-5">
+            <div className="sticky bottom-bottomnav z-10 shell:static flex-none flex flex-wrap items-center justify-end gap-2 bg-steel-800 border-t border-line-900 mt-4 px-4 py-3 shell:px-5">
                 {/* What this leads to is worth a line on a desktop and a wrapped third row on a
                     phone, where the chain underneath already says it. */}
                 {unlocks.length > 0 && (
-                    <span className="hidden shell:flex items-center gap-2 min-w-0">
+                    <span className="hidden xl:flex flex-1 items-center gap-2 min-w-0">
                         <span className="micro-label flex-none">Unlocks</span>
                         <ArrowRight size={11} className="text-ink-700 flex-none" />
                         <span className="text-[12px] text-ink-500 truncate">
@@ -468,22 +610,52 @@ export default function TaskDetailPane({
                     </span>
                 )}
 
-                <div className="flex-1" />
-
-                <span className="micro-label">
-                    {state === 'locked' ? 'Finish its prerequisites first' : `${ticks.filter(Boolean).length}/${task.objectives.length} objectives`}
-                </span>
+                {state === 'locked' ? (
+                    missing?.length ? (
+                        <UnlockTaskButton
+                            task={task}
+                            missing={missing}
+                            disabled={!hydrated}
+                            onConfirm={onCompletePrerequisites}
+                            completeButton={completeButton}
+                        />
+                    ) : <span className="text-sm text-bad">Could not load all prerequisites.</span>
+                ) : undoBatch?.taskId === task.id ? (
+                    <Button variant="quiet" size="micro" className="h-11 tracking-wide" onClick={undoBatch.restore}>
+                        <Undo2 />{undoBatch.kind === 'unlock' ? 'Undo catch-up' : 'Undo reset'}
+                    </Button>
+                ) : (
+                    <span className="micro-label">{ticks.filter(Boolean).length}/{task.objectives.length} objectives</span>
+                )}
                 <Button
-                    variant="ember"
+                    ref={completeButton}
+                    variant={state === 'locked' ? 'quiet' : 'ember'}
                     size="micro"
-                    className="h-11 px-5 text-[10px] font-semibold"
-                    disabled={!hydrated || (state !== 'completed' && !editable)}
-                    onClick={() => onSetDone(task, state !== 'completed')}
+                    className="h-11 px-3 text-[10px] font-semibold tracking-wide"
+                    disabled={!editable}
+                    onClick={(event) => requestEdit(event.currentTarget)}
                 >
-                    <Check />
+                    {state === 'locked' ? <Lock /> : <Check />}
                     {state === 'completed' ? 'Mark incomplete' : 'Mark complete'}
                 </Button>
             </div>
+            {pending && (
+                <AlertDialog open onOpenChange={(open) => { if (!open) setPending(null); }}>
+                    <ProgressConfirmation
+                        title={`Mark ${task.name} incomplete?`}
+                        action="Mark incomplete"
+                        onConfirm={() => applyEdit(pending.index)}
+                        onCloseAutoFocus={(event) => {
+                            event.preventDefault();
+                            pending.trigger.focus();
+                        }}
+                    >
+                        This will also lock <strong>{pending.count} dependent {pending.count === 1 ? 'task' : 'tasks'}</strong>
+                        {pending.vendors > 1 && ` across ${pending.vendors} vendors`} and clear all progress on
+                        {pending.count === 1 ? ' it' : ' them'}, including checked objectives.
+                    </ProgressConfirmation>
+                </AlertDialog>
+            )}
         </article>
     );
 }

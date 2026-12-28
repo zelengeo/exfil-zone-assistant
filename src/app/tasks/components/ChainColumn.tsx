@@ -1,11 +1,13 @@
 'use client';
 
 import React, { useCallback, useState } from 'react';
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import { ArrowRight, ChevronDown, ChevronUp } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { loadedTasks } from '@/services/TaskService';
 import type { TaskProgress } from '@/types/tasks';
-import { type Chain, buildChains, rowTextX, visibleRows } from '../utils/chain';
-import { countsFor, isDone, nextUpIn, stateOf } from '../utils/progress';
+import { type Chain, buildChains, locate, rowTextX, visibleRows } from '../utils/chain';
+import { countsFor, isDone, nextUpIn, standingFor, stateOf, trustMilestones } from '../utils/progress';
 import { type ChainOwner, ownerFace, tasksForOwner } from '../utils/vendors';
 import { useRowHeight } from '../hooks/useRowHeight';
 import ChainRow from './ChainRow';
@@ -32,11 +34,12 @@ export interface ChainColumnProps {
 }
 
 function ChainGroup({
-    chain, label, progress, visible, selectedTaskId, onSelect, numbered, rowH,
+    chain, label, progress, milestones, visible, selectedTaskId, onSelect, numbered, rowH,
 }: {
     chain: Chain;
     label: string | null;
     progress: TaskProgress;
+    milestones: ReadonlyMap<string, number>;
     visible: Set<string> | null;
     selectedTaskId?: string;
     onSelect: (taskId: string) => void;
@@ -92,6 +95,7 @@ function ChainGroup({
                                 <ChainRow
                                     task={task}
                                     state={stateOf(task, progress)}
+                                    trustLevel={milestones.get(task.id)}
                                     lane={node.lane}
                                     position={numbered ? node.index + 1 : null}
                                     isNext={node.taskId === nextId}
@@ -132,6 +136,10 @@ export default function ChainColumn({
     const face = ownerFace(owner);
     const { chains } = buildChains(owner);
     const counts = countsFor(tasksForOwner(owner), progress);
+    const standing = standingFor(owner, progress);
+    const milestones = trustMilestones(owner, progress);
+    const nextId = [...milestones].find(([, level]) => level === standing.level + 1)?.[0];
+    const next = nextId && locate(nextId);
     const rowH = useRowHeight();
 
     const label = useCallback(
@@ -147,13 +155,41 @@ export default function ChainColumn({
     return (
         <section className="border-b border-line-900 last:border-b-0">
             <div className="sticky top-0 z-20 px-3 py-2.5 bg-steel-900 border-b border-line-900">
-                <div className="font-display text-[15px] font-bold uppercase tracking-wide text-ink-100 leading-none">
-                    {face.org}
-                    {face.merchant && <span className="text-ink-700 font-medium"> / {face.merchant}</span>}
+                <div className="flex items-center justify-between gap-2 font-display text-[15px] font-bold uppercase tracking-wide text-ink-100 leading-none">
+                    <span>
+                        {face.org}
+                        {face.merchant && <span className="text-ink-700 font-medium"> / {face.merchant}</span>}
+                    </span>
+                    {standing.hasReputation && <span className="text-good">Trust {standing.level}</span>}
                 </div>
                 <div className="micro-label mt-1.5">
                     {counts.completed} done · {counts.open} open · {counts.locked} locked
                 </div>
+                {next && standing.levelProgress && (
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <Button
+                                variant="quiet"
+                                className="mt-2 h-auto min-h-11 w-full justify-start gap-2 px-2 py-1.5 text-left"
+                                onClick={() => onSelect(next.node.taskId)}
+                            >
+                                <span className="flex-1 min-w-0">
+                                    <span className="flex items-center justify-between gap-2 tabular">
+                                        <span className="text-xs font-semibold text-info-pale">Trust {standing.level + 1}</span>
+                                        <span className="font-mono text-[10px]">
+                                            {standing.levelProgress.earned}/{standing.levelProgress.required} reputation
+                                        </span>
+                                    </span>
+                                    <span className="block truncate text-[13px] text-ink-200">
+                                        {String(next.node.index + 1).padStart(2, '0')} · {loadedTasks()[next.node.taskId].name}
+                                    </span>
+                                </span>
+                                <ArrowRight />
+                            </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>Finishing tasks in a different order can move this milestone.</TooltipContent>
+                    </Tooltip>
+                )}
             </div>
 
             {chains.map((chain, index) => (
@@ -162,6 +198,7 @@ export default function ChainColumn({
                     chain={chain}
                     label={label(chain, index)}
                     progress={progress}
+                    milestones={milestones}
                     visible={visible}
                     selectedTaskId={selectedTaskId}
                     onSelect={onSelect}

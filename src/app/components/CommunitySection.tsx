@@ -5,7 +5,7 @@ import {SiDiscord, SiGithub, SiTwitch, SiX, SiYoutube, SiTelegram} from "@icons-
 import {cn} from "@/lib/utils";
 import {Button} from "@/components/ui/button";
 import {getAllContributorsByRole, getRoleConfig} from "@/data/community";
-import {PartnerContributor, StandardContributor} from "@/types/community";
+import {BaseContributor, PartnerContributor, StandardContributor} from "@/types/community";
 
 // Platform icons helper
 const getPlatformIcon = (platform?: string) => {
@@ -25,6 +25,22 @@ const getPlatformIcon = (platform?: string) => {
         default:
             return <Globe size={16}/>;
     }
+};
+
+const SocialLinks = ({socialLinks}: Pick<BaseContributor, 'socialLinks'>) => {
+    if (!socialLinks?.length) return null;
+
+    return (
+        <div className="flex flex-wrap gap-2 mt-4">
+            {socialLinks.map(({label, href}) => (
+                <Button key={href} asChild variant="quiet" className="min-h-11 min-w-11">
+                    <a href={href} target="_blank" rel="noopener noreferrer">
+                        {label}
+                    </a>
+                </Button>
+            ))}
+        </div>
+    );
 };
 
 // Enhanced Partner Card Component
@@ -108,17 +124,7 @@ const PartnerCard = ({partner}: { partner: PartnerContributor }) => {
                     <span>{partner.platform === 'website' ? 'Visit Website' : 'Visit Channel'}</span>
                 </a>
             )}
-            {partner.socialLinks && partner.socialLinks.length > 0 && (
-                <div className="flex flex-wrap gap-2 mt-4">
-                    {partner.socialLinks.map(({label, href}) => (
-                        <Button key={href} asChild variant="quiet" className="min-h-11 min-w-11">
-                            <a href={href} target="_blank" rel="noopener noreferrer">
-                                {label}
-                            </a>
-                        </Button>
-                    ))}
-                </div>
-            )}
+            <SocialLinks socialLinks={partner.socialLinks}/>
         </div>
     );
 };
@@ -128,17 +134,8 @@ const ContributorCard = ({contributor}: { contributor: StandardContributor }) =>
     if (!contributor.featured) return null;
     const roleConfig = getRoleConfig(contributor.role);
 
-    return (
-        <a
-            href={contributor.link || '#'}
-            target={contributor.link ? '_blank' : '_self'}
-            rel="noopener noreferrer"
-            className={cn(
-                "p-4 border transition-colors group cursor-pointer block",
-                roleConfig.bgColor, roleConfig.borderColor,
-                "hover:border-line-500"
-            )}
-        >
+    const content = (
+        <>
             <div className="flex items-center gap-3">
                 {/* Role icon/initial */}
                 <div className={cn(
@@ -168,7 +165,7 @@ const ContributorCard = ({contributor}: { contributor: StandardContributor }) =>
 
                 {/* Content */}
                 <div className="flex-1 min-w-0">
-                    <h3 className="text-sm font-semibold text-ink-100 group-hover:text-info transition-colors truncate">
+                    <h3 className="text-sm font-semibold text-ink-100 group-hover:text-info transition-colors">
                         {contributor.name}
                     </h3>
                     <p className={cn("font-mono text-[9px] tracking-micro uppercase mt-0.5 truncate", roleConfig.color)}>
@@ -195,7 +192,22 @@ const ContributorCard = ({contributor}: { contributor: StandardContributor }) =>
                     {contributor.description}
                 </p>
             )}
-        </a>
+        </>
+    );
+
+    return (
+        <div className={cn(
+            "p-4 border transition-colors",
+            roleConfig.bgColor, roleConfig.borderColor,
+            contributor.link && "hover:border-line-500"
+        )}>
+            {contributor.link ? (
+                <a href={contributor.link} target="_blank" rel="noopener noreferrer" className="group block -m-4 p-4">
+                    {content}
+                </a>
+            ) : content}
+            <SocialLinks socialLinks={contributor.socialLinks}/>
+        </div>
     );
 };
 

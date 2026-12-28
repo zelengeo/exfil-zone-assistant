@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { MapPin } from 'lucide-react';
+import { Award, Check, MapPin } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { Task, TaskState } from '@/types/tasks';
 import { laneX, rowTextX } from '../utils/chain';
@@ -25,6 +25,7 @@ export interface ChainRowProps {
     position: number | null;
     isNext: boolean;
     isSelected: boolean;
+    trustLevel?: number;
     /** Row height: 38 on the desktop, 44 on a phone, where the row is a thumb target. */
     rowH: number;
     onSelect: (taskId: string) => void;
@@ -41,8 +42,23 @@ export function TaskMarker({ state, isNext }: { state: TaskState; isNext: boolea
     return <span className="block w-2 h-2 border border-line-400" />;
 }
 
+export function TrustMarker({ level, reached }: { level: number; reached: boolean }) {
+    return (
+        <span className={cn(
+            'inline-flex flex-none items-center gap-1 border px-1.5 py-0.5 font-sans text-xs font-semibold leading-4 tracking-normal tabular',
+            reached ? 'border-good/40 text-good' : 'border-info/40 text-info-pale',
+        )}>
+            {reached ? <Check size={13} aria-hidden /> : <Award size={13} aria-hidden />}
+            <span>
+                <span className="sr-only">{reached ? 'Reached ' : 'In chain order, '}</span>
+                Trust {level}
+            </span>
+        </span>
+    );
+}
+
 export default function ChainRow({
-    task, state, lane, position, isNext, isSelected, rowH, onSelect,
+    task, state, lane, position, isNext, isSelected, trustLevel, rowH, onSelect,
 }: ChainRowProps) {
     return (
         <button
@@ -89,22 +105,26 @@ export default function ChainRow({
                 {task.name}
             </span>
 
-            <span className="flex items-center gap-1.5 flex-none">
-                <span className={cn('flex items-center gap-1', state === 'locked' ? 'text-ink-800' : 'text-ink-600')}>
-                    {task.type.slice(0, 2).map((type) => (
-                        <React.Fragment key={type}>{getTaskTypeIcon(type, 11)}</React.Fragment>
-                    ))}
+            {trustLevel ? (
+                <TrustMarker level={trustLevel} reached={state === 'completed'} />
+            ) : (
+                <span className="flex items-center gap-1.5 flex-none">
+                    <span className={cn('flex items-center gap-1', state === 'locked' ? 'text-ink-800' : 'text-ink-600')}>
+                        {task.type.slice(0, 2).map((type) => (
+                            <React.Fragment key={type}>{getTaskTypeIcon(type, 11)}</React.Fragment>
+                        ))}
+                    </span>
+                    <span
+                        className={cn(
+                            'inline-flex items-center gap-1 font-mono text-[9px] leading-none px-1.5 py-1 border',
+                            state === 'locked' ? 'border-line-800 text-ink-800' : 'border-line-700 text-ink-600',
+                        )}
+                    >
+                        <MapPin size={9} />
+                        {task.map[0]}
+                    </span>
                 </span>
-                <span
-                    className={cn(
-                        'inline-flex items-center gap-1 font-mono text-[9px] leading-none px-1.5 py-1 border',
-                        state === 'locked' ? 'border-line-800 text-ink-800' : 'border-line-700 text-ink-600',
-                    )}
-                >
-                    <MapPin size={9} />
-                    {task.map[0]}
-                </span>
-            </span>
+            )}
         </button>
     );
 }

@@ -3,8 +3,11 @@
 import { useCallback, useSyncExternalStore } from 'react';
 import { trackAnalyticsEvent } from '@/lib/analytics';
 import { StorageService } from '@/services/StorageService';
-import type { Task, TaskProgress } from '@/types/tasks';
-import { EMPTY_PROGRESS, isDone, setDone as applyDone, toggleObjective as applyObjective } from '../utils/progress';
+import type { StartingTrust, Task, TaskProgress } from '@/types/tasks';
+import {
+    EMPTY_PROGRESS, completePrerequisites as applyPrerequisites, isDone,
+    setDone as applyDone, toggleObjective as applyObjective,
+} from '../utils/progress';
 
 /**
  * The player's progress — one store, read from `localStorage` once and written back as it changes.
@@ -23,6 +26,7 @@ import { EMPTY_PROGRESS, isDone, setDone as applyDone, toggleObjective as applyO
 interface ProgressSnapshot {
     progress: TaskProgress;
     hydrated: boolean;
+    undoBatch?: { taskId: string; kind: 'unlock' | 'reopen'; restore: () => void };
 }
 
 /** Referentially stable, so `useSyncExternalStore` does not see a new value on every render. */
@@ -33,7 +37,8 @@ const listeners = new Set<() => void>();
 
 function getSnapshot(): ProgressSnapshot {
     if (snapshot === null) {
-        snapshot = { progress: StorageService.getTaskProgress(), hydrated: true };
+        const progress = { ...StorageService.getTaskProgress(), startingTrust: StorageService.getStartingTrust() };
+        snapshot = { progress, hydrated: true };
     }
     return snapshot;
 }
@@ -47,8 +52,8 @@ function subscribe(onChange: () => void): () => void {
     return () => { listeners.delete(onChange); };
 }
 
-function write(next: TaskProgress): boolean {
-    snapshot = { progress: next, hydrated: true };
+function write(next: TaskProgress, undoBatch?: ProgressSnapshot['undoBatch']): boolean {
+    snapshot = { progress: next, hydrated: true, undoBatch };
     let persisted = true;
     try {
         StorageService.setTaskProgress(next);
@@ -61,9 +66,28 @@ function write(next: TaskProgress): boolean {
     return persisted;
 }
 
+/** Keep the exact task order and partial ticks until the next task edit, even if trust changes. */
+function writeBatch(task: Task, next: TaskProgress, kind: 'unlock' | 'reopen'): void {
+    const before = getSnapshot().progress.tasks;
+    write(next, {
+        taskId: task.id, kind,
+        restore: () => {
+            const live = getSnapshot().progress;
+            if (live.tasks === next.tasks) write({ ...live, tasks: before });
+        },
+    });
+}
+
 /** Both completion controls use the same transition, read from the live shared store. */
 function recordAction(task: Task, next: TaskProgress): void {
-    const completed = !isDone(getSnapshot().progress, task.id) && isDone(next, task.id);
+    const before = getSnapshot().progress;
+    if (before === next) return;
+    if (isDone(before, task.id) && !isDone(next, task.id)
+        && Object.keys(before.tasks).some(id => id !== task.id && !next.tasks[id])) {
+        writeBatch(task, next, 'reopen');
+        return;
+    }
+    const completed = !isDone(before, task.id) && isDone(next, task.id);
     if (write(next) && completed) {
         // Published game ids distinguish research from Anna's standard gunsmith tasks.
         const kind = task.gameId.startsWith('task.daily.') ? 'daily'
@@ -72,17 +96,34 @@ function recordAction(task: Task, next: TaskProgress): void {
     }
 }
 
-export interface UseTaskProgress {
-    progress: TaskProgress;
-    /** False until storage has been read on the client. */
-    hydrated: boolean;
+export interface UseTaskProgress extends ProgressSnapshot {
+    setStartingTrust: (level: StartingTrust) => void;
+    completePrerequisites: (task: Task) => void;
     setDone: (task: Task, done: boolean) => void;
     toggleObjective: (task: Task, index: number) => void;
     reset: () => void;
 }
 
 export function useTaskProgress(): UseTaskProgress {
-    const { progress, hydrated } = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+    const current = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+
+    const setStartingTrust = useCallback((startingTrust: StartingTrust) => {
+        const previous = getSnapshot();
+        snapshot = { ...previous, progress: { ...previous.progress, startingTrust } };
+        try {
+            StorageService.setStartingTrust(startingTrust);
+        } catch {
+            // Keep the selection for this session when storage is full or disabled.
+        }
+        listeners.forEach((listener) => listener());
+    }, []);
+
+    const completePrerequisites = useCallback((task: Task) => {
+        const before = getSnapshot().progress;
+        const next = applyPrerequisites(before, task);
+        if (next === before) return;
+        writeBatch(task, next, 'unlock');
+    }, []);
 
     const setDone = useCallback((task: Task, done: boolean) => {
         recordAction(task, applyDone(getSnapshot().progress, task, done));
@@ -92,7 +133,7 @@ export function useTaskProgress(): UseTaskProgress {
         recordAction(task, applyObjective(getSnapshot().progress, task, index));
     }, []);
 
-    const reset = useCallback(() => write(EMPTY_PROGRESS), []);
+    const reset = useCallback(() => write({ ...getSnapshot().progress, tasks: {} }), []);
 
-    return { progress, hydrated, setDone, toggleObjective, reset };
+    return { ...current, setStartingTrust, completePrerequisites, setDone, toggleObjective, reset };
 }

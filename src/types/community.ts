@@ -5,6 +5,7 @@ export interface BaseContributor {
     description?: string;
     logo?: string;
     link?: string;
+    socialLinks?: readonly { label: string; href: string }[];
     featured?: boolean;            // Show in featured section
     platform?: 'youtube' | 'twitch' | 'website' | 'github' | 'discord' | 'telegram';
 }
@@ -20,7 +21,6 @@ export interface PartnerContributor extends BaseContributor {
     customComponent?: React.ComponentType; // Override with custom card
     priority?: number;             // Sort order (lower = higher priority)
     tags?: readonly string[];              // Additional labels like "VR Content", "Tutorial Creator"
-    socialLinks?: readonly { label: string; href: string }[];
     stats?: {                     // Optional stats for partners
         subscribers?: string;
         videos?: string;

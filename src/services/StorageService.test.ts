@@ -35,6 +35,20 @@ afterEach(() => {
 });
 
 describe('game wipe', () => {
+    it('keeps starting trust across wipes and defaults invalid values to Trust 1', async () => {
+        seedStorage(GAME_VERSION.current, GAME_VERSION.wipeId);
+        const storage = await newSession();
+        expect(storage.getStartingTrust()).toBe(1);
+        storage.setStartingTrust(2);
+        expect(storage.getTaskProgress()).toEqual(progress);
+        localStorage.setItem('exfilzone_progress_wipe', 'previous-wipe');
+        const reopened = await newSession();
+        expect(reopened.getTaskProgress()).toEqual({ tasks: {} });
+        expect(reopened.getStartingTrust()).toBe(2);
+        localStorage.setItem('exfilzone-starting-trust', '3');
+        expect(reopened.getStartingTrust()).toBe(1);
+    });
+
     it('never publishes a version that would reset progress every session', () => {
         expect(compareVersions(GAME_VERSION.current, GAME_VERSION.lastWipe)).toBeGreaterThanOrEqual(0);
     });

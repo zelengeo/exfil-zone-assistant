@@ -25,7 +25,7 @@ export default function TaskPageContent({ taskId }: { taskId: string }) {
     // Suspends until the task database lands; everything below it reads that database
     // synchronously, including the pane's chain position and its "unlocks" rows.
     useFetchTasks();
-    const { progress, hydrated, setDone, toggleObjective } = useTaskProgress();
+    const { progress, hydrated, setDone, toggleObjective, completePrerequisites, undoBatch } = useTaskProgress();
 
     const task = loadedTasks()[taskId];
     // The route already calls notFound() for an unknown id; this is the belt to that's braces.
@@ -55,6 +55,8 @@ export default function TaskPageContent({ taskId }: { taskId: string }) {
                 hydrated={hydrated}
                 onToggleObjective={toggleObjective}
                 onSetDone={setDone}
+                onCompletePrerequisites={completePrerequisites}
+                undoBatch={undoBatch}
                 variant="page"
             />
 

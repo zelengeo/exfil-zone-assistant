@@ -11,6 +11,7 @@ const {track, storage} = vi.hoisted(() => ({
     storage: {
         getBuilds: vi.fn(() => []), setBuilds: vi.fn(),
         getTaskProgress: vi.fn(() => ({tasks: {}})), setTaskProgress: vi.fn(),
+        getStartingTrust: vi.fn(() => 1), setStartingTrust: vi.fn(),
         getHideout: vi.fn((): string[] => []), setHideout: vi.fn(),
     },
 }));
@@ -73,6 +74,19 @@ describe('successful explicit build saves', () => {
 });
 
 describe('task completion transitions', () => {
+    beforeEach(async () => {
+        // Reopening walks the loaded prerequisite graph, as it does on both task routes.
+        await (await import('@/services/TaskService')).fetchTasks();
+    });
+
+    it('can change starting trust without rewriting tasks or counting a completion', async () => {
+        const {useTaskProgress} = await import('@/app/tasks/hooks/useTaskProgress');
+        actions(useTaskProgress).setStartingTrust(2);
+        expect(storage.setStartingTrust).toHaveBeenCalledWith(2);
+        expect(storage.setTaskProgress).not.toHaveBeenCalled();
+        expect(track).not.toHaveBeenCalled();
+    });
+
     it('deduplicates direct completion across consumers, and never counts reset or undo', async () => {
         const {useTaskProgress} = await import('@/app/tasks/hooks/useTaskProgress');
         const first = actions(useTaskProgress);
