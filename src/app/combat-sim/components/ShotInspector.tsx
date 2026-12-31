@@ -16,7 +16,8 @@ import type { Ammunition, Armor, Item } from '@/types/items';
 import { STOPPED_DAMAGE_FACTOR, explainShot, type ShotExplanation } from '../utils/damage-calculations';
 import { ammoProperties } from '../utils/props';
 import { LABEL_OF_BONE } from '../utils/target-model';
-import { isAmmunition, isArmor, RANGE_VALUES } from '../utils/types';
+import { readShotSeed } from '../utils/shot-link';
+import { isAmmunition, isArmor, isHeadProtection, RANGE_VALUES } from '../utils/types';
 import { AmmoRow, ammoFigures } from './AmmoDisplay';
 import ArmorPicker from './ArmorPicker';
 import ClassLadder from './ClassLadder';
@@ -25,11 +26,9 @@ import PanelNote from './PanelNote';
 /**
  * One shot, opened up: the guide's calculator.
  *
- * `ZoneReadout`'s ladder answers *what* a round did and refuses to answer *why* — its own comment
- * calls a three-line version of this chain "a simplification presented as a derivation". This is
- * where the chain is allowed its room. Every figure below comes from `explainShot`, which runs the
- * same private helpers `calculateShotDamage` does, so the page cannot drift from the model it is
- * describing: there is no second implementation here to go stale.
+ * The shot sequence shows the outcome taken and the HP actually lost across body parts.
+ * This inspector uses the same `explainShot` inputs to compare both outcomes before HP limits.
+ * It knows the pre-hit durability but does not replay earlier hits on the same part.
  *
  * **Both branches are always drawn.** The simulator has to commit to one and takes the likelier
  * half of the roll; a reader who came here asking where a number came from is owed the other half
@@ -73,24 +72,14 @@ const BONE_LABEL: Record<string, string> = {
 const fpFromDisplay = (percent: number): number => (percent - 90) / 20;
 const displayFromFp = (fp: number): number => 90 + 20 * fp;
 
-/**
- * What the page opens on when no link seeds it.
- *
- * The historical September pairing still illustrates coverage differences.
- * The 6B45 rates its chest class 5 and its pelvis class 4 under one class-5 badge,
- * so tapping between those two bones demonstrates the zone-not-badge rule in a single tap.
- */
-const DEFAULT_ROUND = 'ammo-556x45-tracerv2';
-const DEFAULT_PLATE = 'armor-6b45';
-
 /** What the plate rates on this bone: the matched zone, never the item's headline badge. */
 function zoneFor(item: Armor | null, bone: string): { armorClass: number; blunt: number } | null {
     if (!item) return null;
-    const zones = item.stats.protectiveData ?? [];
-    const exact = zones.find((zone) => zone.bodyPart === bone);
-    // Head gear publishes its zone as `head_top` rather than as the `head` bone the rig names.
-    const matched = exact
-        ?? (bone === 'head' ? zones.find((zone) => zone.bodyPart.startsWith('head')) : undefined);
+    // Head coverage uses cone regions with a single class per piece. Many have no legacy zones.
+    if (bone === 'head' && isHeadProtection(item)) {
+        return { armorClass: item.stats.armorClass, blunt: item.stats.bluntDamageScalar };
+    }
+    const matched = item.stats.protectiveData?.find((zone) => zone.bodyPart === bone);
     if (!matched) return null;
     return { armorClass: matched.armorClass, blunt: matched.bluntDamageScalar };
 }
@@ -139,10 +128,12 @@ function Narrative({
     let plateReading: React.ReactNode = null;
     let outcome: React.ReactNode;
 
-    if (!armour || !plate || !zone) {
+    if (plate && zone && !maxDurability) {
+        outcome = <>No durability data for {plate.name}. Only the damage before armour can be verified here.</>;
+    } else if (!armour || !plate || !zone) {
         outcome = plate
-            ? <>{plate.name} does not reach the {where}, so the hit lands on bare flesh: <Figure>{fmt(explanation.bareDamage, 1)}</Figure> HP.</>
-            : <>Nothing covers the {where}, so it takes all <Figure>{fmt(explanation.bareDamage, 1)}</Figure> HP.</>;
+            ? <>{plate.name} does not reach the {where}. Incoming damage is <Figure>{fmt(explanation.bareDamage, 1)}</Figure> HP before HP limits.</>
+            : <>Nothing covers the {where}. Incoming damage is <Figure>{fmt(explanation.bareDamage, 1)}</Figure> HP before HP limits.</>;
     } else {
         const worn = Math.abs(armour.effectiveArmorClass - zone.armorClass) >= 0.005;
         const chance = armour.penetrationChance;
@@ -163,7 +154,7 @@ function Narrative({
                 <em className="not-italic text-ink-200">{plate.name}</em> rates the {where} class{' '}
                 <Figure>{armorClassLabel(zone.armorClass)}</Figure>
                 {armour.bypassed
-                    ? <>, but it is broken. A broken plate is bypassed outright: there is no roll, and the round goes straight through.</>
+                    ? <>. This piece is broken, so the round goes straight through without a roll.</>
                     : worn
                         ? <>, but at <Figure>{Math.round(durability)} of {maxDurability}</Figure> durability it is really class <Figure>{fmt(armour.effectiveArmorClass, 2)}</Figure>. {contest}</>
                         : <>, and at this durability it is worth all of it. {contest}</>}
@@ -171,13 +162,14 @@ function Narrative({
         );
 
         outcome = armour.bypassed
-            ? <>The {where} loses <Figure>{fmt(armour.through.damage, 1)}</Figure> HP and the plate loses <Figure>{fmt(armour.through.durabilityLoss, 1)}</Figure> durability.</>
+            ? <>The {where} takes <Figure>{fmt(armour.through.damage, 1)}</Figure> damage.</>
             : (
                 <>
-                    If it goes through, the {where} loses <Figure>{fmt(armour.through.damage, 1)}</Figure> HP;
-                    if it is stopped, <Figure>{fmt(armour.stopped.damage, 1)}</Figure> HP. Either way the plate
-                    loses durability: <Figure>{fmt(armour.through.durabilityLoss, 1)}</Figure> through,{' '}
-                    <Figure>{fmt(armour.stopped.durabilityLoss, 1)}</Figure> stopped. The simulator draws
+                    Before HP limits, the {where} takes <Figure>{fmt(armour.through.damage, 1)}</Figure> damage
+                    if the round goes through or <Figure>{fmt(armour.stopped.damage, 1)}</Figure> if stopped.
+                    The plate loses <Figure>{fmt(Math.min(durability, armour.through.durabilityLoss), 1)}</Figure> durability
+                    on penetration or <Figure>{fmt(Math.min(durability, armour.stopped.durabilityLoss), 1)}</Figure> on a stop.
+                    The simulator draws
                     the {armour.likelier === 'through' ? 'goes-through' : 'stopped'} figure, the likelier
                     half of the roll.
                 </>
@@ -327,34 +319,13 @@ function Inspector() {
         [items],
     );
 
-    /*
-     * The seed. Every parameter is optional and a bad one simply does not apply: this link is built
-     * by `ZoneReadout` for one row out of a ladder, and a guide that 404s its own examples is worse
-     * than one that opens on a sensible default.
-     */
-    const seed = useMemo(() => {
-        const byId = new Map(items.map((item) => [item.id, item]));
-        const number = (key: string): number | null => {
-            const raw = params.get(key);
-            if (raw === null) return null;
-            const parsed = Number(raw);
-            return Number.isFinite(parsed) ? parsed : null;
-        };
-        const seededRound = byId.get(params.get('ammo') ?? '') ?? byId.get(DEFAULT_ROUND);
-        const seededPlate = byId.get(params.get('armor') ?? '') ?? byId.get(DEFAULT_PLATE);
-        const seededBone = params.get('bone');
-        const seededRange = number('range');
-        return {
-            round: seededRound && isAmmunition(seededRound) ? seededRound : rounds[0] ?? null,
-            plate: seededPlate && isArmor(seededPlate) ? seededPlate : null,
-            bone: seededBone && (BONES as readonly string[]).includes(seededBone) ? seededBone : 'spine_03',
-            durability: number('dur'),
-            fp: number('fp'),
-            range: seededRange !== null && RANGE_VALUES.includes(seededRange) ? seededRange : 0,
-        };
-        // Read once, on mount. After that the controls own the state and the URL is history.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [items]);
+    // Seed once, then let the inspector controls own the values. Keep a linked right limb
+    // and a non-preset range selectable without doubling every choice on a direct visit.
+    const [seed] = useState(() => readShotSeed(params, items));
+    const bones = BONES.map((id) => id.replace(/_l$/, '_r') === seed.bone ? seed.bone : id);
+    const ranges = RANGE_VALUES.includes(seed.range)
+        ? RANGE_VALUES
+        : [...RANGE_VALUES, seed.range].sort((a, b) => a - b);
 
     const [round, setRound] = useState<Ammunition | null>(seed.round);
     const [plate, setPlate] = useState<Armor | null>(seed.plate);
@@ -374,7 +345,7 @@ function Inspector() {
         if (!round) return null;
         return explainShot(
             ammoProperties(round),
-            plate && zone
+            plate && zone && maxDurability
                 ? {
                     armorClass: zone.armorClass,
                     bluntDamageScalar: zone.blunt,
@@ -391,7 +362,7 @@ function Inspector() {
             resolved.scalar,
             range,
         );
-    }, [round, plate, zone, durability, firingPower, resolved.scalar, range]);
+    }, [round, plate, zone, durability, maxDurability, firingPower, resolved.scalar, range]);
 
     if (!round || !explanation) {
         return <p className="text-sm text-ink-500">No ammunition data available.</p>;
@@ -454,7 +425,7 @@ function Inspector() {
                 <div>
                     <span className="eyebrow block mb-1">Where it lands</span>
                     <div className="flex flex-wrap gap-1">
-                        {BONES.map((id) => (
+                        {bones.map((id) => (
                             <button
                                 key={id}
                                 type="button"
@@ -479,7 +450,7 @@ function Inspector() {
                 <div>
                     <span className="eyebrow block mb-1">Range</span>
                     <div className="flex flex-wrap gap-1">
-                        {RANGE_VALUES.map((value) => (
+                        {ranges.map((value) => (
                             <button
                                 key={value}
                                 type="button"
@@ -521,7 +492,7 @@ function Inspector() {
                     <div className="flex items-baseline justify-between">
                         <span className="eyebrow">Plate condition</span>
                         <span className="font-mono tabular text-sm text-ink-200">
-                            {plate ? `${Math.round(durability)} of ${maxDurability}` : '—'}
+                            {maxDurability ? `${Math.round(durability)} of ${maxDurability}` : '—'}
                         </span>
                     </div>
                     <Slider
@@ -531,7 +502,7 @@ function Inspector() {
                         max={maxDurability || 1}
                         step={1}
                         onChange={setWear}
-                        disabled={!plate}
+                        disabled={!maxDurability}
                         valueText={(value) => `${Math.round(value)} of ${maxDurability} durability`}
                     />
                 </div>
@@ -603,7 +574,7 @@ function Inspector() {
                             </p>
                         </Step>
 
-                        {!armour && (
+                        {!zone && (
                             <Step
                                 label="Nothing covers the hit"
                                 expression="ProcessDamageReceived returns before it writes a damage figure"
@@ -612,11 +583,19 @@ function Inspector() {
                             />
                         )}
 
-                        {armour && zone && (
+                        {armour?.bypassed && (
+                            <Step
+                                label="Bypassed"
+                                expression={maxDurability ? 'No durability left' : 'No durability data'}
+                                value={fmt(armour.through.damage)}
+                                unit="HP"
+                            />
+                        )}
+                        {armour && zone && !armour.bypassed && (
                             <>
                                 <Step
                                     label="Plate effectiveness"
-                                    expression={`AntiPenetrationDurabilityScalarCurve at ${fmt(1 - armour.durabilityFraction, 3)} (= 1 − ${Math.round(durability)}/${maxDurability})`}
+                                    expression={`AntiPenetrationDurabilityScalarCurve at ${fmt(1 - armour.durabilityFraction, 3)} (= 1 − ${fmt(durability, 2)}/${maxDurability})`}
                                     value={fmt(armour.effectiveness, 3)}
                                 />
                                 <Step
@@ -636,9 +615,7 @@ function Inspector() {
                                 />
                                 <Step
                                     label="Chance it goes through"
-                                    expression={armour.bypassed
-                                        ? 'DurabilityLevel ≤ 0 — GetIsPenetrated returns true without consulting the curve'
-                                        : `PenetrationChanceCurve read at ${fmt(armour.delta, 2)}`}
+                                    expression={`PenetrationChanceCurve read at ${fmt(armour.delta, 2)}`}
                                     value={`${(armour.penetrationChance * 100).toFixed(1)}%`}
                                 />
                             </>
@@ -647,7 +624,7 @@ function Inspector() {
                 </details>
 
                 {/* ---- the two outcomes ---- */}
-                {armour && zone && (
+                {armour && zone && !armour.bypassed && (
                     <div className="mt-4 grid gap-3 sm:grid-cols-2 [&>*]:min-w-0">
                         {([
                             [
@@ -683,7 +660,7 @@ function Inspector() {
                                 </p>
                                 <p className="mt-1 text-xs text-ink-500">scalar from {source}</p>
                                 <p className="mt-3 pt-3 border-t border-line-800 font-mono tabular text-sm text-ink-200">
-                                    {fmt(data.durabilityLoss, 2)}
+                                    {fmt(Math.min(durability, data.durabilityLoss), 2)}
                                     <span className="text-ink-600 text-xs ml-1">durability off the plate</span>
                                 </p>
                             </div>

@@ -79,12 +79,16 @@ export interface ShotResult {
     effectiveArmorClass: number;
 }
 
-export interface ShotResultWithLeftovers extends ShotResult{
+export interface ShotResultWithLeftovers extends ShotResult {
+    /** HP in the struck pool just before this hit, before any overflow to other pools. */
+    partHpBefore: number;
     remainingArmorDurability: number;
     remainingHp: number;
 }
 
 export interface CombatSimulationResult {
+    /** A run can end on the final allowed shot with or without a kill. */
+    killed: boolean;
     shotsToKill: number;
     finalArmorDurability: number;
     totalDamageDealt: number;

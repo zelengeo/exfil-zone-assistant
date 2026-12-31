@@ -17,8 +17,7 @@
  *    which compared the zone's wedge against an azimuth and ignored where the bone actually is.
  *    Here the capsule is sampled, the half of it facing the shooter is kept, and `Is Protected` is
  *    run on those points — so `covered` answers "how much of what I can see is plated". The wedge
- *    is two-sided, so front and rear agree and only the flank differs; that is the model, not an
- *    approximation of it.
+ *    is two-sided, but the surface visible to the shooter changes with facing.
  *
  * The head is the one bone that is not one reading: see `headReadings` below.
  */
@@ -27,7 +26,6 @@ import type { Armor, BodyArmor, FaceShield, Helmet } from '@/types/items';
 import {
     capsuleNormal,
     capsulePoints,
-    dot,
     isProtected,
     resolveBone,
     TOTAL_HP,
@@ -35,7 +33,6 @@ import {
     type BodyModel,
     type Capsule,
     type ProtectionZone,
-    type Vec3,
 } from '@/lib/protection/bodyModel';
 import { bodyCoverage, toProtectionZones, type Coverage } from '@/lib/protection/coverage';
 import { headCoverage, type HeadCoverage } from '@/lib/protection/headCoverage';
@@ -44,14 +41,7 @@ import type { HeadZoneName } from '@/lib/protection/headModel';
 /** The capsule index of the head, which every head reading shares. */
 export const HEAD_CAPSULE = 8;
 
-/**
- * Display groups: the seven marks a pip strip has room for, and the columns the compare grid uses.
- *
- * Mirrored limbs collapse — a left thigh and a right thigh are the same armour and the same HP
- * pool size, and drawing both doubles the reading for no information. The torso collapses the way
- * the game's own body parts do: `spine_02`/`spine_03` drain UpperChest, `spine_01`/`pelvis` drain
- * LowerChest.
- */
+/** Spray distribution and tied recommendations share these groups. Shots use exact zones. */
 export const ZONE_GROUPS = ['head', 'chest', 'pelvis', 'upperArm', 'forearm', 'thigh', 'calf'] as const;
 export type ZoneGroup = typeof ZONE_GROUPS[number];
 
@@ -133,7 +123,7 @@ export interface ZoneArmour {
 export interface TargetZone {
     /** Stable across a defender change, so a selection survives one. */
     id: string;
-    /** Capsule index — the key `BodyViewer`'s `overlay` is addressed by. */
+    /** Capsule index in the shipped collision model. */
     capsule: number;
     bone: string;
     label: string;
@@ -155,7 +145,7 @@ export interface TargetZone {
     headZones?: HeadZoneName[];
     /** Head readings only: share of the whole head this reading applies to, 0–1. */
     headShare?: number;
-    /** Head readings only: one word for the verdict bar, where three of them share a line. */
+    /** Distinguishes the possible readings on the head. */
     short?: 'face' | 'shell' | 'open';
 }
 
@@ -189,53 +179,33 @@ export const EMPTY_DEFENDER: Defender = {
     faceShield: null,
 };
 
-/**
- * Where the shot comes from, as the reader chooses it.
- *
- * Three, not a slider, because there are only three answers: the wedge test takes the absolute
- * value of the dot product, so a plate covering the chest covers the back by the same angle. Front
- * and rear differ in nothing the simulator computes; the flank is the whole question.
- */
-export const FACINGS = [
-    { id: 'front', label: 'Front', azimuth: 0 },
-    { id: 'flank', label: 'Flank', azimuth: 90 },
-    { id: 'rear', label: 'Rear', azimuth: 180 },
-] as const;
-
-export type Facing = typeof FACINGS[number]['id'];
-
-const RAD = Math.PI / 180;
-
 /** How thoroughly a capsule's visible half is sampled. The shared viewer uses the same 400. */
 const SAMPLES = 400;
 
 /**
- * The share of the capsule a shooter at this azimuth can see that the vest also covers.
+ * The share of the front-facing capsule surface that the vest covers.
  *
  * Sampling and then discarding the far half is the point: a plate carrier's chest zone covers a
  * torso capsule's front and back and none of its flanks, so a figure taken over the whole surface
  * says "half covered" from every direction and answers nobody's question.
  */
-function facingCoverage(
+function frontCoverage(
     capsule: Capsule,
     zones: ProtectionZone[],
     model: BodyModel,
-    azimuth: number,
 ): { covered: number; zone: ProtectionZone | null } {
     const key = capsule.bone.toLowerCase();
     const candidates = zones.filter((zone) => zone.bone.toLowerCase() === key);
     const bone = model.bones.find((entry) => entry.name.toLowerCase() === key);
     if (!candidates.length || !bone) return { covered: 0, zone: null };
 
-    // Display space is (forward, right, up): +X out of the chest, +Y to the character's right.
-    const toShooter: Vec3 = [Math.cos(azimuth * RAD), Math.sin(azimuth * RAD), 0];
-
     let visible = 0;
     let covered = 0;
     let winner: ProtectionZone | null = null;
 
     for (const point of capsulePoints(capsule, SAMPLES)) {
-        if (dot(capsuleNormal(capsule, point), toShooter) <= 0) continue;
+        // The target faces +X. Only sample the half visible from the front.
+        if (capsuleNormal(capsule, point)[0] <= 0) continue;
         visible += 1;
         for (const zone of candidates) {
             // First matching zone wins, exactly as `GetProtectiveData` walks the list.
@@ -362,24 +332,21 @@ function headReadings(head: HeadCoverage | null, defender: Defender): TargetZone
 }
 
 /**
- * Build the target from the shipped body model, what the defender is wearing, and where the shot
- * comes from.
+ * Aimed shots and spray share one frontal view of the same collision model.
  */
 export function buildTargetModel(
     model: BodyModel,
     defender: Defender,
-    facing: Facing = 'front',
 ): TargetModel {
     const coverage = bodyCoverage(model, defender.vest);
     const head = headCoverage(model, defender.helmet, defender.faceShield ?? null);
     const vestZones = toProtectionZones(defender.vest?.stats.protectiveData);
-    const azimuth = FACINGS.find((entry) => entry.id === facing)?.azimuth ?? 0;
 
     const body: TargetZone[] = coverage.zones
         .filter((zone) => zone.capsule.bone.toLowerCase() !== 'head')
         .map((zone): TargetZone => {
             const bone = zone.capsule.bone.toLowerCase();
-            const seen = facingCoverage(zone.capsule, vestZones, model, azimuth);
+            const seen = frontCoverage(zone.capsule, vestZones, model);
             const armed = seen.zone && defender.vest && seen.covered > 0.001;
             return {
                 id: `capsule:${zone.capsule.index}`,

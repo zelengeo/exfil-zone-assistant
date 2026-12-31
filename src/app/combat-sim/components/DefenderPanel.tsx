@@ -1,32 +1,18 @@
 'use client';
 
-import React, { useState } from 'react';
-import { ChevronRight } from 'lucide-react';
+import { useState } from 'react';
+import { ChevronDown, ChevronRight, Glasses, HardHat, Shield, ShieldOff, type LucideIcon } from 'lucide-react';
+
+import type { Armor, BodyArmor, FaceShield, Helmet } from '@/types/items';
+import { armorClassLabel } from '@/lib/protection/armorClassScale';
 import { cn } from '@/lib/utils';
 import Slider from '@/components/ui/slider';
 import ItemIcon from '@/components/items/ItemIcon';
-import type { Armor, BodyArmor, FaceShield, Helmet } from '@/types/items';
 import type { Defender } from '../utils/target-model';
 import { effectiveArmorClass } from '../utils/damage-calculations';
 import ArmorPicker from './ArmorPicker';
 import ClassLadder from './ClassLadder';
 import PanelNote from './PanelNote';
-
-/**
- * What the target is wearing.
- *
- * Three slots, two durability tracks, and one rule the panel enforces rather than explains: a face
- * shield is only offered for a helmet that can carry it, and dropping the helmet drops the shield
- * with it. Worn without a helmet under it the shield's owner cast fails and it protects nothing at
- * all - so offering it would be offering a setting that does nothing.
- *
- * The slot shows the class the piece is rating *now*, not the one on its label. Durability does not
- * merely wear a plate down, it scales its class - `getArmorEffectivenessFromDurability` multiplies
- * straight into the penetration test - so a class 5 vest at 40% is not a class 5 vest, and a panel
- * that prints only the sticker figure is inviting the reader to plan around protection the target
- * does not have. The ladder draws both: filled rungs are what is left, outlined rungs are what wear
- * has taken.
- */
 
 export interface DefenderPanelProps {
     defender: Defender;
@@ -37,102 +23,96 @@ export interface DefenderPanelProps {
     className?: string;
 }
 
-type SlotName = 'vest' | 'helmet' | 'shield';
-
-/** The class a worn piece is rating at its current durability. */
-function wornClass(item: Armor, condition: number): number {
-    return effectiveArmorClass(
-        item.stats.armorClass,
-        condition,
-        item.stats.antiPenetrationDurabilityScalarCurve,
-    );
+interface SlotProps<T extends Armor> {
+    label: string;
+    icon: LucideIcon;
+    emptyLabel: string;
+    unavailable?: string;
+    item: T | null;
+    items: T[];
+    peers?: T[];
+    condition: number;
+    onSelect: (item: T | null) => void;
+    onCondition?: (condition: number) => void;
 }
 
-/**
- * One slot: the picture, the name, and the class it is rating right now.
- *
- * A button rather than a `Select`, because what has to be shown per row - icon, two-reading ladder,
- * durability - is more than a native option can hold, and because the list it opens is ordered by
- * class rather than alphabetically.
- */
-function Slot({
-    label, item, condition, onOpen, disabled, hint,
-}: {
-    label: string;
-    item: Armor | null;
-    condition?: number;
-    onOpen: () => void;
-    disabled?: boolean;
-    hint?: string;
-}) {
-    const worn = item && condition !== undefined ? wornClass(item, condition) : undefined;
+function Slot<T extends Armor>({
+    label, icon: Icon, emptyLabel, unavailable, item, items, peers, condition, onSelect, onCondition,
+}: SlotProps<T>) {
+    const percent = Math.round(condition * 100);
+    // The LH250 face shield has a nominal class but no durability in the catalogue.
+    const maxDurability = item?.stats.maxDurability;
+    const rating = item && maxDurability ? effectiveArmorClass(
+        item.stats.armorClass, condition, item.stats.antiPenetrationDurabilityScalarCurve,
+    ) : item?.stats.armorClass ?? 0;
 
     return (
-        <button
-            type="button"
-            onClick={onOpen}
-            disabled={disabled}
-            className={cn(
-                'w-full min-h-14 px-2 py-2 flex items-center gap-3 text-left border border-line-800',
-                'transition-colors',
-                disabled
-                    ? 'opacity-50 cursor-not-allowed'
-                    : 'hover:border-line-500 hover:bg-steel-750',
+        <div>
+            <ArmorPicker
+                title={label}
+                items={items}
+                peers={peers}
+                emptyLabel={emptyLabel}
+                selectedId={item?.id ?? null}
+                onSelect={onSelect}
+            >
+                <button
+                    type="button"
+                    disabled={!!unavailable}
+                    className={cn(
+                        'min-h-20 w-full justify-start gap-3 px-3 py-2.5 text-left transition-colors',
+                        'focus-visible:-outline-offset-2',
+                        unavailable ? 'cursor-not-allowed' : 'hover:bg-steel-750',
+                    )}
+                >
+                    {item ? (
+                        <ItemIcon item={item} key={item.id} size={56} className="min-w-16" />
+                    ) : (
+                        <span className="grid h-14 w-16 shrink-0 place-items-center border border-dashed border-line-700 bg-steel-850">
+                            <Icon size={24} strokeWidth={1.5} className="text-ink-500" aria-hidden="true" />
+                        </span>
+                    )}
+                    <span className="flex min-w-0 flex-1 flex-col gap-1">
+                        <span className="eyebrow">{label}</span>
+                        <span className={cn(
+                            'leading-tight wrap-anywhere',
+                            unavailable ? 'text-sm text-ink-400' : 'text-base font-semibold text-ink-100',
+                        )}>
+                            {item?.name ?? unavailable ?? emptyLabel}
+                        </span>
+                        {item && (
+                            <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-400">
+                                <span className="inline-flex items-center gap-1">
+                                    {maxDurability ? 'Class' : 'Base class'}
+                                    <span className="font-mono text-ink-200 tabular">{armorClassLabel(rating)}</span>
+                                    <ClassLadder value={item.stats.armorClass} weakened={rating} showValue={false} size="sm" />
+                                </span>
+                                {maxDurability ? (
+                                    <span className="font-mono tabular">
+                                        <span className="sr-only">Durability </span>
+                                        {Math.round(maxDurability * condition)}/{maxDurability}
+                                    </span>
+                                ) : 'No durability data'}
+                            </span>
+                        )}
+                    </span>
+                    {!unavailable && <ChevronRight className="shrink-0 text-ink-500" size={16} aria-hidden="true" />}
+                </button>
+            </ArmorPicker>
+            {!!maxDurability && onCondition && (
+                <div className="flex items-center gap-4 px-4 pb-1 text-xs text-ink-400">
+                    <span>Durability</span>
+                    <Slider
+                        className="min-w-0 flex-1"
+                        value={percent}
+                        step={5}
+                        onChange={(next) => onCondition(next / 100)}
+                        label={`${label} durability`}
+                        valueText={(next) => `${next} percent`}
+                    />
+                    <span className="w-9 text-right font-mono text-ink-200 tabular">{percent}%</span>
+                </div>
             )}
-        >
-            {item ? (
-                <ItemIcon item={item} size={40} />
-            ) : (
-                <span className="w-10 h-10 shrink-0 border border-dashed border-line-700" aria-hidden="true" />
-            )}
-
-            <span className="min-w-0 flex-1">
-                <span className="block micro-label text-ink-700">{label}</span>
-                <span className={cn('block text-sm truncate mt-0.5', item ? 'text-ink-100' : 'text-ink-600')}>
-                    {item?.name ?? hint ?? 'Nothing'}
-                </span>
-            </span>
-
-            {item && (
-                <ClassLadder
-                    value={item.stats.armorClass}
-                    weakened={worn}
-                    size="sm"
-                    className="shrink-0"
-                />
-            )}
-            <ChevronRight size={16} className="shrink-0 text-ink-700" aria-hidden="true" />
-        </button>
-    );
-}
-
-/** The durability track for a worn piece, and the pool it is drawn from. */
-function Condition({
-    label, value, onChange, maxDurability,
-}: {
-    label: string;
-    value: number;
-    onChange: (value: number) => void;
-    maxDurability: number;
-}) {
-    const percent = Math.round(value * 100);
-    return (
-        <div className="px-2 pt-1">
-            <div className="flex items-baseline justify-between">
-                <span className="micro-label text-ink-700">{label}</span>
-                <span className="font-mono tabular text-xs text-ink-300">
-                    {percent}% &middot; {Math.round(maxDurability * value)}/{maxDurability}
-                </span>
-            </div>
-            <Slider
-                value={percent}
-                min={0}
-                max={100}
-                step={5}
-                onChange={(next) => onChange(next / 100)}
-                label={label}
-                valueText={(next) => `${next} percent`}
-            />
         </div>
     );
 }
@@ -140,113 +120,80 @@ function Condition({
 export default function DefenderPanel({
     defender, onChange, vests, helmets, shields, className,
 }: DefenderPanelProps) {
-    const [picking, setPicking] = useState<SlotName | null>(null);
-
-    // A shield clips to a specific helmet: the helmet's own `canAttach` list is the compatibility.
-    const compatible = defender.helmet
-        ? shields.filter((shield) => defender.helmet?.stats.canAttach?.includes(shield.id))
-        : [];
+    const { vest, helmet, faceShield, vestCondition, helmetCondition } = defender;
+    const [expanded, setExpanded] = useState(false);
+    const summary = [
+        vest && `${vest.name} (${Math.round(vestCondition * 100)}%)`,
+        helmet && `${helmet.name} (${Math.round(helmetCondition * 100)}%)`,
+        faceShield?.name,
+    ].filter(Boolean).join(' · ') || 'No armour';
+    const compatible = shields.filter((shield) => helmet?.stats.canAttach?.includes(shield.id));
 
     return (
-        <section className={cn('border border-line-800 bg-steel-800 p-3', className)}>
-            <div className="flex items-center justify-between mb-2">
-                <h2 className="eyebrow">Target</h2>
-                <PanelNote label="the target's armour">
+        <section className={cn('divide-y divide-line-800 border border-line-800 bg-steel-800', className)}>
+            <header className="flex min-h-12 items-center justify-between gap-2 ps-3 pe-3 sm:px-4">
+                <h2 className="hidden font-display text-xl font-bold text-ink-100 uppercase sm:block">Target</h2>
+                <button type="button" aria-expanded={expanded} aria-controls="target-gear"
+                        className="min-h-12 min-w-0 flex-1 justify-start gap-3 py-2 text-left sm:hidden"
+                        onClick={() => setExpanded(!expanded)}>
+                    {expanded ? (
+                        <span className="flex-1 font-display text-xl font-bold text-ink-100 uppercase">Target gear</span>
+                    ) : (
+                        <>
+                            {vest || helmet
+                                ? <ItemIcon item={vest ?? helmet} key={vest?.id ?? helmet?.id} size={44} className="min-w-16" />
+                                : <ShieldOff size={20} className="w-16 shrink-0 text-ink-500" aria-hidden="true" />}
+                            <span className="min-w-0 flex-1">
+                                <span className="eyebrow block">Target gear</span>
+                                <span className="mt-1 block text-sm font-medium text-ink-100">{summary}</span>
+                            </span>
+                        </>
+                    )}
+                    <ChevronDown size={16} aria-hidden="true" className={cn('shrink-0', expanded && 'rotate-180')} />
+                </button>
+                <PanelNote label="the target’s armour" className={cn('-me-2 size-11', !expanded && 'max-sm:hidden')}>
                     <p>
-                        The ladder is the piece&rsquo;s armour class. Filled rungs are the class it is rating
-                        at its current durability; outlined rungs are what wear has already taken.
+                        Wear reduces the armour class. The filled bars show the current class and
+                        the outlines show how much protection the piece has lost.
                     </p>
-                    <p>
-                        Durability scales the class itself rather than just running out, so a worn class 5
-                        vest stops the rounds a lower class stops &mdash; which is why the round&rsquo;s
-                        penetration is drawn on this same ladder.
-                    </p>
+                    <p>A face shield shares the helmet&rsquo;s durability percentage.</p>
                 </PanelNote>
-            </div>
-
-            <div className="space-y-3">
-                <div>
-                    <Slot
-                        label="Body armour"
-                        item={defender.vest}
-                        condition={defender.vestCondition}
-                        onOpen={() => setPicking('vest')}
-                        hint="No vest"
-                    />
-                    {defender.vest && (
-                        <Condition
-                            label="Durability"
-                            value={defender.vestCondition}
-                            onChange={(value) => onChange({ vestCondition: value })}
-                            maxDurability={defender.vest.stats.maxDurability}
-                        />
-                    )}
-                </div>
-
-                <div>
-                    <Slot
-                        label="Helmet"
-                        item={defender.helmet}
-                        condition={defender.helmetCondition}
-                        onOpen={() => setPicking('helmet')}
-                        hint="No helmet"
-                    />
-                    {defender.helmet && (
-                        <Condition
-                            label="Durability"
-                            value={defender.helmetCondition}
-                            onChange={(value) => onChange({ helmetCondition: value })}
-                            maxDurability={defender.helmet.stats.maxDurability}
-                        />
-                    )}
-                </div>
-
-                {defender.helmet && (
+            </header>
+            <div id="target-gear" className={cn('divide-y divide-line-800', !expanded && 'max-sm:hidden')}>
+                <Slot
+                    label="Body armour"
+                    icon={Shield}
+                    emptyLabel="No vest"
+                    item={vest}
+                    items={vests}
+                    condition={vestCondition}
+                    onSelect={(vest) => onChange({ vest, vestCondition: vest ? vestCondition : 1 })}
+                    onCondition={(vestCondition) => onChange({ vestCondition })}
+                />
+                <Slot
+                    label="Helmet"
+                    icon={HardHat}
+                    emptyLabel="No helmet"
+                    item={helmet}
+                    items={helmets}
+                    condition={helmetCondition}
+                    onSelect={(helmet) => onChange({ helmet, helmetCondition: helmet ? helmetCondition : 1 })}
+                    onCondition={(helmetCondition) => onChange({ helmetCondition })}
+                />
+                {helmet && (
                     <Slot
                         label="Face shield"
-                        item={defender.faceShield}
-                        // A visor carries no track of its own; it rates its full class or nothing.
-                        condition={defender.faceShield ? 1 : undefined}
-                        onOpen={() => setPicking('shield')}
-                        disabled={compatible.length === 0}
-                        hint={compatible.length === 0 ? 'Nothing clips to this helmet' : 'No visor'}
+                        icon={Glasses}
+                        emptyLabel="No face shield"
+                        unavailable={compatible.length ? undefined : 'No shield fits this helmet'}
+                        item={faceShield}
+                        items={compatible}
+                        peers={shields}
+                        condition={helmetCondition}
+                        onSelect={(faceShield) => onChange({ faceShield })}
                     />
                 )}
             </div>
-
-            {picking === 'vest' && (
-                <ArmorPicker
-                    title="Body armour"
-                    items={vests}
-                    emptyLabel="No vest"
-                    selectedId={defender.vest?.id ?? null}
-                    onSelect={(item) => { onChange({ vest: item }); setPicking(null); }}
-                    onClose={() => setPicking(null)}
-                />
-            )}
-
-            {picking === 'helmet' && (
-                <ArmorPicker
-                    title="Helmet"
-                    items={helmets}
-                    emptyLabel="No helmet"
-                    selectedId={defender.helmet?.id ?? null}
-                    // Dropping the helmet drops the shield with it: see the header comment.
-                    onSelect={(item) => { onChange({ helmet: item, faceShield: null }); setPicking(null); }}
-                    onClose={() => setPicking(null)}
-                />
-            )}
-
-            {picking === 'shield' && (
-                <ArmorPicker
-                    title="Face shield"
-                    items={compatible}
-                    emptyLabel="No visor"
-                    selectedId={defender.faceShield?.id ?? null}
-                    onSelect={(item) => { onChange({ faceShield: item }); setPicking(null); }}
-                    onClose={() => setPicking(null)}
-                />
-            )}
         </section>
     );
 }

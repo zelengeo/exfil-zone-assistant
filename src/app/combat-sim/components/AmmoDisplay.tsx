@@ -1,25 +1,16 @@
 'use client';
 
 import React from 'react';
+import { Check } from 'lucide-react';
+import type { Ammunition } from '@/types/items';
+import { armorClassLabel } from '@/lib/protection/armorClassScale';
+import { ammoRankings } from '@/lib/quality/itemGrades';
 import { cn } from '@/lib/utils';
 import ItemIcon from '@/components/items/ItemIcon';
-import type { Ammunition } from '@/types/items';
+import RarityBadge from '@/components/items/RarityBadge';
+import { GradeMeterInline } from '@/components/quality/GradeMeter';
 import ClassLadder from './ClassLadder';
 
-/**
- * The round, given the weight it actually carries.
- *
- * Ammunition moves this page's answer more than anything else the reader picks. Swapping the round
- * changes both terms of the penetration test and the damage the shot arrives with; swapping the gun
- * changes two of six bench figures. The old page had that backwards — the gun got a panel and the
- * round got a grey line of small caps under it — so a reader tuning a build was tuning the input
- * that matters least.
- *
- * So the round is drawn the way armour is: an icon, its penetration on the shared class ladder, and
- * its damage. `AmmoTag` is the ambient form for a rail row; `AmmoRow` is the choosing form.
- */
-
-/** Reading a round's figures out of the shape the catalogue publishes. */
 export function ammoFigures(ammo: Ammunition) {
     return {
         penetration: ammo.stats.penetration,
@@ -29,90 +20,74 @@ export function ammoFigures(ammo: Ammunition) {
     };
 }
 
-/**
- * The ladder always carries the penetration figure, so the tag never depends on the prose tail to
- * say the one number that matters. `compact` is the rail's form, which drops the damage tail
- * outright; the full form hides it below `md`, where there is no width for it either.
- */
-export function AmmoTag({
-    ammo, variant = 'full', className,
-}: {
-    ammo: Ammunition | null;
-    variant?: 'full' | 'compact';
-    className?: string;
-}) {
-    if (!ammo) {
-        return (
-            <span className={cn('inline-flex items-center gap-2 micro-label text-ember', className)}>
-                No round chosen
-            </span>
-        );
-    }
+interface AmmoStatsProps {
+    ammo: Ammunition;
+    /** Pass the full calibre for a grade. The guide's filtered search results aren't a peer set. */
+    catalogue?: Ammunition[];
+}
+
+/** Penetration compares directly with armour class. Damage ranks against the round's own calibre. */
+export function AmmoStats({ ammo, catalogue }: AmmoStatsProps) {
     const { penetration, damage } = ammoFigures(ammo);
+    const grade = catalogue && ammoRankings(ammo, catalogue).damage.grade;
+    const pellets = ammo.stats.pellets ?? 1;
 
     return (
-        <span className={cn('flex items-center gap-2 min-w-0', className)}>
-            <ItemIcon item={ammo} size={24} />
-            <span className="text-sm text-ink-400 truncate min-w-0 flex-1">{ammo.name}</span>
-            <ClassLadder value={penetration} size="sm" className="shrink-0" />
-            {variant === 'full' && (
-                <span className="hidden md:inline font-mono tabular text-xs text-ink-500 shrink-0">
-                    &middot; {damage} dmg
+        <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-400">
+            <span className="inline-flex items-center gap-1">
+                <span aria-hidden="true">Pen</span>
+                <span className="sr-only">Penetration</span>
+                <span className="font-mono tabular text-ink-200">{armorClassLabel(penetration)}</span>
+                <ClassLadder value={penetration} size="sm" showValue={false} />
+            </span>
+            <span className="inline-flex items-center gap-1">
+                <span aria-hidden="true">Dmg</span>
+                <span className="sr-only">Damage</span>
+                <span className="font-mono tabular text-ink-200">
+                    {damage}{pellets > 1 && `×${pellets}`}
                 </span>
-            )}
+                {grade && (
+                    <>
+                        <GradeMeterInline grade={grade} />
+                        <span className="sr-only">{grade.label} in {ammo.stats.caliber}</span>
+                    </>
+                )}
+            </span>
         </span>
     );
 }
 
-export interface AmmoRowProps {
-    ammo: Ammunition;
+export interface AmmoRowProps extends AmmoStatsProps {
     selected: boolean;
     onSelect: () => void;
-    /** Marks the best figure in the list, so the ladder has a top without the reader sorting it. */
-    isBestPenetration?: boolean;
-    isBestDamage?: boolean;
 }
 
-export function AmmoRow({ ammo, selected, onSelect, isBestPenetration, isBestDamage }: AmmoRowProps) {
-    const { penetration, damage, blunt } = ammoFigures(ammo);
-
+export function AmmoRow({ ammo, catalogue, selected, onSelect }: AmmoRowProps) {
     return (
         <button
             type="button"
             onClick={onSelect}
             aria-pressed={selected}
             className={cn(
-                'w-full min-h-14 px-3 py-2 text-left flex items-center gap-3 transition-colors',
-                'border-l-2',
-                selected
-                    ? 'bg-steel-700 border-ember'
-                    : 'border-transparent hover:bg-steel-750',
+                '@container flex w-full min-h-16 justify-start gap-3 border-s-2 px-3 py-2 text-left',
+                'transition-colors focus-visible:-outline-offset-2',
+                selected ? 'border-ember bg-steel-700' : 'border-transparent hover:bg-steel-750',
             )}
         >
-            <ItemIcon item={ammo} size={36} />
-
-            <span className="min-w-0 flex-1">
-                <span className={cn('block text-sm truncate', selected ? 'text-ink-hi' : 'text-ink-200')}>
-                    {ammo.name}
+            <ItemIcon item={ammo} size={48} />
+            <span className="flex min-w-0 flex-1 flex-col gap-1.5 @md:flex-row @md:items-center @md:gap-4">
+                <span className="min-w-0 flex-1">
+                    <span className="block text-base font-semibold leading-tight text-ink-100 wrap-break-word">
+                        {ammo.name}
+                    </span>
+                    <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <RarityBadge rarity={ammo.stats.rarity} />
+                        <span className="text-xs text-ink-400">{ammoFigures(ammo).blunt}% blunt scale</span>
+                    </span>
                 </span>
-                <span className="block micro-label text-ink-700 mt-0.5">
-                    {blunt}% blunt scale
-                </span>
+                <AmmoStats ammo={ammo} catalogue={catalogue} />
             </span>
-
-            <span className="shrink-0 text-right">
-                <ClassLadder value={penetration} className="justify-end" />
-                <span className="block micro-label text-ink-700 mt-0.5">
-                    penetration{isBestPenetration && <span className="text-good"> &middot; best</span>}
-                </span>
-            </span>
-
-            <span className="shrink-0 w-14 text-right">
-                <span className="font-mono tabular text-base text-ink-100 block leading-none">{damage}</span>
-                <span className="block micro-label text-ink-700 mt-1">
-                    damage{isBestDamage && <span className="text-good"> &middot; best</span>}
-                </span>
-            </span>
+            <Check size={16} aria-hidden="true" className={cn('shrink-0 text-ember', !selected && 'invisible')} />
         </button>
     );
 }

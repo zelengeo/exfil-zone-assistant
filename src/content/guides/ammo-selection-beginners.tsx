@@ -131,13 +131,13 @@ export default function AmmoSelectionBeginners() {
             <section className="space-y-4">
                 <h2 className="text-2xl text-ink-100">Verify before you buy a stack</h2>
                 <p className="text-ink-300">
-                    Put the build and round into the simulator, equip the target you care about, set
-                    its condition and facing, then compare a protected zone with an uncovered one.
-                    Add alternatives as extra loadouts so range and target stay fixed while the round
-                    changes.
+                    Choose your build and round, then set the target&rsquo;s gear and durability.
+                    Set your distance in <strong>Range &amp; spray</strong>. On <strong>Body</strong>,
+                    compare a protected zone with an uncovered one. Add a second loadout to try
+                    another round at the same range against the same target.
                 </p>
                 <div className="border border-line-800 bg-steel-800 p-4 text-sm text-ink-400">
-                    <strong className="text-ink-100">Example:</strong> compare an{' '}
+                    Try an{' '}
                     <Link href="/items/weapon-ak74n-factory" className="text-ember hover:underline">
                         AK-74N (Factory)
                     </Link>{' '}
@@ -153,9 +153,9 @@ export default function AmmoSelectionBeginners() {
                     <Link href="/items/helmet-ach-green" className="text-ember hover:underline">
                         ACH Helmet
                     </Link>{' '}
-                    at 60 m. The link restores that exact build, round, target, condition, facing and view.
+                    at 60 m. Tap a number on the silhouette to see how each shot lands.
                     <span className="mt-2 block">
-                        <RouteLink href="/combat-sim?a0w=weapon-ak74n-factory&amp;a0a=ammo-545x39-fmj&amp;da=armor-6b17-upgrade&amp;dad=100&amp;dh=helmet-ach-green&amp;dhd=100&amp;r=60&amp;f=front&amp;v=read">
+                        <RouteLink href="/combat-sim?a0w=weapon-ak74n-factory&amp;a0a=ammo-545x39-fmj&amp;da=armor-6b17-upgrade&amp;dad=100&amp;dh=helmet-ach-green&amp;dhd=100&amp;r=60&amp;v=body">
                             Open the example
                         </RouteLink>
                     </span>

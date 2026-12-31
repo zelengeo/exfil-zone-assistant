@@ -1,291 +1,226 @@
 'use client';
 
-import React, { useState } from 'react';
-import { Loader2 } from 'lucide-react';
+import { useRef, useState } from 'react';
+import Link from 'next/link';
+import { BookOpen, Loader2, Plus, Trash2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { trackAnalyticsEvent } from '@/lib/analytics';
 import Layout from '@/components/layout/Layout';
 import ShareButton from '@/components/ShareButton';
+import ItemIcon from '@/components/items/ItemIcon';
+import { Button } from '@/components/ui/button';
 import Slider from '@/components/ui/slider';
-import { useCombatSim, type SimView } from '../hooks/useCombatSim';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useCombatSim, type CombatSimState } from '../hooks/useCombatSim';
+import { MAX_LOADOUTS, slotLabel } from '../utils/loadout';
 import { RANGE_VALUES } from '../utils/types';
-import { formatShots, shotsColor } from '../utils/scenario';
-import VerdictBar from './VerdictBar';
-import LoadoutRail from './LoadoutRail';
-import TargetView, { type TargetTab } from './TargetView';
-import ZoneReadout from './ZoneReadout';
-import DefenderPanel from './DefenderPanel';
-import LoadoutPicker from './LoadoutPicker';
+import BodyView from './BodyView';
 import CompareView from './CompareView';
+import DefenderPanel from './DefenderPanel';
+import LoadoutPicker, { type LoadoutPickerProps } from './LoadoutPicker';
+import LoadoutRail from './LoadoutRail';
 import NumbersView from './NumbersView';
-import PanelNote from './PanelNote';
+import TargetView from './TargetView';
+import ZoneReadout from './ZoneReadout';
 
-// Live console tooling for the debug page; imported for its side effects, as it always has been.
+// Live console tooling for the debug page.
 import '../utils/combat-test-helper';
 
-/**
- * The simulator's shell: three views, one setup.
- *
- * `Read` is one loadout against the target, `Compare` is all of them side by side, and `Numbers` is
- * the tables. That replaces a `ttk | stk | ctk` display toggle, which only existed because the
- * figure was stamped on the body — with the figures in a panel, all three fit at once and there is
- * nothing to switch between.
- */
-
-const VIEW_LABELS: Record<SimView, string> = {
-    read: 'Read',
-    compare: 'Compare',
-    numbers: 'Numbers',
-};
-
-export default function CombatSimClient() {
-    const sim = useCombatSim();
-    const [tab, setTab] = useState<TargetTab>('body');
-    const [picking, setPicking] = useState<string | null>(null);
-
-    const selectedZone = sim.selectedZoneId
-        ? sim.selected?.byZoneId.get(sim.selectedZoneId) ?? null
-        : sim.selected?.verdict.aimed ?? null;
-
-    const highlightGroup = selectedZone?.zone.group ?? null;
+function Loadouts({ sim }: { sim: CombatSimState }) {
+    const { loadouts, data, active, selectedId, catalogue, setLoadout, update } = sim;
+    const [picker, setPicker] = useState<Pick<LoadoutPickerProps, 'current' | 'initialStep'> | null>(null);
+    const add = useRef<HTMLButtonElement>(null);
+    const full = loadouts.length >= MAX_LOADOUTS;
 
     return (
-        <Layout>
-            <div className="container mx-auto px-4 py-6">
-                <header className="mb-4 flex flex-wrap items-end justify-between gap-4">
-                    <div>
-                        <h1 className="text-3xl md:text-4xl text-ink-100 military-stencil">Combat Simulator</h1>
-                        <p className="text-ink-500 mt-1">What your gun does to what they are wearing.</p>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                        <div className="flex" role="group" aria-label="View">
-                            {(Object.keys(VIEW_LABELS) as SimView[]).map((name) => (
-                                <button
-                                    key={name}
-                                    type="button"
-                                    onClick={() => sim.setView(name)}
-                                    aria-pressed={sim.view === name}
-                                    className={cn(
-                                        'micro-label px-4 min-h-11 border transition-colors',
-                                        sim.view === name
-                                            ? 'border-line-400 bg-steel-650 text-ink-100'
-                                            : 'border-line-800 text-ink-600 hover:text-ink-300',
-                                    )}
-                                >
-                                    {VIEW_LABELS[name]}
-                                </button>
-                            ))}
-                        </div>
-                        <ShareButton
-                            getShareLink={sim.shareLink}
-                            onShared={() => trackAnalyticsEvent({
-                                name: 'comparison_shared',
-                                properties: {loadout_count: sim.loadouts.length},
-                            })}
-                            title="Share setup"
-                        />
-                    </div>
-                </header>
-
-                {sim.error && (
-                    <p className="border border-bad/40 bg-steel-800 p-3 text-sm text-bad mb-4">{sim.error}</p>
-                )}
-
-                {!sim.ready || !sim.target ? (
-                    <div className="flex items-center justify-center gap-2 py-24 text-ink-500">
-                        <Loader2 size={18} className="animate-spin" />
-                        <span className="text-sm">Loading the body model and the part index…</span>
-                    </div>
-                ) : (
-                    <>
-                        {/* On top of the page rather than instead of it: the swap was why the picker
-                            read as a route the reader had to find their way back from. */}
-                        {picking !== null && sim.data && (
-                            <LoadoutPicker
-                                loadoutId={picking}
-                                current={sim.loadouts.find((entry) => entry.id === picking) ?? null}
-                                presets={sim.catalogue.presets}
-                                ammo={sim.catalogue.ammo}
-                                index={sim.data.index}
-                                onPick={(loadout) => {
-                                    sim.setLoadout(picking, loadout);
-                                    setPicking(null);
-                                }}
-                                onClose={() => setPicking(null)}
-                            />
-                        )}
-
-                        <VerdictBar
-                            outcome={sim.selected}
-                            onShowHead={() => { sim.setView('read'); setTab('head'); }}
-                            onExplainSpray={() => sim.setView('numbers')}
-                            className="mb-5"
-                        />
-
-                        {sim.view === 'read' && (
-                            <div className="grid grid-cols-1 shell:grid-cols-[minmax(0,17rem)_minmax(0,1fr)_minmax(0,24rem)] gap-5">
-                                <div className="min-w-0 space-y-4">
-                                    <LoadoutRail
-                                        outcomes={sim.outcomes}
-                                        selectedId={sim.selectedId}
-                                        onSelect={sim.selectLoadout}
-                                        highlightGroup={highlightGroup}
-                                        onCompare={() => sim.setView('compare')}
-                                        onEdit={setPicking}
-                                    />
-                                    {sim.loadouts.length < 4 && (
-                                        <button
-                                            type="button"
-                                            onClick={sim.addLoadout}
-                                            className="w-full min-h-11 micro-label text-ink-400 border border-line-800 hover:border-line-600 hover:text-ink-100 transition-colors"
-                                        >
-                                            + Add a loadout
-                                        </button>
-                                    )}
-                                    <DefenderPanel
-                                        defender={sim.defender}
-                                        onChange={sim.setDefender}
-                                        vests={sim.catalogue.vests}
-                                        helmets={sim.catalogue.helmets}
-                                        shields={sim.catalogue.shields}
-                                    />
-                                </div>
-
-                                <TargetView
-                                    target={sim.target}
-                                    outcome={sim.selected}
-                                    tab={tab}
-                                    onTab={setTab}
-                                    facing={sim.facing}
-                                    onFacing={sim.setFacing}
-                                    selectedZoneId={sim.selectedZoneId}
-                                    onSelectZone={sim.selectZone}
-                                />
-
-                                <div className="min-w-0 space-y-4">
-                                    <RangeControl
-                                        range={sim.range}
-                                        onRange={sim.setRange}
-                                        byRange={sim.byRange}
-                                        selectedId={sim.selectedId}
-                                    />
-                                    <ZoneReadout
-                                        outcome={selectedZone}
-                                        loadout={sim.selected?.loadout ?? null}
-                                        range={sim.range}
-                                        onShowAll={() => sim.setView('numbers')}
-                                    />
-                                </div>
-                            </div>
-                        )}
-
-                        {sim.view === 'compare' && (
-                            <CompareView
-                                outcomes={sim.outcomes}
-                                target={sim.target}
-                                selectedLoadoutId={sim.selectedId}
-                                onSelectLoadout={(id) => { sim.selectLoadout(id); sim.setView('read'); }}
-                            />
-                        )}
-
-                        {sim.view === 'numbers' && (
-                            <NumbersView
-                                outcomes={sim.outcomes}
-                                byRange={sim.byRange}
-                                selectedLoadoutId={sim.selectedId}
-                                onSelectLoadout={sim.selectLoadout}
-                            />
-                        )}
-                    </>
-                )}
-            </div>
-        </Layout>
+        <section className="divide-y divide-line-800 border border-line-800 bg-steel-800">
+            <header className="flex min-h-11 items-center justify-between gap-2 ps-4 pe-2 sm:min-h-12">
+                <h2 className="font-display text-xl font-bold text-ink-100 uppercase">Loadout</h2>
+                <Button
+                    type="button" ref={add} aria-disabled={full} aria-haspopup="dialog"
+                    className="min-h-11 border-0 text-ink-300 aria-disabled:cursor-default aria-disabled:text-ink-500"
+                    variant="quiet"
+                    onClick={() => { if (!full) setPicker({ current: null, initialStep: 'weapon' }); }}
+                >
+                    {!full && <Plus aria-hidden="true" />}
+                    {full ? '4 of 4 loadouts' : 'Add loadout'}
+                </Button>
+            </header>
+            {loadouts.length > 1 && (
+                <div className="flex divide-x divide-line-800" role="group" aria-label="Active loadout">
+                    {loadouts.map(({ id, name, ammo }) => (
+                        <button
+                            key={id}
+                            type="button"
+                            onClick={() => update({ selectedId: id })}
+                            aria-label={`Loadout ${slotLabel(id)}, ${name}, ${ammo?.name ?? 'no round'}`}
+                            aria-pressed={id === selectedId}
+                            className={cn(
+                                'min-h-11 flex-1 gap-1 border-b-2 font-mono hover:bg-steel-700',
+                                id === selectedId ? 'border-b-ember bg-steel-700 text-ink-hi' : 'border-b-transparent text-ink-400',
+                            )}
+                        >
+                            {slotLabel(id)}
+                            {ammo && <ItemIcon item={ammo} size={28} />}
+                        </button>
+                    ))}
+                    <Button type="button" aria-label={`Remove loadout ${slotLabel(selectedId)}`}
+                            variant="quiet" size="icon" className="size-11 border-0 hover:text-bad"
+                            onClick={() => { setLoadout(null); add.current?.focus(); }}>
+                        <Trash2 aria-hidden="true" />
+                    </Button>
+                </div>
+            )}
+            {active ? (
+                <LoadoutRail
+                    loadout={active}
+                    data={data}
+                    ammo={catalogue.ammo}
+                    onEdit={(initialStep) => setPicker({ current: active, initialStep })}
+                />
+            ) : <p className="p-4 text-sm text-ink-400">Add a weapon and a compatible round to start.</p>}
+            {picker && (
+                <LoadoutPicker
+                    {...picker}
+                    loadoutId={picker.current?.id ?? String(loadouts.length)}
+                    data={data}
+                    ammo={catalogue.ammo}
+                    onPick={(loadout) => { setLoadout(loadout); setPicker(null); }}
+                    onClose={() => setPicker(null)}
+                />
+            )}
+        </section>
     );
 }
 
-/**
- * Range, and what it costs.
- *
- * The row under the slider is the falloff reading: the five preset ranges with the shots each takes,
- * so moving the handle is not a leap of faith. The reasoning behind it is in the panel's note rather
- * than standing under it in prose.
- *
- * The slider is the app's own rather than an `input[type=range]`, because the native control insets
- * its track by half a thumb at each end - which on this panel left a visible stretch of track at 0 m
- * and at 600 m that the handle could not reach.
- */
-function RangeControl({
-    range, onRange, byRange, selectedId,
-}: {
-    range: number;
-    onRange: (range: number) => void;
-    byRange: { range: number; outcomes: import('../utils/scenario').LoadoutOutcome[] }[];
-    selectedId: string;
-}) {
+function Analysis({ sim }: { sim: CombatSimState }) {
+    const { active, selected, outcomes, range, selectedZoneId, view, update } = sim;
+    const reading = selected?.byZoneId.get(selectedZoneId);
+    const shotsTab = useRef<HTMLButtonElement>(null);
+    const rangeTab = useRef<HTMLButtonElement>(null);
+    if (!selected || !reading) {
+        return <ZoneReadout outcome={null} loadout={active ?? null} range={range} />;
+    }
+
+    const comparison = {
+        outcomes, selected, zone: reading.zone, range,
+        onInspect(selectedId: string, selectedZoneId: string, range: number) {
+            update({ selectedId, selectedZoneId, range, view: 'read' });
+            shotsTab.current?.focus({ preventScroll: true });
+            shotsTab.current?.scrollIntoView({ block: 'nearest' });
+        },
+    };
+
+    const zonePicker = (
+        <TargetView outcome={selected} selectedZoneId={selectedZoneId}
+                    onSelectZone={(selectedZoneId) => update({ selectedZoneId })} />
+    );
+
     return (
-        <section className="border border-line-800 bg-steel-800 p-4">
-            <div className="flex items-center justify-between gap-2">
-                <h2 className="eyebrow">Range</h2>
-                <div className="flex items-center gap-1">
-                    <span className="font-mono tabular text-lg text-ink-hi">{range} m</span>
-                    <PanelNote label="the range row">
-                        <p>
-                            The row below is the falloff: the five preset ranges with the shots each takes
-                            to centre mass, so moving the handle is not a leap of faith.
-                        </p>
-                        <p>
-                            Every published round carries ballistic curves, and past point blank those curves
-                            supply the damage outright &mdash; which is why a build can simply stop being able
-                            to kill somewhere along the row.
-                        </p>
-                    </PanelNote>
+        <div className="@container min-w-0">
+            <Tabs value={view} className="gap-3" onValueChange={(view) => {
+                if (view === 'body' || view === 'read' || view === 'compare' || view === 'numbers') update({ view });
+            }}>
+                <TabsList aria-label="Analysis" className="h-auto w-full justify-start rounded-none border-b border-line-700 bg-transparent p-0">
+                    {[
+                        ['body', 'Body'], ['read', 'Shots'], ['compare', 'Compare'], ['numbers', 'Range & spray'],
+                    ].map(([value, title]) => (
+                        <TabsTrigger
+                            key={value} value={value}
+                            ref={value === 'read' ? shotsTab : value === 'numbers' ? rangeTab : undefined}
+                            className="min-h-11 scroll-mt-20 rounded-none border-0 border-b-2 px-1 font-display text-base font-bold text-ink-400 uppercase hover:bg-steel-800 hover:text-ink-hi data-[state=active]:border-ember data-[state=active]:bg-steel-800 data-[state=active]:text-ink-hi data-[state=active]:shadow-none @sm:flex-none @sm:px-5 @sm:text-lg"
+                        >
+                            {title}
+                        </TabsTrigger>
+                    ))}
+                </TabsList>
+                <TabsContent value="body">
+                    <BodyView outcome={selected} range={range} metric={sim.metric}
+                              onMetricChange={(metric) => update({ metric })}
+                              onSelectZone={(id) => comparison.onInspect(selected.loadoutId, id, range)} />
+                </TabsContent>
+                <TabsContent value="read" className="space-y-3">
+                    <div className="flex items-stretch gap-2">
+                        {zonePicker}
+                        {range > 0 && (
+                            <Button variant="quiet" className="h-auto min-w-16 border-line-700 bg-steel-800 font-mono text-ink-300"
+                                    aria-label={`Change range, ${range} metres`}
+                                    onClick={() => { update({ view: 'numbers' }); rangeTab.current?.focus(); }}>
+                                {range} m
+                            </Button>
+                        )}
+                    </div>
+                    <ZoneReadout outcome={reading} loadout={selected.loadout} range={range} />
+                </TabsContent>
+                <TabsContent value="compare"><CompareView {...comparison} /></TabsContent>
+                <TabsContent value="numbers" className="space-y-3">
+                    <div className="grid gap-2 @md:grid-cols-[minmax(12rem,1fr)_minmax(12rem,1.3fr)]">
+                        {zonePicker}
+                        <div className="flex min-w-0 items-center gap-4 border border-line-800 bg-steel-800 ps-3 pe-5">
+                            <span className="py-2">
+                                <span className="eyebrow block">Range</span>
+                                <span className="mt-1 block w-14 font-mono text-base leading-tight whitespace-nowrap text-ink-hi tabular">{range} m</span>
+                            </span>
+                            <Slider value={range} min={0} max={600} step={10} ticks={RANGE_VALUES} label="Range in metres"
+                                    valueText={(value) => `${value} metres`} onChange={(range) => update({ range })} />
+                        </div>
+                    </div>
+                    <NumbersView {...comparison} />
+                </TabsContent>
+            </Tabs>
+        </div>
+    );
+}
+
+export default function CombatSimClient() {
+    const { error, sim } = useCombatSim();
+    return (
+        <Layout containerClassName="w-full max-w-6xl px-3 py-3 sm:px-6 sm:py-6">
+            <header className="mb-3 flex items-center justify-between gap-1 sm:mb-4">
+                <h1 className="font-display text-xl leading-tight font-extrabold tracking-wide text-ink-100 uppercase min-[375px]:text-2xl sm:text-4xl">
+                    Combat Sim<span className="max-[375px]:sr-only">ulator</span>
+                </h1>
+                <div className="flex items-center sm:gap-3">
+                    <Link href="/guides/combat-sim-usage" className="flex min-h-11 min-w-11 items-center justify-center gap-2 text-sm text-ink-400 hover:text-ink-hi">
+                        <BookOpen size={17} aria-hidden="true" />
+                        <span className="max-sm:sr-only">Guide</span>
+                    </Link>
+                    {sim && (
+                        <ShareButton
+                            getShareLink={sim.shareLink} title="Share setup" variant="quiet" size="default"
+                            className="min-h-11 text-ink-200 max-[375px]:has-[>svg]:px-2"
+                            onShared={() => trackAnalyticsEvent({
+                                name: 'comparison_shared', properties: { loadout_count: sim.loadouts.length },
+                            })}
+                        />
+                    )}
                 </div>
-            </div>
-
-            <Slider
-                value={range}
-                min={0}
-                max={600}
-                step={10}
-                onChange={onRange}
-                label="Range in metres"
-                valueText={(value) => `${value} metres`}
-                ticks={RANGE_VALUES}
-                className="mt-1"
-            />
-
-            <ul className="grid grid-cols-5 gap-1 mt-3">
-                {RANGE_VALUES.map((value) => {
-                    const entry = byRange.find((row) => row.range === value);
-                    const outcome = entry?.outcomes.find((row) => row.loadoutId === selectedId)
-                        ?? entry?.outcomes[0];
-                    const shots = outcome?.verdict.aimed?.shotsToKill;
-                    return (
-                        <li key={value}>
-                            <button
-                                type="button"
-                                onClick={() => onRange(value)}
-                                aria-pressed={range === value}
-                                className={cn(
-                                    'w-full min-h-11 border transition-colors flex flex-col items-center justify-center',
-                                    range === value
-                                        ? 'border-line-400 bg-steel-650'
-                                        : 'border-line-800 hover:border-line-600',
-                                )}
-                            >
-                                <span className="micro-label text-ink-600">{value} m</span>
-                                <span
-                                    className="font-mono tabular text-sm"
-                                    style={{ color: shots === undefined ? undefined : shotsColor(shots) }}
-                                >
-                                    {shots === undefined ? '—' : formatShots(shots)}
-                                </span>
-                            </button>
-                        </li>
-                    );
-                })}
-            </ul>
-        </section>
+            </header>
+            {error ? (
+                <div role="alert" className="border border-bad/40 bg-steel-800 p-4 text-sm text-bad">
+                    {error}
+                    <Button type="button" variant="quiet" className="ms-3 min-h-11" onClick={() => window.location.reload()}>Retry</Button>
+                </div>
+            ) : sim ? (
+                <div className="grid items-start gap-3 sm:gap-4 shell:grid-cols-[minmax(21rem,35%)_minmax(0,1fr)] shell:gap-5">
+                    <div className="grid min-w-0 items-start gap-3 sm:gap-4 sm:max-shell:grid-cols-2">
+                        <Loadouts sim={sim} />
+                        <DefenderPanel
+                            defender={sim.defender}
+                            onChange={sim.setDefender}
+                            vests={sim.catalogue.vests}
+                            helmets={sim.catalogue.helmets}
+                            shields={sim.catalogue.shields}
+                        />
+                    </div>
+                    <Analysis sim={sim} />
+                </div>
+            ) : (
+                <div role="status" className="flex items-center justify-center gap-2 py-24 text-sm text-ink-400">
+                    <Loader2 size={18} className="animate-spin" aria-hidden="true" />
+                    Loading simulator…
+                </div>
+            )}
+        </Layout>
     );
 }

@@ -33,10 +33,7 @@ export type GradeTier = typeof GRADE_TIERS[number];
  * Ember for the worst rung, then warn, info, good — the Cold Steel semantic ramp, and the palette
  * the gunsmith's bands have used since they shipped.
  *
- * One surface deviates on the worst rung and says so: the combat simulator paints a body capsule in
- * these tones, and ember is already the selection colour on that canvas. Its own ramp is declared
- * in `combat-sim/utils/scenario.ts` with that reason attached — the tiers and the meter are shared,
- * a single hue is not.
+ * The simulator shares this palette. Its shot thresholds are independent of peer rankings.
  */
 export const GRADE_COLORS: Record<GradeTier, string> = {
     bottom: '#FF4A24',
@@ -94,7 +91,7 @@ export function gradeFromPercentile(
 export interface GradeStop {
     max: number;
     label: string;
-    /** Overrides the shared hue for this rung. Used once, and the reason travels with the caller. */
+    /** Optional override for a surface with its own colour semantics. */
     color?: string;
 }
 

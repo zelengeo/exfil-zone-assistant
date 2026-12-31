@@ -172,7 +172,7 @@ truncating the title to make room for its own explanation is a bad trade.
 
 ### Existing debt
 
-`NumbersView` and `LoadoutRail` now use `PanelNote`; the spray-estimate label stays visible.
+`NumbersView` and `LoadoutPicker` use `PanelNote`. The spray estimate stays labelled on the page.
 `HeadZoneTable` still has a closing `micro-label` paragraph (checked 2026-09-06). When that component
 is next changed, classify its subjects with the ladder rather than copying the paragraph pattern.
 

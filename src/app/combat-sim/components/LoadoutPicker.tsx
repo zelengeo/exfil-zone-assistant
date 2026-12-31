@@ -1,394 +1,314 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Search, X } from 'lucide-react';
-import { cn } from '@/lib/utils';
-import { Input } from '@/components/ui/input';
-import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
-import ItemIcon from '@/components/items/ItemIcon';
-import { useSavedBuilds } from '@/app/gunsmith/hooks/useSavedBuilds';
-import { assembleBuild, presetToFitted } from '@/lib/gunsmith/build';
-import { findPart, type PartIndex } from '@/lib/gunsmith/compatibility';
+import { ArrowLeft, ArrowUpRight, Check, ChevronRight, Search, X } from 'lucide-react';
 import type { Ammunition, Weapon } from '@/types/items';
-import type { AssembledBuild } from '@/lib/gunsmith/build';
-import {
-    gunsmithLink,
-    loadoutFromPreset,
-    loadoutFromSaved,
-    type Loadout,
-} from '../utils/loadout';
+import { weaponClassOf } from '@/lib/gunsmith/bands';
+import { findPart } from '@/lib/gunsmith/compatibility';
+import { cn } from '@/lib/utils';
+import type { GunsmithData } from '@/services/GunsmithService';
+import { useSavedBuilds } from '@/app/gunsmith/hooks/useSavedBuilds';
+import GunsmithStats from '@/components/gunsmith/GunsmithStats';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { gunsmithLink, loadoutFromPreset, loadoutFromSaved, type Loadout } from '../utils/loadout';
 import { AmmoRow } from './AmmoDisplay';
+import { WeaponSummary } from './LoadoutRail';
 import PanelNote from './PanelNote';
 
-/**
- * Choosing what to shoot with.
- *
- * A dialog now, rather than a view the page swapped itself for. The swap was the whole reason the
- * picker was hard to leave: it arrived with no scrim and no frame, so it read as a route the reader
- * had navigated to, and the only way back was a `Close` word in the corner. A modal announces both
- * facts a reader needs at once - this is on top of the page you were reading, and Escape, the scrim
- * or the button will put you back on it.
- *
- * The gun and the round get one column each, because the round is at least the gun's equal here and
- * used to be a chip strip in a footer. See `AmmoDisplay` for why.
- *
- * Parts stay read-only. The bench is one link away and it is a whole route; a second, worse copy of
- * it inside a modal would be the sort of thing nobody maintains.
- */
-
 export interface LoadoutPickerProps {
-    /** The slot being filled. */
     loadoutId: string;
     current: Loadout | null;
-    presets: Weapon[];
+    data: GunsmithData;
     ammo: Ammunition[];
-    index: PartIndex;
+    initialStep: 'weapon' | 'ammo';
     onPick: (loadout: Loadout) => void;
     onClose: () => void;
 }
 
-/**
- * The bench's six figures. `reaches` is whether the simulator's arithmetic reads it at all - two
- * do, and a reader who has just spent an hour on recoil will otherwise assume all six move the
- * answer. Marked rather than explained: the note carries the sentence.
- */
-const FIGURES = [
-    { key: 'firingPower', label: 'Firing power', reaches: true, precision: 0 },
-    { key: 'RPM', label: 'Fire rate', reaches: true, precision: 0 },
-    { key: 'spreadMOA', label: 'Spread', reaches: false, precision: 1 },
-    { key: 'verticalRecoil', label: 'Vert. recoil', reaches: false, precision: 0 },
-    { key: 'horizontalRecoil', label: 'Horiz. recoil', reaches: false, precision: 0 },
-    { key: 'ergonomics', label: 'Ergonomics', reaches: false, precision: 0 },
-] as const;
+// Players type AK74, AK-74 or AK 74 for the same family. Keep variant names searchable too.
+const searchable = (text: string) => text.toLowerCase().replace(/[\s.-]/g, '');
 
-function figureOf(build: AssembledBuild, key: typeof FIGURES[number]['key']): number | null {
-    const value = build.display[key];
-    return typeof value === 'number' ? value : null;
+function classLabel(name: string | null) {
+    if (!name) return 'Other';
+    if (name === 'Boltaction') return 'Bolt action';
+    return name.charAt(0).toUpperCase() + name.slice(1);
 }
 
+interface WeaponChoiceProps {
+    item: Weapon | Loadout;
+    data: GunsmithData;
+    selected: boolean;
+    onSelect: () => void;
+}
+
+function WeaponChoice({ item, data, selected, onSelect }: WeaponChoiceProps) {
+    return (
+        <button
+            type="button"
+            aria-pressed={selected}
+            onClick={onSelect}
+            className={cn(
+                'w-full justify-start gap-3 border-s-2 px-3 py-2.5 text-left',
+                'transition-colors focus-visible:-outline-offset-2',
+                selected ? 'border-ember bg-steel-700' : 'border-transparent hover:bg-steel-750',
+            )}
+        >
+            <WeaponSummary weapon={item} data={data} />
+            {selected
+                ? <Check size={16} className="shrink-0 text-ember" aria-hidden="true" />
+                : <ChevronRight size={16} className="shrink-0 text-ink-500" aria-hidden="true" />}
+        </button>
+    );
+}
+
+function buildOption(id: string, name: string, item: Loadout | null) {
+    const group = classLabel(weaponClassOf(item?.receiver));
+    return {
+        id, name, item, group,
+        search: searchable(`${name} ${item?.receiver.name ?? ''} ${item?.build.sim.caliber ?? ''} ${group}`),
+    };
+}
+
+/** One draft across both steps. Opening Ammunition directly preserves even an unsaved shared build. */
 export default function LoadoutPicker({
-    loadoutId, current, presets, ammo, index, onPick, onClose,
+    loadoutId, current, data, ammo, initialStep, onPick, onClose,
 }: LoadoutPickerProps) {
     const { builds, ready } = useSavedBuilds();
+    const searchId = useId();
+    const classId = useId();
     const [query, setQuery] = useState('');
-    const [draft, setDraft] = useState<Loadout | null>(current);
+    const [weaponClass, setWeaponClass] = useState('all');
+    const [step, setStep] = useState(current ? initialStep : 'weapon');
+    const [draft, setDraft] = useState(current);
+    const [choice, setChoice] = useState(current?.ammo);
+    const opener = useRef<HTMLElement | null>(null);
+    const title = useRef<HTMLHeadingElement>(null);
 
-    const filter = query.trim().toLowerCase();
-    const matchingPresets = useMemo(
-        () => (filter ? presets.filter((preset) => preset.name.toLowerCase().includes(filter)) : presets),
-        [presets, filter],
-    );
-    const matchingBuilds = useMemo(
-        () => (filter ? builds.filter((build) => build.name.toLowerCase().includes(filter)) : builds),
-        [builds, filter],
-    );
+    // The old focused row is removed when moving between steps.
+    useEffect(() => {
+        if (opener.current) title.current?.focus();
+    }, [step]);
 
-    // What the deltas are measured against: the preset this build started from, assembled.
-    const baseline = useMemo((): AssembledBuild | null => {
-        if (!draft || draft.source.kind !== 'build') return null;
-        const savedId = draft.source.savedId;
-        const saved = builds.find((build) => build.id === savedId);
-        const preset = saved?.basePresetId
-            ? presets.find((entry) => entry.id === saved.basePresetId)
-            : undefined;
-        if (!preset) return null;
-        const receiver = findPart(index, preset.receiverId);
-        if (!receiver) return null;
-        return assembleBuild(receiver, presetToFitted(preset, index), index);
-    }, [draft, builds, presets, index]);
+    // Prepare the small saved set once. Only assemble catalogue presets when the user picks one.
+    const options = useMemo(() => {
+        if (step !== 'weapon') return [];
+        const saved = ready ? builds.map((build) => buildOption(
+            build.id, build.name, loadoutFromSaved(loadoutId, build, data.index, null),
+        )) : [];
+        // Shared builds have no local id. Keep them reachable when going back from their rounds.
+        if (current?.source.kind === 'build' && !current.source.savedId) {
+            saved.unshift(buildOption('shared', current.name, current));
+        }
+        const presets = data.presets.map((preset) => {
+            const receiver = findPart(data.index, preset.receiverId);
+            const group = classLabel(weaponClassOf(receiver));
+            return {
+                id: preset.id, name: preset.name, item: receiver ? preset : null, group,
+                search: searchable(`${preset.name} ${preset.family ?? ''} ${preset.stats.caliber} ${group}`),
+            };
+        }).sort((a, b) => a.name.localeCompare(b.name));
+        return [...saved, ...presets];
+    }, [step, current, ready, builds, loadoutId, data]);
 
-    // The magazine fixes the calibre, so this list is the reader's whole choice of round.
-    const rounds = useMemo(() => {
-        const caliber = draft?.build.sim.caliber;
-        if (!caliber) return [];
-        return ammo
-            .filter((round) => round.stats.caliber === caliber)
-            .sort((a, b) => b.stats.penetration - a.stats.penetration);
-    }, [ammo, draft]);
+    const classes = [...new Set(options.map((option) => option.group))].sort();
+    const needle = searchable(query);
+    const selectedId = draft?.source.kind === 'preset' ? draft.source.presetId : draft?.source.savedId ?? 'shared';
+    const matching = options
+        .filter((option) => (weaponClass === 'all' || weaponClass === option.group) && option.search.includes(needle))
+        .sort((a, b) => Number(b.id === selectedId) - Number(a.id === selectedId));
 
-    const bestPenetration = rounds.length ? Math.max(...rounds.map((r) => r.stats.penetration)) : null;
-    const bestDamage = rounds.length ? Math.max(...rounds.map((r) => r.stats.damage)) : null;
+    const chooseWeapon = (weapon: Weapon | Loadout) => {
+        const next = 'category' in weapon ? loadoutFromPreset(loadoutId, weapon, data.index, null) : weapon;
+        if (next) {
+            setDraft(next);
+            setStep('ammo');
+        }
+    };
+
+    // Preserve a compatible round even when the preset changes. Otherwise preview the highest
+    // penetration round and show it explicitly before the player commits either selection.
+    const caliber = draft?.build.sim.caliber;
+    const rounds = ammo.filter((round) => round.stats.caliber === caliber)
+        .sort((a, b) => b.stats.penetration - a.stats.penetration);
+    const round = rounds.find((entry) => entry.id === choice?.id)
+        ?? rounds.find((entry) => entry.id === current?.ammo?.id)
+        ?? rounds[0];
+    const baseId = draft?.source.kind === 'build'
+        ? builds.find((entry) => entry.id === selectedId)?.basePresetId : undefined;
+    const baseline = baseId ? data.presets.find((entry) => entry.id === baseId) : undefined;
 
     return (
-        <Dialog open onOpenChange={(next) => { if (!next) onClose(); }}>
+        <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
             <DialogContent
                 showCloseButton={false}
-                className={cn(
-                    'bg-steel-800 border-line-700 rounded-none p-0 gap-0 block',
-                    'w-[calc(100%-1rem)] max-w-5xl sm:max-w-5xl',
-                    'max-h-[92vh] overflow-y-auto',
-                )}
+                aria-describedby={undefined}
+                onOpenAutoFocus={(event) => {
+                    event.preventDefault();
+                    if (!opener.current && document.activeElement instanceof HTMLElement) {
+                        opener.current = document.activeElement;
+                    }
+                    title.current?.focus();
+                }}
+                onCloseAutoFocus={(event) => {
+                    event.preventDefault();
+                    opener.current?.focus();
+                }}
+                className="flex max-h-[92dvh] max-w-[calc(100%-1rem)] flex-col gap-0 overflow-y-auto
+                    overscroll-contain rounded-none border-line-700 bg-steel-800 p-0 shadow-none sm:max-w-2xl sm:p-0"
             >
-                <header className="sticky top-0 z-10 flex items-center gap-3 px-4 py-3 bg-steel-800 border-b border-line-700">
-                    <DialogTitle className="text-xl text-ink-100 military-stencil flex-1 min-w-0 truncate">
-                        {current ? 'Change loadout' : 'Choose a loadout'}
+                <header className="flex shrink-0 items-center gap-2 border-b border-line-800 p-2">
+                    {step === 'ammo' && (
+                        <Button variant="quiet" size="icon" className="size-11" aria-label="Change weapon"
+                            onClick={() => setStep('weapon')}>
+                            <ArrowLeft aria-hidden="true" />
+                        </Button>
+                    )}
+                    <DialogTitle ref={title} tabIndex={-1} className="pl-1 text-xl text-ink-hi uppercase">
+                        {step === 'weapon' ? 'Choose weapon' : 'Choose ammunition'}
                     </DialogTitle>
-                    <button
-                        type="button"
-                        onClick={onClose}
-                        className="shrink-0 w-11 h-11 flex items-center justify-center border border-line-700
-                            text-ink-400 hover:text-ink-hi hover:border-line-400 transition-colors"
-                        aria-label="Close without changing the loadout"
-                    >
-                        <X size={18} aria-hidden="true" />
-                    </button>
+                    <PanelNote label={step === 'weapon' ? 'weapon stats' : 'round stats'} className="size-11">
+                        {step === 'weapon' ? (
+                            <p>Firing power scales damage. The four bars rank it against presets in the same class.
+                                Fire rate sets the time between shots.</p>
+                        ) : (
+                            <p>Penetration uses the same six steps as armour class. The four damage bars
+                                compare base damage within this calibre, per pellet for buckshot.
+                                Grades need at least six rounds.</p>
+                        )}
+                    </PanelNote>
+                    <Button variant="quiet" size="icon" className="ml-auto size-11" aria-label="Close without changes"
+                        onClick={onClose}>
+                        <X aria-hidden="true" />
+                    </Button>
                 </header>
 
-                <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,21rem)_minmax(0,1fr)]">
-                    {/* the gun */}
-                    <div className="border-b lg:border-b-0 lg:border-r border-line-800 min-w-0">
-                        <div className="p-3 border-b border-line-900">
-                            <div className="relative">
-                                <Search
-                                    size={15}
-                                    aria-hidden="true"
-                                    className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-700 pointer-events-none"
-                                />
-                                <Input
-                                    value={query}
-                                    onChange={(event) => setQuery(event.target.value)}
-                                    placeholder={`Search ${presets.length} presets, ${builds.length} builds`}
-                                    aria-label="Search guns"
-                                    className="min-h-11 pl-9"
-                                />
+                {step === 'weapon' || !draft ? (
+                    <>
+                        <search className="flex shrink-0 flex-wrap items-end gap-2 border-b border-line-800 p-3">
+                            <div className="min-w-0 flex-[1_1_9rem]">
+                                <label htmlFor={searchId} className="mb-1.5 block text-xs text-ink-400">
+                                    Search weapons and builds
+                                </label>
+                                <div className="relative">
+                                    <Search size={16} aria-hidden="true"
+                                        className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-500" />
+                                    <Input
+                                        id={searchId}
+                                        type="search"
+                                        value={query}
+                                        onChange={(event) => setQuery(event.target.value)}
+                                        placeholder="Name or calibre"
+                                        className="min-h-11 rounded-none border-line-600 bg-steel-850 pl-9"
+                                    />
+                                </div>
                             </div>
-                        </div>
-
-                        <div className="max-h-[40vh] overflow-y-auto lg:max-h-[60vh]">
-                            {ready && matchingBuilds.length > 0 && (
-                                <>
-                                    <p className="eyebrow px-3 pt-3 pb-1.5">
-                                        My builds &mdash; {matchingBuilds.length}
-                                    </p>
-                                    <ul className="divide-y divide-line-900">
-                                        {matchingBuilds.map((build) => (
-                                            <li key={build.id}>
-                                                <GunRow
-                                                    name={build.name}
-                                                    sub={`${build.parts.length} parts`}
-                                                    selected={draft?.source.kind === 'build'
-                                                        && draft.source.savedId === build.id}
-                                                    onSelect={() => {
-                                                        const loadout = loadoutFromSaved(
-                                                            loadoutId, build, index, draft?.ammo ?? null,
-                                                        );
-                                                        if (loadout) setDraft(withDefaultRound(loadout, ammo));
-                                                    }}
-                                                />
-                                            </li>
+                            <div>
+                                <label htmlFor={classId} className="mb-1.5 block text-xs text-ink-400">Class</label>
+                                <Select value={weaponClass} onValueChange={setWeaponClass}>
+                                    <SelectTrigger id={classId} className="min-h-11 w-32 rounded-none bg-steel-850">
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent className="rounded-none">
+                                        <SelectItem className="min-h-11" value="all">All classes</SelectItem>
+                                        {classes.map((group) => (
+                                            <SelectItem key={group} className="min-h-11" value={group}>{group}</SelectItem>
                                         ))}
-                                    </ul>
-                                </>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                        </search>
+                        <div key="weapons" className="max-h-[60dvh] min-h-24 overflow-y-auto overscroll-contain">
+                            {matching.length === 0 ? (
+                                <p role="status" className="p-6 text-center text-sm text-ink-400">
+                                    No weapons match these filters.
+                                </p>
+                            ) : (
+                                <ul className="divide-y divide-line-800">
+                                    {matching.map(({ id, name, item }) => (
+                                        <li key={id}>
+                                            {item ? (
+                                                <WeaponChoice
+                                                    item={item}
+                                                    data={data}
+                                                    selected={!!draft && id === selectedId}
+                                                    onSelect={() => chooseWeapon(item)}
+                                                />
+                                            ) : (
+                                                <p className="p-3 text-sm text-ink-400 wrap-anywhere">{name} · Missing receiver</p>
+                                            )}
+                                        </li>
+                                    ))}
+                                </ul>
                             )}
-
-                            <p className="eyebrow px-3 pt-3 pb-1.5">Presets &mdash; {matchingPresets.length}</p>
-                            <ul className="divide-y divide-line-900">
-                                {matchingPresets.map((preset) => (
-                                    <li key={preset.id}>
-                                        <GunRow
-                                            item={preset}
-                                            name={preset.name}
-                                            sub={`${preset.stats.caliber} · ${preset.stats.fireRate} RPM`}
-                                            selected={draft?.source.kind === 'preset'
-                                                && draft.source.presetId === preset.id}
-                                            onSelect={() => {
-                                                const loadout = loadoutFromPreset(loadoutId, preset, index, null);
-                                                if (loadout) setDraft(withDefaultRound(loadout, ammo));
-                                            }}
+                        </div>
+                    </>
+                ) : (
+                    <div key="rounds" className="min-h-28 overflow-y-auto overscroll-contain">
+                        <div className="flex items-center gap-3 px-3 pt-3">
+                            <WeaponSummary weapon={draft} data={data} />
+                        </div>
+                        <div className="relative border-b border-line-700 px-3">
+                            <details>
+                                <summary className="min-h-11 w-fit max-w-[calc(100%-7rem)] cursor-pointer py-3 text-sm text-ink-300 hover:text-ink-hi">
+                                    Weapon stats
+                                </summary>
+                                <GunsmithStats
+                                    display={draft.build.display}
+                                    baseline={baseline?.gunsmithDisplay}
+                                    bands={data.bands}
+                                    weaponClass={weaponClassOf(draft.receiver)}
+                                    className="pb-3"
+                                />
+                            </details>
+                            <Link href={gunsmithLink(draft)} prefetch={false}
+                                className="absolute top-0 right-3 inline-flex min-h-11 items-center gap-1 text-sm text-ink-300 hover:text-ink-hi">
+                                Gunsmith <ArrowUpRight size={16} aria-hidden="true" />
+                            </Link>
+                        </div>
+                        {rounds.length === 0 ? (
+                            <p className="p-6 text-sm text-warn">No compatible rounds. Choose another weapon.</p>
+                        ) : (
+                            <ul className="divide-y divide-line-800">
+                                {rounds.map((entry) => (
+                                    <li key={entry.id}>
+                                        <AmmoRow
+                                            ammo={entry}
+                                            catalogue={rounds}
+                                            selected={entry.id === round?.id}
+                                            onSelect={() => setChoice(entry)}
                                         />
                                     </li>
                                 ))}
                             </ul>
-                            {matchingPresets.length === 0 && matchingBuilds.length === 0 && (
-                                <p className="px-3 py-6 text-sm text-ink-600">Nothing matches that search.</p>
-                            )}
-                        </div>
-                    </div>
-
-                    {/* the round, and what the gun brings to it */}
-                    <div className="min-w-0">
-                        {!draft ? (
-                            <p className="p-6 text-sm text-ink-500">Pick a gun to choose its round.</p>
-                        ) : (
-                            <>
-                                <div className="p-4 border-b border-line-900">
-                                    <div className="flex items-start gap-3">
-                                        <div className="min-w-0 flex-1">
-                                            <h3 className="text-lg text-ink-100 truncate">{draft.name}</h3>
-                                            <p className="micro-label text-ink-600 mt-0.5">
-                                                {draft.source.kind === 'preset' ? 'Factory preset' : 'Your build'}
-                                                {' · '}
-                                                {draft.build.parts.length} parts
-                                                {' · '}
-                                                {draft.build.sim.caliber ?? 'no calibre'}
-                                            </p>
-                                        </div>
-                                        <Link
-                                            href={gunsmithLink(draft)}
-                                            className="shrink-0 micro-label text-ink-400 hover:text-ink-hi min-h-11 px-3
-                                                border border-line-700 hover:border-line-400 inline-flex items-center
-                                                transition-colors"
-                                        >
-                                            Gunsmith &#8599;
-                                        </Link>
-                                    </div>
-
-                                    <div className="flex items-center justify-between mt-3">
-                                        <p className="eyebrow">Bench figures</p>
-                                        <PanelNote label="the bench figures">
-                                            <p>
-                                                Only two reach the damage model, and they are the two marked:{' '}
-                                                <span className="text-ink-200">firing power</span>, which scales
-                                                every shot by <span className="font-mono">0.9 + 0.2 &times; fp</span>,
-                                                and <span className="text-ink-200">fire rate</span>, which sets the
-                                                time between them.
-                                            </p>
-                                            <p>
-                                                Recoil and spread decide whether you land the shots, which is what
-                                                the spray estimate is for. Ergonomics reaches nothing here.
-                                            </p>
-                                        </PanelNote>
-                                    </div>
-
-                                    <ul className="grid grid-cols-3 sm:grid-cols-6 gap-px bg-line-900 mt-1 border border-line-900">
-                                        {FIGURES.map((figure) => {
-                                            const value = figureOf(draft.build, figure.key);
-                                            const base = baseline ? figureOf(baseline, figure.key) : null;
-                                            const delta = value !== null && base !== null ? value - base : null;
-                                            return (
-                                                <li
-                                                    key={figure.key}
-                                                    className={cn(
-                                                        'bg-steel-850 p-2 border-t-2',
-                                                        figure.reaches
-                                                            ? 'border-ember'
-                                                            : 'border-transparent opacity-60',
-                                                    )}
-                                                >
-                                                    <p className="micro-label text-ink-700 truncate">{figure.label}</p>
-                                                    <p className="font-mono tabular text-base text-ink-100 leading-tight mt-1">
-                                                        {value === null ? '—' : value.toFixed(figure.precision)}
-                                                    </p>
-                                                    {delta !== null && Math.abs(delta) >= 0.05 && (
-                                                        <p className="micro-label text-ink-600 mt-0.5">
-                                                            {delta > 0 ? '+' : '−'}{Math.abs(delta).toFixed(1)}
-                                                        </p>
-                                                    )}
-                                                </li>
-                                            );
-                                        })}
-                                    </ul>
-                                </div>
-
-                                <div className="p-4">
-                                    <div className="flex items-center justify-between mb-1">
-                                        <p className="eyebrow">
-                                            Round &mdash; {rounds.length} in {draft.build.sim.caliber ?? 'this calibre'}
-                                        </p>
-                                        <PanelNote label="the round list">
-                                            <p>The magazine fixes the calibre, so this list is the whole choice.</p>
-                                            <p>
-                                                Penetration is drawn on the same ladder as armour class, because the
-                                                game compares them directly: a round penetrates on the difference
-                                                between the two, so a pen 4 round against a class 4 plate is the even
-                                                fight the rungs show.
-                                            </p>
-                                        </PanelNote>
-                                    </div>
-
-                                    {rounds.length === 0 ? (
-                                        <p className="text-sm text-ink-500">
-                                            Nothing in the catalogue chambers this calibre.
-                                        </p>
-                                    ) : (
-                                        <ul className="divide-y divide-line-900 border border-line-800 lg:max-h-[38vh] lg:overflow-y-auto">
-                                            {rounds.map((round) => (
-                                                <li key={round.id}>
-                                                    <AmmoRow
-                                                        ammo={round}
-                                                        selected={draft.ammo?.id === round.id}
-                                                        onSelect={() => setDraft({ ...draft, ammo: round })}
-                                                        isBestPenetration={round.stats.penetration === bestPenetration}
-                                                        isBestDamage={round.stats.damage === bestDamage}
-                                                    />
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    )}
-                                </div>
-                            </>
                         )}
                     </div>
-                </div>
+                )}
 
-                <footer className="sticky bottom-0 flex items-center justify-end gap-2 px-4 py-3
-                    bg-steel-800 border-t border-line-700">
-                    <button
-                        type="button"
-                        onClick={onClose}
-                        className="micro-label text-ink-400 hover:text-ink-hi min-h-11 px-4 border border-line-700
-                            hover:border-line-400 transition-colors"
-                    >
-                        Cancel
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() => draft && onPick(draft)}
-                        disabled={!draft?.ammo}
-                        className="micro-label text-ink-hi bg-ember hover:bg-ember-hover min-h-11 px-5
-                            disabled:opacity-40 disabled:hover:bg-ember transition-colors"
-                    >
-                        {draft?.ammo ? 'Use this loadout' : 'Pick a round'}
-                    </button>
+                <footer className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-line-700 bg-steel-850 p-3">
+                    {step === 'weapon' && (
+                        <span className="me-auto text-sm text-ink-400">
+                            {matching.length} {matching.length === 1 ? 'weapon' : 'weapons'}
+                        </span>
+                    )}
+                    {step === 'ammo' && draft && round ? (
+                        <>
+                            <span className="min-w-0 flex-1 text-sm text-ink-100 wrap-break-word" role="status">
+                                <span className="eyebrow mb-1 block">Selected</span>{round.name}
+                            </span>
+                            <Button variant="ember" className="min-h-11 font-display text-base font-semibold uppercase"
+                                onClick={() => onPick({ ...draft, ammo: round })}>
+                                Use loadout
+                            </Button>
+                        </>
+                    ) : (
+                        <Button variant="quiet" className="min-h-11" onClick={onClose}>Cancel</Button>
+                    )}
                 </footer>
             </DialogContent>
         </Dialog>
-    );
-}
-
-/**
- * A gun keeps its round when one still chambers; otherwise it takes the hardest-hitting one that
- * does. Landing on a gun with no round selected is a dead end the reader has to notice and fix.
- */
-function withDefaultRound(loadout: Loadout, ammo: Ammunition[]): Loadout {
-    const caliber = loadout.build.sim.caliber;
-    if (!caliber) return { ...loadout, ammo: null };
-    if (loadout.ammo?.stats.caliber === caliber) return loadout;
-    const candidates = ammo.filter((round) => round.stats.caliber === caliber);
-    const best = candidates.reduce<Ammunition | null>(
-        (top, round) => (!top || round.stats.penetration > top.stats.penetration ? round : top),
-        null,
-    );
-    return { ...loadout, ammo: best };
-}
-
-function GunRow({
-    item, name, sub, selected, onSelect,
-}: {
-    item?: Weapon;
-    name: string;
-    sub: string;
-    selected: boolean;
-    onSelect: () => void;
-}) {
-    return (
-        <button
-            type="button"
-            onClick={onSelect}
-            aria-pressed={selected}
-            className={cn(
-                'w-full min-h-14 px-3 py-2 text-left flex items-center gap-3 transition-colors border-l-2',
-                selected ? 'bg-steel-700 border-ember' : 'border-transparent hover:bg-steel-750',
-            )}
-        >
-            <ItemIcon item={item ?? { name }} size={32} />
-            <span className="min-w-0 flex-1">
-                <span className={cn('block text-sm truncate', selected ? 'text-ink-hi' : 'text-ink-200')}>
-                    {name}
-                </span>
-                <span className="block micro-label text-ink-700 truncate mt-0.5">{sub}</span>
-            </span>
-        </button>
     );
 }

@@ -1,317 +1,137 @@
 'use client';
 
-import React from 'react';
+import { useMemo } from 'react';
 import { cn } from '@/lib/utils';
-import ItemIcon from '@/components/items/ItemIcon';
-import { sprayCadence } from '../utils/loadout';
-import PanelNote from './PanelNote';
-import BodyViewer, { type ZoneOverlay } from '@/components/protection/BodyViewer';
+import { GradeMeterInline } from '@/components/quality/GradeMeter';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { slotLabel } from '../utils/loadout';
 import {
-    HEAD_CAPSULE,
-    ZONE_GROUPS,
-    ZONE_GROUP_LABELS,
-    type TargetModel,
-    type ZoneGroup,
-} from '../utils/target-model';
-import {
-    formatShots,
-    shotsColor,
-    SHOTS_RAMP,
-    shotsRangeLabel,
-    aimedZoneLabel,
-    type LoadoutOutcome,
-    type ZoneOutcome,
+    formatSeconds, formatShots, outcomeFor, protectionLabel, shotsGrade, shotsRangeLabel, SHOTS_RAMP,
+    zoneName, zoneSections, type LoadoutOutcome,
 } from '../utils/scenario';
-
-/**
- * The wall of bodies, and the grid beneath it: every ready loadout against the same target, read
- * with the same shots-to-kill ramp.
- *
- * Colour never carries loadout identity here — only `shotsColor(shotsToKill)` — which is the whole
- * point of drawing the body once per loadout instead of overlaying four on one figure. Purely
- * presentational: every number arrives already computed on `LoadoutOutcome`.
- */
+import { RANGE_VALUES } from '../utils/types';
+import type { TargetZone } from '../utils/target-model';
+import PanelNote from './PanelNote';
 
 export interface CompareViewProps {
     outcomes: LoadoutOutcome[];
-    target: TargetModel;
-    selectedLoadoutId: string;
-    onSelectLoadout: (id: string) => void;
-    className?: string;
+    selected: LoadoutOutcome;
+    zone: TargetZone;
+    range: number;
+    byRange?: boolean;
+    onInspect: (id: string, zoneId: string, range: number) => void;
 }
 
-/** The seven pip-strip groups, minus the head — the head splits into Face and Shell instead. */
-const BODY_GROUPS = ZONE_GROUPS.filter((group): group is Exclude<ZoneGroup, 'head'> => group !== 'head');
-
-const GRID_TEMPLATE = 'grid-cols-[minmax(168px,1.6fr)_repeat(8,minmax(52px,1fr))_minmax(104px,auto)]';
-
-/** The worst reading in a group — the honest figure for "if I hit them there". */
-function worstInGroup(body: ZoneOutcome[], group: ZoneGroup): ZoneOutcome | null {
-    return body.reduce<ZoneOutcome | null>(
-        (worst, outcome) => (outcome.zone.group === group && (!worst || outcome.shotsToKill > worst.shotsToKill)
-            ? outcome
-            : worst),
-        null,
-    );
-}
-
-/** The head reading a given piece of gear owns, falling back to the open-head reading. */
-function headReading(head: ZoneOutcome[], source: 'mask' | 'helmet'): ZoneOutcome | null {
-    return head.find((outcome) => outcome.zone.armour?.source === source)
-        ?? head.find((outcome) => outcome.zone.armour === null)
-        ?? null;
-}
-
-/** Bands for the head capsule: one per reading, sized by its share of the head, colour by its ramp step. */
-function headSlabs(head: ZoneOutcome[]): Array<{ share: number; color: string }> {
-    const fallbackShare = head.length > 0 ? 1 / head.length : 1;
-    const rawShares = head.map((outcome) => outcome.zone.headShare ?? fallbackShare);
-    const total = rawShares.reduce((sum, share) => sum + share, 0) || 1;
-    return head.map((outcome, i) => ({ share: rawShares[i] / total, color: shotsColor(outcome.shotsToKill) }));
-}
-
-/** Measured arithmetic, never an opinion: how many rounds the plate stopped before it gave up. */
-function plateCost(chest: ZoneOutcome | null): string {
-    if (!chest || chest.shots.length === 0) return '—';
-    const total = chest.shots.length;
-    let stopped = 0;
-    while (stopped < total && !chest.shots[stopped].isPenetrating) stopped += 1;
-    return `${total} · ${stopped} stopped, then ${total - stopped} through`;
-}
-
-function formatRounds(rounds: number | null): string {
-    return rounds === null ? '∞' : String(Math.round(rounds));
-}
-
-function loadoutRound(outcome: LoadoutOutcome): string {
-    const ammo = outcome.loadout.ammo;
-    return ammo ? `${ammo.stats.caliber} · ${ammo.name}` : '—';
-}
-
-export default function CompareView({ outcomes, target, selectedLoadoutId, onSelectLoadout, className }: CompareViewProps) {
-    if (outcomes.length === 0) {
-        return (
-            <p className={cn('text-sm text-ink-600', className)}>
-                No loadout is ready to compare yet — fit a receiver and a round that fits it.
-            </p>
-        );
-    }
-
-    // One column per grid entry, each holding one cell per outcome so a "best in column" reading
-    // needs no re-walk of every outcome per cell.
-    const gridColumns: Array<{ label: string; values: Array<ZoneOutcome | null> }> = [
-        { label: 'Face', values: outcomes.map((o) => headReading(o.head, 'mask')) },
-        { label: 'Shell', values: outcomes.map((o) => headReading(o.head, 'helmet')) },
-        ...BODY_GROUPS.map((group) => ({
-            label: ZONE_GROUP_LABELS[group],
-            values: outcomes.map((o) => worstInGroup(o.body, group)),
-        })),
-    ];
-    const columnBest = gridColumns.map((column) => column.values.reduce<number>(
-        (min, cell) => (cell && cell.shotsToKill < min ? cell.shotsToKill : min),
-        Infinity,
-    ));
-    const chestColumn = gridColumns.find((column) => column.label === ZONE_GROUP_LABELS.chest)?.values
-        ?? outcomes.map(() => null);
+/**
+ * The same matrix answers two questions. Hold range constant to compare zones,
+ * or hold the zone constant to compare ranges. Each cell opens precisely its own run.
+ */
+export default function CompareView({
+    outcomes, selected, zone, range, byRange = false, onInspect,
+}: CompareViewProps) {
+    const rows = useMemo(() => {
+        if (byRange) {
+            // Keep a custom distance visible once, in order, and reuse its exact Body reading.
+            const distances = [...new Set([...RANGE_VALUES, range])].sort((a, b) => a - b);
+            return distances.map((distance) => ({
+                label: `${distance} m`,
+                distance,
+                target: zone,
+                protection: null,
+                cells: outcomes.map(({ loadout, byZoneId }) => distance === range
+                    ? byZoneId.get(zone.id) : outcomeFor(zone, loadout, distance)),
+            }));
+        }
+        const sections = zoneSections(selected, zone.id, outcomes);
+        return sections.flatMap(({ entries }) => entries).map(({ label, reading }) => ({
+            label,
+            distance: range,
+            target: reading.zone,
+            protection: protectionLabel(reading, true) || 'Bare',
+            cells: outcomes.map((entry) => entry.byZoneId.get(reading.zone.id)),
+        }));
+    }, [byRange, outcomes, range, selected, zone]);
+    const heading = byRange ? `Range · ${zoneName(zone)}` : `All zones · ${range} m`;
 
     return (
-        <div className={cn('flex flex-col gap-3', className)}>
-            {/* The wall — same body, same ramp, once per loadout. */}
-            <div className="military-box">
-                <div className="flex flex-wrap items-center gap-3 px-3 py-2.5 border-b border-line-800">
-                    <h2 className="font-display font-extrabold uppercase text-base text-ink-100">
-                        {outcomes.length === 1 ? 'One shape' : `${outcomes.length} shapes`}
-                    </h2>
-                    <span className="micro-label text-ink-700">
-                        one ramp, one target — directly comparable, and each card ends with what aiming buys over spraying
-                    </span>
-                    <div className="flex-1" />
-                    <ul className="flex flex-wrap items-center gap-3" aria-label="Shots-to-kill key">
-                        <li className="micro-label text-ink-500">Shots to kill</li>
-                        {SHOTS_RAMP.map((step, i) => (
-                            <li key={step.label} className="flex items-center gap-1.5">
-                                <span className="w-3 h-3 shrink-0" style={{ backgroundColor: step.color }} aria-hidden="true" />
-                                <span className="font-mono text-[10px] text-ink-300">
-                                    {shotsRangeLabel(i)} · {step.label}
-                                </span>
-                            </li>
-                        ))}
-                    </ul>
-                </div>
-
-                <div className="grid gap-px bg-line-900 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                    {outcomes.map((outcome) => {
-                        const isSelected = outcome.loadoutId === selectedLoadoutId;
-                        const overlay: Record<number, ZoneOverlay> = {};
-                        for (const [capsule, zoneOutcome] of outcome.byCapsule) {
-                            overlay[capsule] = capsule === HEAD_CAPSULE
-                                ? { slabs: headSlabs(outcome.head), badge: '' }
-                                : { color: shotsColor(zoneOutcome.shotsToKill), badge: '' };
-                        }
-                        const aimed = outcome.verdict.aimed;
-                        const sprayRounds = outcome.verdict.spray?.rounds ?? null;
-
-                        return (
-                            <div
-                                key={outcome.loadoutId}
-                                role="button"
-                                tabIndex={0}
-                                aria-pressed={isSelected}
-                                onClick={() => onSelectLoadout(outcome.loadoutId)}
-                                onKeyDown={(e) => {
-                                    if (e.key === 'Enter' || e.key === ' ') {
-                                        e.preventDefault();
-                                        onSelectLoadout(outcome.loadoutId);
-                                    }
-                                }}
-                                className={cn(
-                                    'flex flex-col text-center bg-steel-850 px-2.5 py-3 cursor-pointer min-h-12',
-                                    'border-2',
-                                    isSelected ? 'border-ember' : 'border-transparent hover:border-line-600',
-                                )}
-                            >
-                                <span className={cn('text-sm', isSelected ? 'text-ink-100' : 'text-ink-200')}>
-                                    {outcome.loadout.name}
-                                </span>
-                                <span className="micro-label text-ink-600 mt-1">
-                                    {loadoutRound(outcome)}
-                                    {outcome.loadout.source.kind === 'build' ? ' · saved' : ''}
-                                </span>
-
-                                <BodyViewer coverage={target.coverage} overlay={overlay} height={248} className="mt-2" />
-
-                                <div className="flex gap-px mt-2.5 bg-line-900 border-t border-line-900">
-                                    <span className="flex-1 bg-steel-850 py-2 px-1">
-                                        <span className="micro-label text-ink-600 block">Aimed</span>
-                                        <span className="font-mono text-base text-ink-hi block mt-1 tabular">
-                                            {aimed ? formatShots(aimed.shotsToKill) : '—'}
-                                        </span>
-                                        <span className="micro-label text-ink-700 block mt-1 truncate">
-                                            {aimed ? aimedZoneLabel(aimed, outcome.body) : '—'}
-                                        </span>
-                                    </span>
-                                    <span className="flex-1 bg-steel-850 py-2 px-1">
-                                        <span className="micro-label text-ink-600 block">Spraying</span>
-                                        <span className="font-mono text-base text-ink-hi block mt-1 tabular">
-                                            {formatRounds(sprayRounds)}
-                                        </span>
-                                        <span className="micro-label text-ink-700 block mt-1 truncate">
-                                            {sprayCadence(outcome.loadout)}
-                                        </span>
-                                    </span>
-                                </div>
-                            </div>
-                        );
-                    })}
-                </div>
+        <section className="min-w-0 border border-line-800 bg-steel-800">
+            <div className="flex min-h-12 flex-wrap items-center justify-between gap-x-3 px-4">
+                <h2 className="font-display text-xl font-bold text-ink-100 uppercase">{heading}</h2>
+                <PanelNote label="the comparison" className="size-11">
+                    <p>Choose a cell to inspect the shots against the same target.</p>
+                    {!byRange && <p>Percentages show coverage, and shots on partly covered zones hit the armour.</p>}
+                    <p>∞ means no kill within the shot limit.</p>
+                </PanelNote>
             </div>
-
-            {/* The grid — the same loadouts, exactly, one row each. */}
-            <div className="military-box">
-                <div className="flex flex-wrap items-center gap-3 px-3 py-2.5 border-b border-line-800">
-                    <h2 className="font-display font-extrabold uppercase text-base text-ink-100">
-                        {outcomes.length === 1 ? 'The same one, exactly' : `The same ${outcomes.length}, exactly`}
-                    </h2>
-                    <span className="micro-label text-ink-700">
-                        shots to kill · brightest cell in a column is the best loadout for that spot
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-y border-line-800 px-4 py-2 text-xs text-ink-300">
+                <span>Shots to kill · Time</span>
+                {SHOTS_RAMP.map((step, index) => (
+                    <span key={step.label} className="inline-flex items-center gap-1.5">
+                        <GradeMeterInline grade={shotsGrade(step.max)} />
+                        {shotsRangeLabel(index)} {step.label}
                     </span>
-                    <span className="flex-1" />
-                    <PanelNote label="the comparison grid">
-                        <p>
-                            <span className="text-ink-200">Face</span> and{' '}
-                            <span className="text-ink-200">shell</span> are separate columns because they are
-                            separate pieces of gear that never stack &mdash; where one is missing, the cell
-                            falls back to the open-head reading.
-                        </p>
-                        <p>
-                            Left and right limbs share a column while the gear is symmetric.{' '}
-                            <span className="text-ink-200">Plate costs</span> counts the chest reading&rsquo;s
-                            own shot ladder: how many rounds the vest stopped before the rest went through.
-                        </p>
-                    </PanelNote>
-                </div>
-
-                <div className="overflow-x-auto">
-                    <div className="min-w-max">
-                        <div className={cn('grid gap-px px-3 py-2 border-b border-line-800', GRID_TEMPLATE)}>
-                            <span className="eyebrow">Loadout</span>
-                            {gridColumns.map((column) => (
-                                <span key={column.label} className="eyebrow text-center">{column.label}</span>
+                ))}
+            </div>
+            <div role="region" aria-label={heading} tabIndex={0}
+                 className="relative max-h-[65dvh] overflow-auto scroll-pt-24 scroll-ps-36 focus-visible:-outline-offset-2 [&>[data-slot=table-container]]:overflow-visible">
+                <Table className="w-full border-separate border-spacing-0 text-sm">
+                    <caption className="sr-only">Shots and time to kill by {byRange ? 'range' : 'zone'} and loadout</caption>
+                    <TableHeader className="sticky top-0 z-10 bg-steel-850">
+                        <TableRow className="border-0 hover:bg-transparent">
+                            <TableHead scope="col" className="sticky left-0 z-10 w-36 min-w-28 bg-steel-850 px-3 py-3 text-left whitespace-normal text-ink-400">
+                                {byRange ? 'Range' : 'Hit zone'}
+                            </TableHead>
+                            {outcomes.map(({ loadout }) => (
+                                <TableHead key={loadout.id} scope="col" className="min-w-24 max-w-48 border-l border-line-800 px-2 py-2 text-center font-medium whitespace-normal wrap-anywhere">
+                                    <span className="text-ink-100">
+                                        <span className="me-1 font-mono text-ink-400">{slotLabel(loadout.id)}</span>
+                                        {loadout.name}
+                                    </span>
+                                    <span className="mt-1 block text-xs text-ink-400">{loadout.ammo?.name}</span>
+                                </TableHead>
                             ))}
-                            <span className="eyebrow text-center">Plate costs</span>
-                        </div>
-
-                        {outcomes.map((outcome, rowIndex) => {
-                            const isSelected = outcome.loadoutId === selectedLoadoutId;
-
-                            return (
-                                <div
-                                    key={outcome.loadoutId}
-                                    role="button"
-                                    tabIndex={0}
-                                    aria-pressed={isSelected}
-                                    onClick={() => onSelectLoadout(outcome.loadoutId)}
-                                    onKeyDown={(e) => {
-                                        if (e.key === 'Enter' || e.key === ' ') {
-                                            e.preventDefault();
-                                            onSelectLoadout(outcome.loadoutId);
-                                        }
-                                    }}
-                                    className={cn(
-                                        'grid gap-px px-3 py-1.5 items-stretch cursor-pointer min-h-12 border-l-2',
-                                        GRID_TEMPLATE,
-                                        isSelected ? 'border-l-ember bg-steel-750' : 'border-l-transparent hover:bg-steel-800',
-                                    )}
-                                >
-                                    <span className="flex items-center gap-2 min-w-0 py-1">
-                                        <ItemIcon item={outcome.loadout.ammo} size={24} />
-                                        <span className="min-w-0">
-                                            <span className={cn('block text-sm truncate', isSelected ? 'text-ink-100' : 'text-ink-200')}>
-                                                {outcome.loadout.name}
-                                            </span>
-                                            <span className="micro-label text-ink-700 truncate block">
-                                                {loadoutRound(outcome)}
-                                            </span>
-                                        </span>
-                                    </span>
-
-                                    {gridColumns.map((column, colIndex) => {
-                                        const cell = column.values[rowIndex];
-                                        const isBest = cell !== null && cell.shotsToKill === columnBest[colIndex];
-                                        const color = cell ? shotsColor(cell.shotsToKill) : null;
-
-                                        return (
-                                            <span
-                                                key={column.label}
-                                                className="flex flex-col items-center justify-center py-1.5 border-t-2"
-                                                style={{
-                                                    borderTopColor: color ?? 'transparent',
-                                                    backgroundColor: color ? `${color}${isBest ? '38' : '1c'}` : 'transparent',
-                                                }}
-                                            >
-                                                <span className={cn(
-                                                    'font-mono text-base tabular',
-                                                    isBest ? 'text-ink-hi' : 'text-ink-300',
-                                                )}
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {rows.map(({ label, distance, target, cells, protection }) => (
+                            <TableRow key={byRange ? distance : target.id} className="border-0 hover:bg-transparent">
+                                <TableHead scope="row" className="sticky left-0 z-1 border-t border-line-800 bg-steel-800 px-3 py-2 text-left font-medium whitespace-normal text-ink-100">
+                                    {label}
+                                    {protection && <span className="block text-xs font-normal text-ink-400">{protection}</span>}
+                                </TableHead>
+                                {cells.map((cell, index) => {
+                                    const entry = outcomes[index];
+                                    const active = entry.loadoutId === selected.loadoutId && target.id === zone.id && distance === range;
+                                    return (
+                                        <TableCell key={entry.loadoutId} className="border-t border-l border-line-800 p-0 text-center whitespace-normal">
+                                            {cell ? (
+                                                <button
+                                                    type="button"
+                                                    aria-current={active || undefined}
+                                                    onClick={() => onInspect(entry.loadoutId, target.id, distance)}
+                                                    className={cn(
+                                                        'relative flex min-h-14 w-full flex-wrap items-center justify-center gap-x-3 gap-y-0.5 px-2 py-1 font-mono tabular',
+                                                        'transition-colors hover:bg-steel-700 focus-visible:-outline-offset-2',
+                                                        active && 'bg-ember/5 outline-1 -outline-offset-1 outline-ember',
+                                                    )}
                                                 >
-                                                    {cell ? formatShots(cell.shotsToKill) : '—'}
-                                                </span>
-                                            </span>
-                                        );
-                                    })}
-
-                                    <span className="flex flex-col items-center justify-center py-1.5 px-1">
-                                        <span className="font-mono text-xs text-ink-400 tabular text-center">
-                                            {plateCost(chestColumn[rowIndex])}
-                                        </span>
-                                    </span>
-                                </div>
-                            );
-                        })}
-                    </div>
-                </div>
-
+                                                    <span className="sr-only">Inspect {label}, loadout {slotLabel(entry.loadoutId)}, </span>
+                                                    <span className="inline-flex items-center gap-2 text-base font-semibold text-ink-hi">
+                                                        {formatShots(cell.shotsToKill)}
+                                                        <span className="sr-only">{cell.shotsToKill === 1 ? ' shot' : ' shots'}</span>
+                                                        <GradeMeterInline grade={shotsGrade(cell.shotsToKill)} />
+                                                    </span>
+                                                    <span className="text-xs text-ink-300">{formatSeconds(cell.ttk)}</span>
+                                                </button>
+                                            ) : '—'}
+                                        </TableCell>
+                                    );
+                                })}
+                            </TableRow>
+                        ))}
+                    </TableBody>
+                </Table>
             </div>
-        </div>
+        </section>
     );
 }

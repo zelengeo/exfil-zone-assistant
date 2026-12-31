@@ -172,7 +172,7 @@ neither reaches are three readings, however many named head zones share each.
 _Avoid_: Head zone, face zone, helmet slot
 
 **Verdict**:
-The three-tier answer above the page — best case, aimed, spraying.
+The three readings under Range & spray — best case, aimed and the spray estimate.
 _Avoid_: Summary, result, headline
 
 **Spray estimate**:
@@ -181,8 +181,8 @@ figure on the page that models the player rather than the game.
 _Avoid_: Average TTK, real TTK, practical TTK
 
 **Facing**:
-Where the shot comes from — front, flank or rear. The vest wedge test is two-sided, so front and
-rear are the same answer and the flank is the whole question.
+Where the shot comes from. The vest wedge test is two-sided, but the visible fraction of
+a zone can differ across facings. The Combat Simulator always uses the front.
 _Avoid_: Angle, azimuth, direction, stance
 
 ### Identity

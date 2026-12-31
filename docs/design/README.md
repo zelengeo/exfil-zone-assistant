@@ -81,7 +81,7 @@ Choose pane breakpoints from the route's content, not the prototype's blanket 12
 - Tasks use a vendor rail, chain and shared detail pane; phone selection is URL state.
 - Hideout uses the floor plate plus a zone list with larger touch targets, and a phone sheet.
 - Gunsmith composes the bench and parts picker; its three-column layout starts at `xl` (1280px).
-- Combat sim combines the verdict, target and loadouts; its picker is a dialog.
+- Combat sim keeps loadout and gear beside the body diagram or the selected analysis. Pickers open in dialogs.
 
 Read those implementations when extending them. Scope/list/detail is a useful starting question,
 not a requirement to force every page into three panes or route every mobile detail view separately.

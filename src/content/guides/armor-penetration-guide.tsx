@@ -38,9 +38,8 @@ export default function ArmorPenetrationGuide() {
                     <div className="space-y-3">
                         <h2 className="text-2xl text-ink-100">Coverage comes first</h2>
                         <p className="text-ink-300">
-                            Gear only changes a shot when its protection geometry reaches the zone
-                            that was hit from the shot&rsquo;s facing. If it does not, the round meets bare
-                            flesh and the gear loses no durability.
+                            Armour only matters if it covers the point of impact. A round that
+                            misses the armour hits bare flesh and costs the gear no durability.
                         </p>
                     </div>
                 </div>
@@ -49,26 +48,24 @@ export default function ArmorPenetrationGuide() {
                     <div className="bg-steel-900 p-4">
                         <h3 className="font-semibold text-ink-100">Body armour</h3>
                         <p className="mt-2 text-sm leading-relaxed text-ink-400">
-                            Vests protect named zones, and some of those zones only within a wedge.
-                            Front and rear share the same two-sided wedge test; flank is the facing
-                            that can change the answer. Arms and legs are often outside the vest,
-                            but the selected piece &mdash; not a generic rule &mdash; decides.
+                            The simulator checks vest coverage from the front against a standing
+                            target. Arms and legs are often exposed. Check the vest you expect to
+                            face, since coverage varies from one piece to the next.
                         </p>
                     </div>
                     <div className="bg-steel-900 p-4">
                         <h3 className="font-semibold text-ink-100">Helmet and face shield</h3>
                         <p className="mt-2 text-sm leading-relaxed text-ink-400">
-                            The helmet shell, a shield filling its holes, and uncovered head are
-                            separate readings. Helmet and shield protection never stack on one hit;
-                            one piece covers the point or it does not.
+                            The helmet shell, face shield and exposed skin each get a separate
+                            reading when present. Helmet and shield protection never stack on one hit.
                         </p>
                     </div>
                 </div>
 
                 <p className="mt-4 text-sm text-ink-500">
-                    In the simulator, use the Body and Head views rather than inferring coverage
-                    from an item&rsquo;s headline class. The selected zone&rsquo;s Reading names the gear that
-                    actually intercepted it and how much of that zone it reaches.
+                    On <strong>Body</strong>, tap a number to inspect that zone in <strong>Shots</strong>.
+                    For a partly covered body zone, Shots assumes each hit lands on the protected part.
+                    Open <strong>Hit zone</strong> to see what share of the head each reading covers.
                 </p>
             </section>
 
@@ -97,11 +94,11 @@ export default function ArmorPenetrationGuide() {
                         },
                         {
                             title: 'Worn',
-                            body: 'Expect the effective class to fall during a string of covered hits. Re-check the shot ladder instead of treating every round as the first.',
+                            body: 'Open consecutive rows in the shot sequence. Check how the effective class and penetration chance change as the armour wears down.',
                         },
                         {
                             title: 'Broken',
-                            body: 'Penetration is unconditional. The hit still follows the covered, penetrating damage path, so it can differ from the same shot on naked flesh.',
+                            body: 'Bypassed means the armour had no durability left when the round arrived. The hit still follows the penetrating damage calculation.',
                         },
                     ].map((item) => (
                         <div key={item.title} className="border border-line-800 bg-steel-800 p-4">
@@ -128,10 +125,10 @@ export default function ArmorPenetrationGuide() {
                 </div>
                 <ol className="mt-5 space-y-4 text-ink-300">
                     {[
-                        ['Check the zone', 'If the chosen point is uncovered from this facing, penetration is irrelevant. Keep aiming there if you can hit it consistently.'],
+                        ['Check the zone', 'If the chosen point is uncovered, penetration is irrelevant. Keep aiming there if you can hit it consistently.'],
                         ['Check the worn class', 'Use the effective class shown for that shot, not the pristine badge. A plate can cross into a different matchup during the burst.'],
                         ['Check the outcome', 'A stopped hit can still wear the piece down, but feeding a strong plate is costly. Compare that route with an uncovered zone.'],
-                        ['Check repeatability', 'The quickest possible head reading is not automatically the shot you can repeat. Compare it with the aimed and spray verdicts.'],
+                        ['Check repeatability', 'In Range & spray, compare Best case with Aimed to see what a headshot would save. Check the spray estimate for the effect of misses.'],
                     ].map(([title, body], index) => (
                         <li key={title} className="grid grid-cols-[2rem_minmax(0,1fr)] gap-3">
                             <span className="font-mono text-lg text-ember">{index + 1}</span>
@@ -165,7 +162,7 @@ export default function ArmorPenetrationGuide() {
                     <TrendingDown className="text-info" size={20} />
                     <h2 className="mt-3 text-lg text-ink-100">Testing a loadout?</h2>
                     <p className="mt-2 text-sm text-ink-500">
-                        Set the target&rsquo;s gear, condition and facing in the simulator.
+                        Set the target&rsquo;s gear and durability, then compare zones on the silhouette.
                     </p>
                     <GuideLink href="/guides/combat-sim-usage">Use the simulator</GuideLink>
                 </div>
