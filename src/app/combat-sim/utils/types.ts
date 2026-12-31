@@ -79,7 +79,9 @@ export interface ShotResult {
     effectiveArmorClass: number;
 }
 
-export interface ShotResultWithLeftovers extends ShotResult{
+export interface ShotResultWithLeftovers extends ShotResult {
+    /** HP in the struck pool just before this hit, before any overflow to other pools. */
+    partHpBefore: number;
     remainingArmorDurability: number;
     remainingHp: number;
 }

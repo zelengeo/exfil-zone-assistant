@@ -19,7 +19,7 @@
  * so an armoured zone is treated as covering every angle. See docs/ARMOR_PENETRATION_AUDIT.md.
  */
 import { applyBodyDamage, isDead, totalHealth } from './health';
-import {PART_HP, TOTAL_HP} from "@/lib/protection/bodyModel";
+import {PART_HP, resolveBone, TOTAL_HP} from "@/lib/protection/bodyModel";
 import {
     CombatSimulationResult,
     ShotResult, ShotResultWithLeftovers
@@ -54,6 +54,7 @@ function simulateCombat(
     range: number,
 ): CombatSimulationResult {
     const shots: ShotResultWithLeftovers[] = [];
+    const pool = resolveBone(part.bone).part;
     let health = PART_HP;
     let currentArmorDurability = armor?.currentDurability || 0;
     while (!isDead(health) && shots.length < 99) {
@@ -68,6 +69,7 @@ function simulateCombat(
             false,
         );
 
+        const partHpBefore = health[pool];
         health = applyBodyDamage(health, part.bone, shotResult.damageToBodyPart);
 
         // Apply damage to armor durability
@@ -76,7 +78,12 @@ function simulateCombat(
             currentArmorDurability = Math.max(0, currentArmorDurability - actualArmorDamage);
         }
 
-        shots.push(extendShotResult(shotResult, currentArmorDurability, totalHealth(health)));
+        shots.push({
+            ...shotResult,
+            partHpBefore,
+            remainingArmorDurability: currentArmorDurability,
+            remainingHp: totalHealth(health),
+        });
     }
 
     return {
@@ -347,10 +354,6 @@ function interpolateCubicHermite(
     const h11 = t3 - t2;
 
     return h00 * y0 + h10 * (x1 - x0) * m0 + h01 * y1 + h11 * (x1 - x0) * m1;
-}
-
-function extendShotResult(shotResult: ShotResult, armorDurabilityLeft: number, hpLeft: number): ShotResultWithLeftovers {
-    return {...shotResult, remainingArmorDurability: armorDurabilityLeft, remainingHp: hpLeft};
 }
 
 /**

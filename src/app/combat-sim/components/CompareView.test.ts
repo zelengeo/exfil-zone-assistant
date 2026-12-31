@@ -6,11 +6,12 @@ import type { BodyModel } from '@/lib/protection/bodyModel';
 import { loadDataFile } from '@/services/dataFiles';
 import { getGunsmithData } from '@/services/GunsmithService';
 import type { Item } from '@/types/items';
-import { runScenarios, type ZoneOutcome } from '../utils/scenario';
+import { runScenarios, zoneSections, type ZoneOutcome } from '../utils/scenario';
 import { seedFrom } from '../utils/setup';
 import { buildTargetModel } from '../utils/target-model';
 import { isAmmunition } from '../utils/types';
-import CompareView, { comparisonZones } from './CompareView';
+import CompareView from './CompareView';
+import TargetView from './TargetView';
 
 const [guns, items, model] = await Promise.all([
     getGunsmithData(),
@@ -28,15 +29,47 @@ const otherRight = other.byZoneId.get(right.zone.id)!;
 
 function armsWithChange(change: Partial<ZoneOutcome>) {
     const byZoneId = new Map(other.byZoneId).set(right.zone.id, { ...otherRight, ...change });
-    return comparisonZones([selected, { ...other, byZoneId }], selected, right.zone)
+    return zoneSections(selected, right.zone.id, [selected, { ...other, byZoneId }])
+        .flatMap(({ entries }) => entries)
         .filter(({ reading }) => reading.zone.group === 'upperArm')
         .map(({ label }) => label);
 }
 
+describe('Hit zone picker', () => {
+    const forearms = selected.body.filter(({ zone }) => zone.group === 'forearm');
+
+    it.each(forearms)('groups matching limbs and keeps $zone.label selected', ({ zone }) => {
+        const sections = zoneSections(selected, zone.id);
+        const arms = sections.find(({ name }) => name === 'Arms')!.entries;
+        const legs = sections.find(({ name }) => name === 'Legs')!.entries;
+        expect(arms.map(({ label }) => label)).toEqual(['Upper arm', 'Forearm']);
+        expect(legs.map(({ label }) => label)).toEqual(['Thigh', 'Calf']);
+        expect(arms[1].reading.zone.id).toBe(zone.id);
+
+        const html = renderToStaticMarkup(createElement(TargetView, {
+            outcome: selected, selectedZoneId: zone.id, onSelectZone: () => {},
+        }));
+        expect(html).toContain('>Forearm<');
+    });
+
+    it('keeps both sides named when protection differs on the active loadout', () => {
+        const changed = { ...right, zone: { ...right.zone, covered: 0.5 } };
+        const readings = selected.zones.map((entry) => entry === right ? changed : entry);
+        const outcome = {
+            ...selected,
+            zones: readings,
+            body: selected.body.map((entry) => entry === right ? changed : entry),
+            byZoneId: new Map(selected.byZoneId).set(right.zone.id, changed),
+        };
+        const arms = zoneSections(outcome, right.zone.id).find(({ name }) => name === 'Arms')!;
+        expect(arms.entries.map(({ label }) => label)).toEqual(['Left upper arm', 'Right upper arm', 'Forearm']);
+    });
+});
+
 describe('Compare', () => {
     it('folds matching arms and legs, preserving every torso and head reading', () => {
         expect(left.isProtected).toBe(true);
-        const rows = comparisonZones(outcomes, selected, selected.head[0].zone);
+        const rows = zoneSections(selected, selected.head[0].zone.id, outcomes).flatMap(({ entries }) => entries);
         expect(rows.map(({ label }) => label)).toEqual([
             'Upper chest', 'Mid chest', 'Lower chest', 'Pelvis',
             'Face shield', 'Helmet shell', 'Exposed head', 'Upper arm', 'Forearm', 'Thigh', 'Calf',
@@ -45,7 +78,7 @@ describe('Compare', () => {
     });
 
     it.each([left, right])('keeps $zone.label selected for inspection', ({ zone }) => {
-        const rows = comparisonZones(outcomes, selected, zone);
+        const rows = zoneSections(selected, zone.id, outcomes).flatMap(({ entries }) => entries);
         expect(rows.find(({ label }) => label === 'Upper arm')?.reading.zone.id).toBe(zone.id);
         const html = renderToStaticMarkup(createElement(CompareView, {
             outcomes, selected, zone, range, onInspect: () => {},

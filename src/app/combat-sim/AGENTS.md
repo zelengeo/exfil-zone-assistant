@@ -81,8 +81,10 @@ damage calculation. Rotation remains useful on Items for examining the shape of 
   drawing, since left and right can have different coverage. Show separate head counts when
   protection splits the shot paths. Each number is a button opening its exact result in Shots.
 - **Shots** defaults to upper chest, identified by bone rather than array position. `TargetView`
-  lists named readings with shots and time. Changing ammunition or range keeps the zone.
-  If a head reading disappears, `resolveZoneId` stays on the head.
+  shares `zoneSections` with Compare. The Hit zone picker in Shots and Range & spray groups
+  matching limbs for the active loadout, preserving the exact side selected on Body or by a link.
+  Changing ammunition or range keeps the zone. If a head reading disappears, `resolveZoneId`
+  stays on the head.
 - **Compare** groups mirrored limbs only when every loadout agrees on shots, time and protection.
   Compare coverage at the displayed precision. Keep the selected side for inspection.
   Keep all torso and head readings separate, even when they share an HP pool.
@@ -143,7 +145,15 @@ and keep the exact pre-hit and post-hit readings in the row disclosure.
 
 - **`remainingHp` sums seven pools.** Aimed shots and spray share `health.ts`.
   Only excess over a non-vital pool scales and spreads to the other pools by current HP.
-  The HP column shows the net change. The inspector explains the incoming hit before overflow.
+  The HP column shows the net change. `partHpBefore` records what the struck pool could still
+  absorb. `ShotBreakdown` uses that and `scaledOverflow` to distinguish a partly depleted
+  pool from an empty one. The final hit can consume less HP than the scaled hit, and pools
+  below 0.5 HP after redistribution round down to zero.
+- **Only derive the arithmetic for an expanded row.** Use `explainShot` with that zone's armour
+  and pre-hit durability for damage at range, firing power, the class gap and the retained
+  damage. The row follows the branch that resolved. The linked inspector compares both
+  branches before HP limits. A broken piece gets no roll or wear, and a breaking hit can
+  only spend the durability still available. Keep unknown durability separate from zero.
 - **`effectiveArmorClass` is per shot, and it falls.** Durability scales the class itself rather
   than merely running out, so a class 6 plate at 12% durability rates 2.76, and 2.31 one round
   later. That is why the penetration figure moves down the ladder, and it is unreadable from the

@@ -5,7 +5,7 @@ import { loadDataFile } from '@/services/dataFiles';
 import { getGunsmithData } from '@/services/GunsmithService';
 import type { Item } from '@/types/items';
 import { encodeLoadout } from './loadout';
-import { runScenario, zoneName, zoneSections } from './scenario';
+import { outcomeFor, runScenario, zoneSections } from './scenario';
 import { buildParams, editLoadout, resolveZoneId, seedFrom } from './setup';
 import { buildTargetModel, EMPTY_DEFENDER } from './target-model';
 import { isAmmunition } from './types';
@@ -91,15 +91,41 @@ describe('combat simulator links', () => {
     });
 });
 
+it('tracks lower chest HP and overflow as the factory AK-74N fires BT through a fresh 6B45', () => {
+    const setup = open(`${rifle}&a0a=ammo-545x39-tracerv2&da=armor-6b45&dad=100&r=0`);
+    const target = buildTargetModel(model, setup.defender);
+    const chest = target.body.find((zone) => zone.bone === 'spine_01')!;
+    const { shots } = outcomeFor(chest, setup.loadouts[0], setup.range);
+
+    expect(shots[0].partHpBefore).toBe(70);
+    const partial = shots[10];
+    expect(partial.partHpBefore).toBeCloseTo(2.09);
+    expect(partial.damageToBodyPart).toBeCloseTo(6.79);
+    expect(shots[9].remainingHp - partial.remainingHp).toBeCloseTo(8.67);
+
+    const full = shots[18];
+    expect(full.partHpBefore).toBe(0);
+    expect(full.damageToBodyPart).toBeCloseTo(44.5, 1);
+    expect(shots[17].remainingHp - full.remainingHp).toBeCloseTo(62.3, 1);
+
+    expect(shots).toHaveLength(20);
+    expect(full.remainingHp).toBeCloseTo(11, 1);
+    expect(shots[19].damageToBodyPart).toBeCloseTo(44.5, 1);
+    expect(shots[19].remainingHp).toBe(0);
+});
+
 describe('simulator selections', () => {
     it('keeps separate head readings and falls back to shell, then exposed head as gear is removed', () => {
         const setup = open(`${helmet}&${shield}`);
         const target = buildTargetModel(model, setup.defender);
-        const sections = zoneSections(runScenario(setup.loadouts[0], target, 0)!);
-        expect(sections.flatMap(({ entries }) => entries.map(({ zone }) => zone.id)).sort())
-            .toEqual(target.zones.map((zone) => zone.id).sort());
-        expect(zoneName(sections[0].entries[0].zone)).toBe('Upper chest');
-        expect(resolveZoneId(target, '')).toBe(sections[0].entries[0].zone.id);
+        const result = runScenario(setup.loadouts[0], target, 0)!;
+        expect(result.zones.map(({ zone }) => zone.id).sort()).toEqual(target.zones.map((zone) => zone.id).sort());
+        const initialZone = resolveZoneId(target, '');
+        const sections = zoneSections(result, initialZone);
+        expect(sections[0].entries[0].label).toBe('Upper chest');
+        expect(sections[0].entries[0].reading.zone.id).toBe(initialZone);
+        expect(sections.find(({ name }) => name === 'Head')!.entries.map(({ reading }) => reading.zone.id))
+            .toEqual(target.head.map(({ id }) => id));
         expect(resolveZoneId(target, 'head:mask')).toBe('head:mask');
         expect(resolveZoneId(buildTargetModel(model, open(helmet).defender), 'head:mask')).toBe('head:helmet');
         expect(resolveZoneId(buildTargetModel(model, EMPTY_DEFENDER), 'head:helmet')).toBe('head:open');

@@ -26,11 +26,9 @@ import PanelNote from './PanelNote';
 /**
  * One shot, opened up: the guide's calculator.
  *
- * `ZoneReadout`'s ladder answers *what* a round did and refuses to answer *why* — its own comment
- * calls a three-line version of this chain "a simplification presented as a derivation". This is
- * where the chain is allowed its room. Every figure below comes from `explainShot`, which runs the
- * same private helpers `calculateShotDamage` does, so the page cannot drift from the model it is
- * describing: there is no second implementation here to go stale.
+ * The shot sequence shows the outcome taken and the HP actually lost across body parts.
+ * This inspector uses the same `explainShot` inputs to compare both outcomes before HP limits.
+ * It knows the pre-hit durability but does not replay earlier hits on the same part.
  *
  * **Both branches are always drawn.** The simulator has to commit to one and takes the likelier
  * half of the roll; a reader who came here asking where a number came from is owed the other half

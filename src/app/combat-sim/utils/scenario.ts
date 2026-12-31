@@ -12,10 +12,11 @@
  * re-render either way and one frame later than necessary.
  */
 
+import { TOTAL_HP } from '@/lib/protection/bodyModel';
 import { armorClassLabel } from '@/lib/protection/armorClassScale';
 import { cheapestOffer } from '@/lib/trade';
 import { gradeFromStops, type Grade, type GradeStop } from '@/lib/quality/grade';
-import { LIMB_TIERS, ZONE_GROUP_PLURALS } from './target-model';
+import { LIMB_TIERS, ZONE_GROUP_LABELS, ZONE_GROUP_PLURALS } from './target-model';
 import type { ShotResultWithLeftovers } from './types';
 import { simulateCombat } from './damage-calculations';
 import { ammoProperties, armorProperties } from './props';
@@ -91,16 +92,36 @@ export function protectionLabel({ zone, shots }: ZoneOutcome, compact = false) {
     return details.join(' · ');
 }
 
-/** Keep every capsule separate. Even mirrored shoulders can have different coverage. */
-export function zoneSections(outcome: LoadoutOutcome) {
-    const body = (...groups: ZoneGroup[]) => groups.flatMap((group) => outcome.body
-        .filter(({ zone }) => zone.group === group)
-        .sort((a, b) => group === 'chest' || group === 'pelvis'
-            ? b.zone.bone.localeCompare(a.zone.bone) // spine_03 down to spine_01, then pelvis
-            : a.zone.label.localeCompare(b.zone.label)));
+function sameReading(left?: ZoneOutcome, right?: ZoneOutcome): boolean {
+    if (!left || !right) return false;
+    const a = left.zone.armour;
+    const b = right.zone.armour;
+    return left.shotsToKill === right.shotsToKill && left.ttk === right.ttk
+        && left.isProtected === right.isProtected && left.armorClass === right.armorClass
+        && a?.item.id === b?.item.id && a?.condition === b?.condition && a?.blunt === b?.blunt
+        && Math.round(left.zone.covered * 100) === Math.round(right.zone.covered * 100);
+}
+
+/** The picker checks the active loadout. Compare needs a match in every column.
+ * A shared name keeps the exact side picked on Body or restored from a link. */
+export function zoneSections(selected: LoadoutOutcome, selectedZoneId: string, outcomes = [selected]) {
+    const row = (reading: ZoneOutcome) => ({ label: zoneName(reading.zone), reading });
+    const body = (...groups: ZoneGroup[]) => groups.flatMap((group) => {
+        const entries = selected.body.filter(({ zone }) => zone.group === group);
+        if (group === 'chest' || group === 'pelvis') {
+            // spine_03 down to spine_01, then pelvis. Never group by a shared HP pool.
+            return entries.sort((a, b) => b.zone.bone.localeCompare(a.zone.bone)).map(row);
+        }
+        const [left, right] = entries.sort((a, b) => a.zone.label.localeCompare(b.zone.label));
+        if (entries.length === 2 && outcomes.every(({ byZoneId }) =>
+            sameReading(byZoneId.get(left.zone.id), byZoneId.get(right.zone.id)))) {
+            return [{ label: ZONE_GROUP_LABELS[group], reading: right.zone.id === selectedZoneId ? right : left }];
+        }
+        return entries.map(row);
+    });
     return [
         { name: 'Torso', entries: body('chest', 'pelvis') },
-        { name: 'Head', entries: outcome.head },
+        { name: 'Head', entries: selected.head.map(row) },
         { name: 'Arms', entries: body('upperArm', 'forearm') },
         { name: 'Legs', entries: body('thigh', 'calf') },
     ];
@@ -254,4 +275,31 @@ export function formatShots(shots: number): string {
 
 export function formatSeconds(seconds: number): string {
     return Number.isFinite(seconds) ? `${seconds.toFixed(2)}s` : '∞';
+}
+
+// Don't round either side of the model's strict > 50% decision to the other.
+export function chanceLabel(chance: number): string {
+    if (chance > 0 && chance < 0.005) return '<1%';
+    if (chance < 1 && chance >= 0.995) return '>99%';
+    if (chance > 0.5 && chance < 0.505) return '>50%';
+    if (chance < 0.5 && chance > 0.495) return '<50%';
+    return `${Math.round(chance * 100)}%`;
+}
+
+/** Keep the row and its expanded calculation on the same pre-hit balances. */
+export function shotFigures({ zone, shots }: ZoneOutcome, index: number) {
+    const shot = shots[index];
+    const previous = shots[index - 1];
+    const hpBefore = previous?.remainingHp ?? TOTAL_HP;
+    const maxDurability = zone.armour?.item.stats.maxDurability;
+    const durabilityBefore = zone.armour && maxDurability
+        ? previous?.remainingArmorDurability ?? zone.armour.condition * maxDurability
+        : null;
+    // Unknown durability is different from a broken piece. Only a known zero bypasses it.
+    const active = zone.armour !== null && durabilityBefore !== 0;
+    return {
+        shot, hpBefore, maxDurability, durabilityBefore, active,
+        hpLost: hpBefore - shot.remainingHp,
+        wear: durabilityBefore === null ? null : durabilityBefore - shot.remainingArmorDurability,
+    };
 }

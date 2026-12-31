@@ -7,10 +7,10 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { slotLabel } from '../utils/loadout';
 import {
     formatSeconds, formatShots, outcomeFor, protectionLabel, shotsGrade, shotsRangeLabel, SHOTS_RAMP,
-    zoneName, zoneSections, type LoadoutOutcome, type ZoneOutcome,
+    zoneName, zoneSections, type LoadoutOutcome,
 } from '../utils/scenario';
 import { RANGE_VALUES } from '../utils/types';
-import { LIMB_TIERS, ZONE_GROUP_LABELS, type TargetZone } from '../utils/target-model';
+import type { TargetZone } from '../utils/target-model';
 import PanelNote from './PanelNote';
 
 export interface CompareViewProps {
@@ -20,38 +20,6 @@ export interface CompareViewProps {
     range: number;
     byRange?: boolean;
     onInspect: (id: string, zoneId: string, range: number) => void;
-}
-
-const limbGroups = new Set(LIMB_TIERS.flatMap(({ groups }) => groups));
-
-function sameReading(left?: ZoneOutcome, right?: ZoneOutcome): boolean {
-    if (!left || !right) return false;
-    const a = left.zone.armour;
-    const b = right.zone.armour;
-    return left.shotsToKill === right.shotsToKill && left.ttk === right.ttk
-        && left.isProtected === right.isProtected && left.armorClass === right.armorClass
-        && a?.item.id === b?.item.id && a?.condition === b?.condition && a?.blunt === b?.blunt
-        && Math.round(left.zone.covered * 100) === Math.round(right.zone.covered * 100);
-}
-
-export function comparisonZones(outcomes: LoadoutOutcome[], selected: LoadoutOutcome, zone: TargetZone) {
-    const rows: { label: string; reading: ZoneOutcome }[] = [];
-    for (const { entries } of zoneSections(selected)) {
-        // zoneSections orders each limb pair left then right. Keep the chosen side for inspection.
-        for (let i = 0; i < entries.length; i++) {
-            const left = entries[i];
-            const right = entries[i + 1];
-            const group = left.zone.group;
-            if (limbGroups.has(group) && right?.zone.group === group
-                && outcomes.every(({ byZoneId }) => sameReading(byZoneId.get(left.zone.id), byZoneId.get(right.zone.id)))) {
-                rows.push({ label: ZONE_GROUP_LABELS[group], reading: zone.id === right.zone.id ? right : left });
-                i++;
-            } else {
-                rows.push({ label: zoneName(left.zone), reading: left });
-            }
-        }
-    }
-    return rows;
 }
 
 /**
@@ -74,7 +42,8 @@ export default function CompareView({
                     ? byZoneId.get(zone.id) : outcomeFor(zone, loadout, distance)),
             }));
         }
-        return comparisonZones(outcomes, selected, zone).map(({ label, reading }) => ({
+        const sections = zoneSections(selected, zone.id, outcomes);
+        return sections.flatMap(({ entries }) => entries).map(({ label, reading }) => ({
             label,
             distance: range,
             target: reading.zone,

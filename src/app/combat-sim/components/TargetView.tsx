@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils';
 import {
     Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger,
 } from '@/components/ui/dialog';
-import { formatSeconds, formatShots, protectionLabel, zoneName, zoneSections, type LoadoutOutcome } from '../utils/scenario';
+import { formatSeconds, formatShots, protectionLabel, zoneSections, type LoadoutOutcome } from '../utils/scenario';
 
 export interface TargetViewProps {
     outcome: LoadoutOutcome;
@@ -20,7 +20,8 @@ const COLUMNS = 'grid grid-cols-[minmax(0,1fr)_3rem_4.5rem] items-center gap-2 p
 export default function TargetView({
     outcome, selectedZoneId, onSelectZone, className,
 }: TargetViewProps) {
-    const selected = outcome.byZoneId.get(selectedZoneId);
+    const sections = zoneSections(outcome, selectedZoneId);
+    const selected = sections.flatMap(({ entries }) => entries).find(({ reading }) => reading.zone.id === selectedZoneId);
     return (
         <Dialog>
             <DialogTrigger
@@ -34,7 +35,7 @@ export default function TargetView({
                 <span className="min-w-0 flex-1">
                     <span className="eyebrow block">Hit zone</span>
                     <span className="mt-1 block text-base leading-tight font-semibold text-ink-100">
-                        {selected ? zoneName(selected.zone) : 'Choose a zone'}
+                        {selected?.label ?? 'Choose a zone'}
                     </span>
                 </span>
                 <ChevronDown size={16} className="shrink-0 text-ink-500" aria-hidden="true" />
@@ -59,7 +60,7 @@ export default function TargetView({
                     </DialogClose>
                 </header>
                 <div className="min-h-0 overflow-y-auto overscroll-contain">
-                    {zoneSections(outcome).map(({ name, entries }) => (
+                    {sections.map(({ name, entries }) => (
                         <section key={name}>
                             <div className={cn(COLUMNS, 'bg-steel-850 py-2 text-right')}>
                                 <h3 className="eyebrow text-left">{name}</h3>
@@ -67,10 +68,10 @@ export default function TargetView({
                                 <span className="eyebrow-tight">Time</span>
                             </div>
                             <ul className="divide-y divide-line-800">
-                                {entries.map((entry) => {
-                                    const { zone, shotsToKill, ttk } = entry;
+                                {entries.map(({ label, reading }) => {
+                                    const { zone, shotsToKill, ttk } = reading;
                                     const active = selectedZoneId === zone.id;
-                                    const detail = protectionLabel(entry);
+                                    const detail = protectionLabel(reading);
                                     return (
                                         <li key={zone.id}>
                                             <DialogClose
@@ -85,7 +86,7 @@ export default function TargetView({
                                                 )}
                                             >
                                                 <span className="min-w-0 text-left">
-                                                    <span className="font-medium text-ink-100">{zoneName(zone)}</span>
+                                                    <span className="font-medium text-ink-100">{label}</span>
                                                     {active && <Check size={15} className="ms-1 inline text-ember" aria-hidden="true" />}
                                                     {detail && <span className="block text-xs text-ink-400">{detail}</span>}
                                                 </span>

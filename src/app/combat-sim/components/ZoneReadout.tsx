@@ -1,15 +1,13 @@
 'use client';
 
 import React, { useId, useState } from 'react';
-import { ChevronDown, ExternalLink } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 
 import { armorClassColor, armorClassLabel } from '@/lib/protection/armorClassScale';
-import { TOTAL_HP } from '@/lib/protection/bodyModel';
 import { cheapestOffer } from '@/lib/trade';
 import { cn } from '@/lib/utils';
 import type { Loadout } from '../utils/loadout';
-import { formatSeconds, formatShots, shotsGrade, type ZoneOutcome } from '../utils/scenario';
-import { damageGuideHref } from '../utils/shot-link';
+import { chanceLabel, formatSeconds, formatShots, shotFigures, shotsGrade, type ZoneOutcome } from '../utils/scenario';
 
 import GradeMeter from '@/components/quality/GradeMeter';
 import { Price } from '@/components/trade/Price';
@@ -17,6 +15,7 @@ import { Button } from '@/components/ui/button';
 import InfoPopover, { InfoDot } from '@/components/ui/info-popover';
 import { PopoverHeading, PopoverProse } from '@/components/ui/popover';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import ShotBreakdown from './ShotBreakdown';
 
 export interface ZoneReadoutProps {
     outcome: ZoneOutcome | null;
@@ -33,18 +32,17 @@ interface SequenceProps {
 
 const PREVIEW = 9;
 
-// An expanded row can start below both the table scrollport and the phone navigation.
+// Keep the shot under the sticky header when the calculation is taller than the phone's table.
 function revealDetails(row: HTMLTableRowElement | null) {
-    row?.scrollIntoView({ block: 'nearest' });
-}
-
-// Don't round either side of the model's strict > 50% decision to the other.
-function chanceLabel(chance: number): string {
-    if (chance > 0 && chance < 0.005) return '<1%';
-    if (chance < 1 && chance >= 0.995) return '>99%';
-    if (chance > 0.5 && chance < 0.505) return '>50%';
-    if (chance < 0.5 && chance > 0.495) return '<50%';
-    return `${Math.round(chance * 100)}%`;
+    const shot = row?.previousElementSibling;
+    const viewport = row?.closest('[role="region"]');
+    if (!row || !shot || !viewport) return;
+    const bounds = viewport.getBoundingClientRect();
+    const header = row.closest('table')?.tHead?.offsetHeight ?? 0;
+    const toShot = shot.getBoundingClientRect().top - bounds.top - header;
+    const toEnd = row.getBoundingClientRect().bottom - bounds.bottom;
+    viewport.scrollTop += Math.min(toShot, Math.max(0, toEnd));
+    viewport.scrollIntoView({ block: 'nearest' });
 }
 
 interface ShotRowProps extends SequenceProps {
@@ -54,18 +52,8 @@ interface ShotRowProps extends SequenceProps {
 function ShotRow({ outcome, loadout, range, index }: ShotRowProps) {
     const [expanded, setExpanded] = useState(false);
     const detailsId = useId();
-    const { zone, shots } = outcome;
-    const shot = shots[index];
-    const previous = shots[index - 1];
-    // HP lost includes spillover across pools. Wear stops when durability runs out.
-    // The incoming values alone overstate both on a final hit.
-    const hpBefore = previous?.remainingHp ?? TOTAL_HP;
-    const maxDurability = zone.armour?.item.stats.maxDurability;
-    const durabilityBefore = zone.armour && maxDurability
-        ? previous?.remainingArmorDurability ?? zone.armour.condition * maxDurability
-        : null;
-    // LH250 Mask has no published durability. Only a known zero is a bypass.
-    const active = zone.armour !== null && durabilityBefore !== 0;
+    const { zone } = outcome;
+    const { shot, hpLost, wear, maxDurability, active } = shotFigures(outcome, index);
     const impact = !zone.armour ? 'Open' : !active ? 'Bypassed' : shot.isPenetrating ? 'Through' : 'Stopped';
     const fatal = index + 1 === outcome.shotsToKill;
     const elapsed = index * (60 / loadout.build.sim.fireRate);
@@ -112,11 +100,11 @@ function ShotRow({ outcome, loadout, range, index }: ShotRowProps) {
                         {active ? chanceLabel(shot.penetrationChance) : '—'}
                     </TableCell>
                 )}
-                <TableCell className="text-right text-ink-hi">{(hpBefore - shot.remainingHp).toFixed(1)}</TableCell>
+                <TableCell className="text-right text-ink-hi">{hpLost.toFixed(1)}</TableCell>
                 {zone.armour && (
                     <>
                         <TableCell className="text-right text-ink-300">
-                            {durabilityBefore === null ? '—' : (durabilityBefore - shot.remainingArmorDurability).toFixed(1)}
+                            {wear?.toFixed(1) ?? '—'}
                         </TableCell>
                         <TableCell className="hidden text-right text-ink-300 @xl:table-cell">
                             {maxDurability ? (
@@ -136,33 +124,9 @@ function ShotRow({ outcome, loadout, range, index }: ShotRowProps) {
             </TableRow>
             {expanded && (
                 <TableRow ref={revealDetails} id={detailsId}
-                          className="scroll-mb-18 border-line-700 bg-steel-850 hover:bg-steel-850 shell:scroll-mb-2">
+                          className="border-line-700 bg-steel-850 hover:bg-steel-850">
                     <TableCell colSpan={zone.armour ? 7 : 4} className="whitespace-normal">
-                        <div className="px-3 pt-2 font-sans text-sm @md:px-5">
-                            <dl className="grid gap-x-6 gap-y-1 text-ink-400 @xl:grid-cols-2 [&>div]:flex [&>div]:justify-between [&>div]:gap-2 [&_dd]:font-mono [&_dd]:text-ink-100">
-                                <div><dt>Incoming damage</dt><dd>{shot.damageToBodyPart.toFixed(1)}</dd></div>
-                                <div><dt>Body HP</dt><dd>{hpBefore.toFixed(1)} → {shot.remainingHp.toFixed(1)}</dd></div>
-                                {durabilityBefore !== null && (
-                                    <div><dt>Durability</dt><dd>{durabilityBefore.toFixed(1)} → {shot.remainingArmorDurability.toFixed(1)}</dd></div>
-                                )}
-                                {active && (
-                                    <>
-                                        <div><dt>Effective class</dt><dd>{armorClassLabel(shot.effectiveArmorClass)}</dd></div>
-                                        <div><dt>Penetration chance</dt><dd>{chanceLabel(shot.penetrationChance)}</dd></div>
-                                    </>
-                                )}
-                                <div><dt>Zone multiplier</dt><dd>×{zone.scalar}</dd></div>
-                            </dl>
-                            <a
-                                href={damageGuideHref(zone, loadout, range, durabilityBefore)}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex min-h-11 items-center gap-1 text-ink-200 underline underline-offset-4 hover:text-ink-hi"
-                            >
-                                Damage calculation for shot {index + 1}
-                                <ExternalLink size={14} aria-hidden="true" />
-                            </a>
-                        </div>
+                        <ShotBreakdown outcome={outcome} loadout={loadout} range={range} index={index} />
                     </TableCell>
                 </TableRow>
             )}
@@ -196,7 +160,7 @@ function ShotSequence({ outcome, loadout, range }: SequenceProps) {
                 )}
             </div>
             <div
-                className="max-h-[min(36rem,70dvh)] overflow-auto scroll-pt-10 -outline-offset-2 [&>[data-slot=table-container]]:overflow-visible"
+                className="max-h-[min(36rem,70dvh)] overflow-auto scroll-mt-18 scroll-mb-18 scroll-pt-10 -outline-offset-2 shell:scroll-mb-2 [&>[data-slot=table-container]]:overflow-visible"
                 role="region"
                 tabIndex={0}
                 aria-labelledby={titleId}
