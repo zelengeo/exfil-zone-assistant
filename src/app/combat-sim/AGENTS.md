@@ -1,7 +1,7 @@
 # Combat Simulator
 
-Given a build, a round, a range and what the defender is wearing: where to shoot them, how many
-rounds it takes, and what happens if you just hold the trigger instead.
+Body shows every hit zone for one loadout and one target. Selecting a zone opens Shots for
+that exact result. Compare shows the same zones across all loadouts.
 
 ## The layers
 
@@ -12,6 +12,8 @@ rounds it takes, and what happens if you just hold the trigger instead.
 | `utils/scenario.ts` | what a magazine of them does, per zone, plus the verdict |
 | `utils/spray.ts` | what happens when nobody aims |
 | `utils/loadout.ts` | what the attacker brings |
+| `utils/setup.ts` | how links, slot edits and the selected reading survive setup changes |
+| `utils/shot-link.ts` | how to replay one impact in the Damage Model guide |
 
 `calculateShotDamage` is the bottom of the stack and the only place the game's own arithmetic is
 reproduced. `simulateCombat` walks shots until the target dies; `runScenario` runs that across
@@ -58,30 +60,40 @@ Two things that changed when `body-zones.ts` went, both of which move published 
   `BodyPartDamageScalar` says 0.7. There is one scalar, keyed on the bone, and no destroyed-limb
   variant anywhere in the decompile.
 - **The shot's direction is geometry.** `isZoneCoveredAtAngle` compared a wedge against an azimuth
-  and ignored where the bone was. `facingCoverage` samples the capsule, keeps the half facing the
-  shooter and runs the real test on those points. The wedge is two-sided, so `Front` and `Rear`
-  agree and only `Flank` differs — that is the model, not a shortcut.
+  and ignored where the bone was. `frontCoverage` samples the capsule, keeps the half facing the
+  shooter (+X) and runs the real test on those points. Aimed hits and spray both use the front.
+  The shot sequence uses the protected path when the zone qualifies. Coverage is a surface
+  fraction, never a penetration roll.
 
-**The head is never one reading and never six.** A helmet has one class for its whole shell and its
-cone regions are the *holes* in it; a face shield is the inverse, its regions *are* its shell; the
-two never stack. So `headReadings` collapses the six named head zones onto however many distinct
-armour classes actually apply — three with a visor, two without, one on a uniform helmet — and the
-UI carries that split at every size: slabbed head capsule on the body figure, a half-split first pip
-in the rail strip, Face and Shell as separate columns in Compare. The head capsule's single printed
-figure is its **worst** reading — the honest one-number answer to "if I shoot them in the head" —
-and the split itself is the readings list under the picture.
+A helmet's cone regions are the holes in its shell. A compatible shield can fill them. The pieces
+never stack. `headReadings` produces an entry per actual path (shell, shield, exposed). Both
+pickers and the comparison use the same names. Shield condition follows helmet condition, including
+when calculating the effective class. Gear with no published durability must say so.
 
-## The verdict, and why there are three tiers
+## How to read the page
 
-`Verdict` is the whole page in three numbers, and the reason the old top row was replaced:
+The body diagram is a reading of the collision model. Its drawing coordinates never enter the
+damage calculation. Rotation remains useful on Items for examining the shape of protection.
 
-- **Best case** — fewest rounds anywhere, which is a head reading on essentially every setup.
-- **Aimed** — fewest rounds *off the head*. The big numeral, because it is the shot a player can
-  take repeatably.
-- **Spraying** — the estimate below.
-
-All three move with the setup. The old row listed body parts that barely differ between loadouts
-and left the reader to work out which of them mattered.
+- **Body** opens by default. A fresh URL demonstrates a vest. Older links without a vest stay bare.
+  `BodyView` draws a flat silhouette, with one reading per bone. Switch between shots to kill
+  and time to kill for the whole target, using the existing shot ramp for the colours. Mirror only the
+  drawing, since left and right can have different coverage. Show separate head counts when
+  protection splits the shot paths. Each number is a button opening its exact result in Shots.
+- **Shots** defaults to upper chest, identified by bone rather than array position. `TargetView`
+  lists named readings with shots and time. Changing ammunition or range keeps the zone.
+  If a head reading disappears, `resolveZoneId` stays on the head.
+- **Compare** groups mirrored limbs only when every loadout agrees on shots, time and protection.
+  Compare coverage at the displayed precision. Keep the selected side for inspection.
+  Keep all torso and head readings separate, even when they share an HP pool.
+  A cell opens that loadout, zone and distance in Shots. Keep the gear and loadout editors in place.
+- **Range & spray** owns the slider and shows the selected zone at the preset distances plus
+  the active distance. Reuse the active reading. Compute the other cells only while visible
+  with `outcomeFor`. Running every zone and the recoil estimate at every distance used to cost
+  five extra complete scenarios per loadout.
+- The verdict lives with the secondary analysis. **Best case** is the fewest rounds anywhere,
+  **Aimed** is the fewest off the head, and **Spray** is the estimate below. These recommendations
+  only change the inspected zone when a player chooses one.
 
 ## The spray estimate
 
@@ -100,99 +112,34 @@ The formula is deliberately still open. `spray.test.ts` pins its *properties* �
 distribution sums to one, scatter grows with range — rather than a golden number, because pinning
 the number would be pinning the current guess.
 
-## How the page is read, and what was cut
+## Loadout and target controls
 
-The route was rebuilt once for the numbers and once more for the reading of them. The second pass
-undid four things that had each looked reasonable on their own:
+The weapon and ammunition rows are separate entry points to one dialog. Search includes saved
+Gunsmith builds, class and calibre. Keep a compatible round while changing builds. A new slot
+exists only after confirmation, so cancelling a picker preserves the prior comparison. The four
+slots can be selected or removed independently. Removing a slot leaves the remaining ids contiguous.
 
-- **Standing prose.** Every panel ended in a paragraph explaining how to read it. All of it true,
-  all of it charging the same rent on the hundredth visit as on the first, and on a phone beside a
-  headset it cost more rows than the figures it explained. `PanelNote` keeps the words and gives up
-  the space: an `i` beside the panel heading. Nothing a reader needs *without* asking may live in a
-  note — that belongs in the panel, as a figure or a label.
-- **The picker as a view swap.** `LoadoutPicker` replaced the whole page, so it read as a route the
-  reader had navigated to, with a `Close` word in the corner as the only way back. It is a dialog:
-  scrim, Escape, a 44px close and a footer action. The way *in* is a labelled button on the selected
-  rail row, not the word "change".
-- **Ammunition as a margin note.** The round moves the answer more than anything else on the page —
-  it sets both terms of the penetration test and the damage the shot arrives with, where the gun
-  contributes two of six bench figures. It had a grey line of small caps. It now gets a column of
-  the picker, a line of every rail row, and the verdict bar's header.
-- **Armour as a list of names.** Three `Select` dropdowns of bare names asked the reader to know
-  thirty-seven vests by name, and omitted the one fact that decides every number. `ArmorPicker`
-  orders by class, heaviest first, with the picture and the durability pool on every row.
+`ItemIcon`, `RarityBadge`, `GradeMeterInline` and the existing item and Gunsmith rankings keep
+each item consistent with its catalogue entry. Rank firing power within the weapon class, damage
+within the round's calibre, and durability within the entire gear shelf. Filtering the list must
+never change a grade. RPM controls timing and has no grade.
 
-`ClassLadder` is the piece that ties the last two together. Penetration and armour class are the
-same axis — `GetIsPenetrated` reads its curve on `armourClass − penetration` — so both are drawn on
-one six-rung ladder in the shared class colours, and "is this round enough for that plate" becomes a
-glance rather than arithmetic. `armorClassScale` records that the palette is categorical and does not
-clear colourblind separation between non-adjacent rungs, so nothing is colour alone: the rungs are a
-count and the figure prints beside them.
+`ClassLadder` is separate. Penetration and armour class share six rungs because the penetration
+curve reads their difference. Print the number too. A worn item can lose class without dropping
+a full rung. Zero durability bypasses the piece entirely. Keep the shared `Slider` for durability
+and range so the handle reaches both endpoints on touch.
 
-Durability is drawn on the same ladder as a second, hollow reading, because durability scales the
-class itself rather than merely running out. `effectiveArmorClass` exists for that display and
-returns **0 at zero durability** — broken armour is bypassed outright by `GetIsPenetrated`, and the
-curve read at x = 1 returns about a third of a class, which would promise protection the shot path
-never applies.
+## Shots and grades
 
-`components/ui/slider.tsx` is hand-rolled rather than shadcn, and is the one non-shadcn file in that
-directory. `input[type=range]` insets its track by half a thumb at each end, which left visible
-stretches of the range and durability tracks that the handle could not reach.
-
-## The third pass: reading the body
-
-Two of the second pass's calls were wrong, and were reversed on 2026-09-06. The plan and the
-reasoning are in the [archived readability plan](../../../docs/design/archive/COMBAT_SIM_READABILITY_PLAN.md);
-[ADR 0006](../../../docs/adr/0006-one-grade-scale-for-item-quality.md) is the decision that came out
-of it.
-
-- **Numerals are back on the figure, all thirteen of them.** "Colour is the whole reading" was right
-  for a four-way overlay and wrong the moment the picture showed one loadout. The ramp's worst rung
-  covers everything from ten rounds to the ninety-nine-shot safety limit, so it could not tell a
-  fight from a decision to disengage — and printing no figure broke the rule `armorClassScale`
-  binds every other surface to. **Never a merged figure:** a calf and a thigh share an HP
-  pool but have different damage and overflow scalars, so one "leg" number would be invented rather than measured. Clutter
-  is handled in `BodyViewer` — a projected-radius floor and a greedy vertical de-collision pass —
-  not by combining zones. `∞` is drawn hollow, because "never" is a different fact from "eventually".
-- **The camera preset row is gone.** A cosmetic `front | back | left | right` group sat directly
-  under a visually identical `Front | Flank | Rear` group, and only the second moves a number. The
-  camera follows the facing now; dragging still orbits, and picking a facing returns to the preset.
-  That Front and Rear agree is a `PanelNote` on the control rather than something a reader has to
-  infer from two buttons producing identical figures.
-
-`ZoneStrip` under the picture is the third piece: every zone as a 44px button carrying its own
-figure. The canvas answers a mouse; a thumb, a controller and a keyboard cannot aim at a six-pixel
-forearm capsule. `BodyViewer` now paints its own hover tint and cursor whenever `onSelect` is set,
-and its click test measures from the press rather than the last pointer move, so a long drag no
-longer both spins the model and selects whatever it finished over.
-
-**`BodyViewer.pick` never worked, on any route.** Its ray-to-segment solve took `ao` as `A - eye`
-where every line below it wants `eye - A`, which negates the ray parameter `t` — so the `t <= 0`
-guard, there to discard capsules behind the camera, discarded every capsule in front of it instead.
-`pick` returned null for every point on the canvas. Nothing was clickable and nothing said so, which
-is why the ladder of increasingly visible affordances above was built before anyone noticed the hit
-test was the problem. The items route's `BodyCoveragePanel` passes `onSelect` too and was equally
-inert. One inverted vector; both formulas below it come out right once it is the correct way round.
-
-## The ramp's rungs are actions, not verdicts
-
-`SHOTS_RAMP` names its rungs **tap, burst, spray, mag dump** at 1, 2–3, 4–9 and 10+. The earlier
-"drops them / workable / slow / don't" told the reader what to conclude; these tell them what they
-will be doing with the trigger, which is the thing a player can feel in the headset. Every band
-label and the rail's pip heights are derived from the stops — `shotsRangeLabel` and
-`shotsGrade().index` — rather than re-thresholded beside them, because the duplicated `<= 2 / <= 4 /
-<= 7` copies are exactly what survives a re-banding and then quietly disagrees with the colour.
+The shot ramp uses the shared grade colours from [ADR 0006](../../../docs/adr/0006-one-grade-scale-for-item-quality.md).
+The old slate exception kept ember available for selection on the body canvas. The simulator no
+longer needs it. Keep the figure beside the meter and derive labels from `SHOTS_RAMP`.
 
 ## The shot ladder
 
-`ZoneReadout`'s ladder prints **every** shot, not the first few with a count of the rest: nine is the
-preview and a button opens the whole run. Two damage columns, because they answer different
-questions — HP is progress toward the kill, Plate is progress toward the plate no longer helping,
-and a round being stopped is still winning if the second column is large.
-
-Everything else about a shot is one tap away on the row rather than four more columns: what was left
-standing, the class the plate was rating when the round met it, and how close the penetration roll
-was. Three things there are easy to misread and are labelled to prevent it:
+The `ZoneReadout` sequence previews nine shots and lets players open the full run. HP lost
+and Wear are changes, while Armour left is a balance. Show the penetration chance on the hit
+and keep the exact pre-hit and post-hit readings in the row disclosure.
 
 - **`remainingHp` sums seven pools.** Aimed shots and spray share `health.ts`.
   Only excess over a non-vital pool scales and spreads to the other pools by current HP.
@@ -209,17 +156,14 @@ was. Three things there are easy to misread and are labelled to prevent it:
 exported helper of the same name would give the same answer, but only if the caller reconstructs the
 pre-shot durability, uses the *zone's* class rather than the item's headline, and reads the curve off
 the right piece — three chances to drift from the model, for a number `calculateShotDamage` already
-holds. It is `0` where no armour covered the hit, which is an absence and not a plate rating zero.
+holds. It is `0` where no armour covered the hit.
 
-`damageGuideHref` builds a link to `/guides/damage-model` carrying **that row's own shot** — the
-round, the piece, the bone, the range, the firing power, and the durability the plate held *before*
-the bullet, which the row itself does not print. The guide's inspector seeds from those parameters,
-so "where does 40 come from" lands on the arithmetic for that shot. Every parameter is optional on
-the far side: a zone the inspector cannot reproduce still opens the guide rather than an error.
+The clock starts at the first impact, so there is one fewer interval than shots. Shot 99 can be a real kill.
+Only report no kill when the target survived the cap. Keep the fatal marker independent of penetration and total remaining HP.
 
-That link exists because the full chain behind one armoured hit is far more than a popover can hold,
-and this panel refuses to print a shortened version of it — see the "where it is exact" block, which
-drops to prose the moment armour is involved.
+`damageGuideHref` sends the round, bone, raw firing power, range, gear and *pre-hit* durability
+to the guide. Explicit `armor=none` distinguishes a bare zone from a direct visit to the worked
+example. The inspector must preserve right limbs and distances between presets too.
 
 ## Naming the aimed zone
 
@@ -231,7 +175,7 @@ at one of them for no reason.
 `LIMB_TIERS` offers "upper limbs" and "lower limbs", `ZONE_GROUP_PLURALS` offers the single-group
 names, and a lone winner keeps its own label. The set is measured against the outcome every time,
 never asserted, so a vest reaching a shoulder and not a thigh breaks the tie and the verdict goes
-back to naming one zone. Same rule as the body figure's thirteen numerals: a shared name is honest
+back to naming one zone. Same rule as the body figure's separate readings: a shared name is honest
 only where the readings behind it agree.
 
 ## Fire mode
@@ -247,34 +191,22 @@ the gun's own fire rate whatever the receiver is, so the figure is meaningful on
 but labelling one "full auto" was simply false, which is what it used to do for every gun in the
 game.
 
-## The grade meter
+## State and links
 
-`SHOTS_RAMP` is one of three consumers of the app's shared four-rung grade scale
-(`src/lib/quality/grade.ts`), alongside the gunsmith's bands and the item detail pages. The meter
-under the aimed verdict and under the zone readout's shots figure is the same component the bench
-draws under every weapon stat — that shared vocabulary is the whole point, and
-[ADR 0006](../../../docs/adr/0006-one-grade-scale-for-item-quality.md) is why.
+`useCombatSim` owns the setup. The part index and body model arrive independently. Derive the
+initial setup during render once the index is available and reconcile the zone against the actual
+target. Memoise scenarios by loadouts, target and range. The Body metric is a display preference,
+so switching it reuses those outcomes. Publish tab and metric changes immediately to keep reloads
+consistent. Debounce the URL during setup edits.
 
-The one deviation: this route's worst rung keeps the inert slate rather than the scale's ember,
-because ember is `BodyViewer`'s selection colour and a body filled with it cannot then show what is
-selected. `scenario.ts` carries that reason at the ramp.
+Preserve the guide and Gunsmith link parameters. A preset uses `a0w`, a build uses `a0b` and
+`a0n` with the existing Gunsmith encoding, and the round uses `a0a`. `slot` and `zone` restore
+the selected cell. `v` records `body`, `read`, `compare` or `numbers`. Links with a `zone` and no
+`v` still open Shots. `metric=time` keeps the Body view in seconds across tabs. Shots is the default.
+Ignore legacy `f` to prevent a hidden change in coverage. The two-step
+picker edits a draft in memory and never changes the share link until the player confirms.
 
-## Loadouts
-
-A gun is a build, not an item. `loadout.ts` turns a shipped preset, a saved build or a shared link
-into one shape via `src/lib/gunsmith`; the simulator never assembles or edits a build itself, and
-`LoadoutPicker` links out to the bench rather than growing its own.
-
-URL parameters keep the old names on purpose — `a0w` was a weapon id and a preset *is* a weapon, so
-every link the guides already carry resolves unchanged. `a0b` and `a0n` are the two new ones and
-reuse `encodeBuild`, so one link opens the same gun in either route.
-
-## State
-
-`useCombatSim` owns everything. The engine is pure and synchronous, so it runs in a `useMemo` — the
-old hook debounced its arithmetic by 100 ms and then wrote the result into state, which was a second
-render for a number already known during the first. The URL seed is applied during render rather
-than in an effect, for the same reason.
+Run `npm test -- src/app/combat-sim` for the damage, health, spray, setup and shot-link cases.
 
 ## The debug page
 

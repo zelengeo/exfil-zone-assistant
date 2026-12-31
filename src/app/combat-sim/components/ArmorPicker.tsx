@@ -1,169 +1,179 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
-import { Search, X } from 'lucide-react';
-import { cn } from '@/lib/utils';
-import { Input } from '@/components/ui/input';
-import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
-import ItemIcon from '@/components/items/ItemIcon';
-import { armorClassStep } from '@/lib/protection/armorClassScale';
+import { useId, useMemo, useState, type ReactElement } from 'react';
+import { Check, Search, ShieldOff, X } from 'lucide-react';
+
 import type { Armor } from '@/types/items';
+import { armorClassLabel } from '@/lib/protection/armorClassScale';
+import { armorRankings } from '@/lib/quality/itemGrades';
+import { cn } from '@/lib/utils';
+import {
+    Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import ItemIcon from '@/components/items/ItemIcon';
+import { GradeMeterInline } from '@/components/quality/GradeMeter';
 import ClassLadder from './ClassLadder';
 
-/**
- * Which piece of armour they are wearing.
- *
- * The three slots used to be `Select` dropdowns of bare names, which asked the reader to know what
- * a Korund-VM is. Nobody knows thirty-seven vests by name, and the one fact that decides every
- * number on this page - the class - was not in the list at all.
- *
- * So the list is ordered by class, heaviest protection first, and every row carries the picture,
- * the ladder and the durability pool. Ordering by class rather than by name is the whole point: a
- * reader who wants "something around class 4" can find it without knowing a single product name,
- * which is the actual question a defender panel is asked.
- */
-
-export interface ArmorPickerProps<T extends Armor> {
+interface ArmorListProps<T extends Armor> {
     title: string;
     items: T[];
-    /** What the empty choice is called - "No vest", "No helmet". */
+    /** A face shield competes with the whole shelf, even when only one fits. */
+    peers?: T[];
     emptyLabel: string;
     selectedId: string | null;
     onSelect: (item: T | null) => void;
-    onClose: () => void;
 }
 
-export default function ArmorPicker<T extends Armor>({
-    title, items, emptyLabel, selectedId, onSelect, onClose,
-}: ArmorPickerProps<T>) {
-    const [query, setQuery] = useState('');
+export interface ArmorPickerProps<T extends Armor> extends ArmorListProps<T> {
+    /** The damage guide mounts the picker already open, with its own trigger. */
+    children?: ReactElement;
+    onClose?: () => void;
+}
 
-    const filter = query.trim().toLowerCase();
-    const matching = useMemo(
-        () => (filter ? items.filter((item) => item.name.toLowerCase().includes(filter)) : items),
-        [items, filter],
+function rowClass(selected: boolean) {
+    return cn(
+        'w-full min-h-14 justify-start gap-3 border-s-2 px-3 py-2 text-left transition-colors',
+        'focus-visible:-outline-offset-2',
+        selected ? 'border-ember bg-steel-700' : 'border-transparent hover:bg-steel-750',
     );
+}
 
-    // Class descending, then the tougher of two equals first: the order a reader shops in.
+// Keep the search and list inside the portal so closed gear slots have no
+// catalogue work and reopening always starts with the whole list.
+function ArmorList<T extends Armor>({
+    title, items, peers = items, emptyLabel, selectedId, onSelect,
+}: ArmorListProps<T>) {
+    const [query, setQuery] = useState('');
+    const searchId = useId();
+    const filter = query.trim().toLowerCase();
     const byClass = useMemo(() => {
         const groups = new Map<number, T[]>();
-        for (const item of matching) {
-            const step = armorClassStep(item.stats.armorClass);
-            const bucket = groups.get(step);
+        for (const item of items) {
+            const rating = item.stats.armorClass;
+            const search = `${item.name.toLowerCase()} class ${armorClassLabel(rating)}`;
+            if (!search.includes(filter)) continue;
+            const bucket = groups.get(rating);
             if (bucket) bucket.push(item);
-            else groups.set(step, [item]);
+            else groups.set(rating, [item]);
         }
+        // Group by exact class. A 3.5 plate and a class 4 plate light the same rung.
         return [...groups.entries()]
-            .sort((a, b) => b[0] - a[0])
-            .map(([step, group]) => ({
-                step,
-                items: group.sort((a, b) => b.stats.maxDurability - a.stats.maxDurability),
+            .sort(([a], [b]) => b - a)
+            .map(([rating, group]) => ({
+                rating,
+                items: group.sort((a, b) => (b.stats.maxDurability ?? 0) - (a.stats.maxDurability ?? 0)),
             }));
-    }, [matching]);
+    }, [items, filter]);
 
     return (
-        <Dialog open onOpenChange={(next) => { if (!next) onClose(); }}>
-            <DialogContent
-                showCloseButton={false}
-                className={cn(
-                    'bg-steel-800 border-line-700 rounded-none p-0 gap-0 block',
-                    'w-[calc(100%-1rem)] max-w-2xl sm:max-w-2xl max-h-[92vh] overflow-y-auto',
+        <>
+            <header className="space-y-2 border-b border-line-700 px-3 pt-2 pb-3">
+                <div className="flex items-center justify-between gap-3">
+                    <DialogTitle className="font-display text-xl font-bold text-ink-100 uppercase">
+                        {title}
+                    </DialogTitle>
+                    <DialogDescription className="sr-only">
+                        Choose a piece of armour. Higher classes come first.
+                    </DialogDescription>
+                    <DialogClose
+                        aria-label="Close without changing armour"
+                        className="size-11 shrink-0 text-ink-400 hover:bg-steel-700 hover:text-ink-hi"
+                    >
+                        <X size={20} aria-hidden="true" />
+                    </DialogClose>
+                </div>
+                <search className="relative">
+                    <label className="sr-only" htmlFor={searchId}>Search {title} by name or class</label>
+                    <Search
+                        size={16}
+                        aria-hidden="true"
+                        className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-ink-500"
+                    />
+                    <Input
+                        id={searchId}
+                        type="search"
+                        value={query}
+                        onChange={(event) => setQuery(event.target.value)}
+                        placeholder="Search by name or class"
+                        className="min-h-11 rounded-none border-line-700 bg-steel-850 ps-9"
+                    />
+                </search>
+            </header>
+            <div className="min-h-0 scroll-pt-9 overflow-y-auto overscroll-contain">
+                {!filter && (
+                    <DialogClose
+                        onClick={() => onSelect(null)}
+                        aria-pressed={selectedId === null}
+                        className={rowClass(selectedId === null)}
+                    >
+                        <ShieldOff size={20} aria-hidden="true" className="mx-3.5 shrink-0 text-ink-500" />
+                        <span className="text-sm text-ink-200">{emptyLabel}</span>
+                        {!selectedId && <Check size={16} aria-hidden="true" className="ms-auto text-ember" />}
+                    </DialogClose>
                 )}
-            >
-                <header className="sticky top-0 z-10 px-4 py-3 bg-steel-800 border-b border-line-700">
-                    <div className="flex items-center gap-3">
-                        <DialogTitle className="text-xl text-ink-100 military-stencil flex-1 min-w-0 truncate">
-                            {title}
-                        </DialogTitle>
-                        <button
-                            type="button"
-                            onClick={onClose}
-                            className="shrink-0 w-11 h-11 flex items-center justify-center border border-line-700
-                                text-ink-400 hover:text-ink-hi hover:border-line-400 transition-colors"
-                            aria-label="Close without changing"
-                        >
-                            <X size={18} aria-hidden="true" />
-                        </button>
-                    </div>
-                    <div className="relative mt-3">
-                        <Search
-                            size={15}
-                            aria-hidden="true"
-                            className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-700 pointer-events-none"
-                        />
-                        <Input
-                            value={query}
-                            onChange={(event) => setQuery(event.target.value)}
-                            placeholder={`Search ${items.length}`}
-                            aria-label={`Search ${title}`}
-                            className="min-h-11 pl-9"
-                        />
-                    </div>
-                </header>
-
-                <ul className="divide-y divide-line-900">
-                    <li>
-                        <button
-                            type="button"
-                            onClick={() => onSelect(null)}
-                            aria-pressed={selectedId === null}
-                            className={cn(
-                                'w-full min-h-14 px-4 py-3 text-left flex items-center gap-3 border-l-2 transition-colors',
-                                selectedId === null
-                                    ? 'bg-steel-700 border-ember text-ink-hi'
-                                    : 'border-transparent hover:bg-steel-750 text-ink-300',
-                            )}
-                        >
-                            <span className="w-10 h-10 shrink-0 border border-dashed border-line-700" aria-hidden="true" />
-                            <span className="text-sm">{emptyLabel}</span>
-                        </button>
-                    </li>
-                </ul>
-
-                {byClass.map(({ step, items: group }) => (
-                    <section key={step}>
-                        <p className="eyebrow px-4 pt-3 pb-1.5 sticky top-[7.5rem] bg-steel-800 z-[5]">
-                            {step === 0 ? 'Rates no class' : `Class ${step}`} &mdash; {group.length}
-                        </p>
-                        <ul className="divide-y divide-line-900">
-                            {group.map((item) => (
-                                <li key={item.id}>
-                                    <button
-                                        type="button"
-                                        onClick={() => onSelect(item)}
-                                        aria-pressed={item.id === selectedId}
-                                        className={cn(
-                                            'w-full min-h-14 px-4 py-2 text-left flex items-center gap-3',
-                                            'border-l-2 transition-colors',
-                                            item.id === selectedId
-                                                ? 'bg-steel-700 border-ember'
-                                                : 'border-transparent hover:bg-steel-750',
-                                        )}
-                                    >
-                                        <ItemIcon item={item} size={40} />
-                                        <span className="min-w-0 flex-1">
-                                            <span className={cn(
-                                                'block text-sm truncate',
-                                                item.id === selectedId ? 'text-ink-hi' : 'text-ink-200',
-                                            )}>
-                                                {item.name}
+                {byClass.map(({ rating, items: group }) => (
+                    <section key={rating}>
+                        <h3 className="eyebrow sticky top-0 z-10 bg-steel-850 px-4 py-3">
+                            Class {armorClassLabel(rating)}
+                        </h3>
+                        <ul className="divide-y divide-line-800">
+                            {group.map((item) => {
+                                const selected = item.id === selectedId;
+                                const { grade } = armorRankings(item, peers).maxDurability;
+                                return (
+                                    <li key={item.id}>
+                                        <DialogClose
+                                            onClick={() => onSelect(item)}
+                                            aria-pressed={selected}
+                                            className={rowClass(selected)}
+                                        >
+                                            <ItemIcon item={item} />
+                                            <span className="min-w-0 flex-1">
+                                                <span className="text-sm leading-tight font-semibold wrap-anywhere text-ink-100">
+                                                    {item.name}
+                                                </span>
+                                                {selected && <Check size={15} aria-hidden="true" className="ms-1 inline text-ember" />}
+                                                <span className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-ink-400">
+                                                    {item.stats.maxDurability ? `${item.stats.maxDurability} durability` : 'No durability data'}
+                                                    {grade && (
+                                                        <>
+                                                            <GradeMeterInline grade={grade} />
+                                                            <span className="sr-only">{grade.label}</span>
+                                                        </>
+                                                    )}
+                                                </span>
                                             </span>
-                                            <span className="block micro-label text-ink-700 mt-0.5">
-                                                {item.stats.maxDurability} durability &middot;{' '}
-                                                {item.stats.weight} kg
-                                            </span>
-                                        </span>
-                                        <ClassLadder value={item.stats.armorClass} className="shrink-0" />
-                                    </button>
-                                </li>
-                            ))}
+                                            <span className="sr-only">Class</span>
+                                            <ClassLadder value={item.stats.armorClass} size="sm" className="shrink-0" />
+                                        </DialogClose>
+                                    </li>
+                                );
+                            })}
                         </ul>
                     </section>
                 ))}
-
-                {byClass.length === 0 && (
-                    <p className="px-4 py-6 text-sm text-ink-600">Nothing matches that search.</p>
+                {!byClass.length && (
+                    <p role="status" className="px-4 py-6 text-sm text-ink-400">
+                        {filter ? 'No matching armour.' : 'No armour available.'}
+                    </p>
                 )}
+            </div>
+        </>
+    );
+}
+
+export default function ArmorPicker<T extends Armor>({
+    children, onClose, ...props
+}: ArmorPickerProps<T>) {
+    return (
+        <Dialog defaultOpen={!children} onOpenChange={(open) => { if (!open) onClose?.(); }}>
+            {children && <DialogTrigger asChild>{children}</DialogTrigger>}
+            <DialogContent
+                showCloseButton={false}
+                className="flex max-h-[92dvh] flex-col gap-0 rounded-none border-line-700 bg-steel-800 p-0 sm:p-0"
+            >
+                <ArmorList {...props} />
             </DialogContent>
         </Dialog>
     );

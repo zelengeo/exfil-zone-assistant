@@ -85,6 +85,8 @@ export interface ShotResultWithLeftovers extends ShotResult{
 }
 
 export interface CombatSimulationResult {
+    /** A run can end on the final allowed shot with or without a kill. */
+    killed: boolean;
     shotsToKill: number;
     finalArmorDurability: number;
     totalDamageDealt: number;

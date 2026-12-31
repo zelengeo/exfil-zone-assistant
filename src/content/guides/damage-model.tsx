@@ -6,10 +6,8 @@ import ShotInspector from '@/app/combat-sim/components/ShotInspector';
 /**
  * Where one armoured hit is allowed its room.
  *
- * The simulator answers *what* a round did; its shot ladder deliberately refuses to answer *why*,
- * because the honest chain does not fit in a popover and a shortened one would be, in
- * `ZoneReadout`'s own words, "a simplification presented as a derivation". This is the other end of
- * that decision — tier 4 on the disclosure ladder, which is prose by design.
+ * The Shots tab links each row to this inspector with its original inputs. Preserve pre-hit
+ * durability so the inspector can explain the same armour class and penetration chance.
  *
  * The arithmetic is NOT restated here. Every figure the inspector prints comes from `explainShot`
  * in `combat-sim/utils/damage-calculations.ts`, which runs the same helpers the shot path does. A
@@ -85,9 +83,9 @@ export default function DamageModelGuide() {
                 <p className="text-sm text-ink-500">
                     Arriving from a shot in the{' '}
                     <Link href="/combat-sim" className="text-ember hover:underline">combat simulator</Link>?
-                    The link carried that shot&rsquo;s exact inputs, so the reading above is the one
-                    behind that row. The simulator has to commit to one outcome and draws the
-                    likelier; the game rolls, which is why both are printed here.
+                    The link carries the round, hit zone, range, firing power and any armour with
+                    its durability just before impact. Against intact armour the Shots tab uses
+                    Through only above 50% penetration chance. Here you can inspect both outcomes.
                 </p>
             </section>
 
@@ -263,7 +261,7 @@ export default function DamageModelGuide() {
                 <div className="border border-line-800 bg-steel-800 p-4">
                     <h2 className="text-lg text-ink-100">Coverage and wear</h2>
                     <p className="mt-2 text-sm text-ink-500">
-                        Turn zone coverage, facing and durability into a tactical choice.
+                        See how armour coverage and wear affect where to aim.
                     </p>
                     <Link
                         href="/guides/armor-penetration-guide"
@@ -287,13 +285,13 @@ export default function DamageModelGuide() {
                 <div className="border border-line-800 bg-steel-800 p-4">
                     <h2 className="text-lg text-ink-100">Using the interface</h2>
                     <p className="mt-2 text-sm text-ink-500">
-                        Follow the current Read, Compare and Numbers workflow.
+                        Compare loadouts, inspect a shot and test the same zone at different ranges.
                     </p>
                     <Link
                         href="/guides/combat-sim-usage"
                         className="mt-2 inline-flex min-h-11 items-center text-sm text-ember hover:underline"
                     >
-                        Read Combat Simulator Usage &rarr;
+                        How to use Combat Sim &rarr;
                     </Link>
                 </div>
             </section>
@@ -364,7 +362,8 @@ export default function DamageModelGuide() {
                                 the muzzle and the bone is geometry &mdash; a vest&rsquo;s protection wedge, a
                                 helmet&rsquo;s cone regions. The{' '}
                                 <Link href="/combat-sim" className="text-ember hover:underline">simulator</Link>{' '}
-                                measures it per body part; this page assumes the piece you picked covers the hit.
+                                checks each zone from the front. This page assumes the piece you picked covers
+                                the hit.
                             </li>
                             <li>
                                 <strong className="text-ink-100">Penetration already spent.</strong> A bullet

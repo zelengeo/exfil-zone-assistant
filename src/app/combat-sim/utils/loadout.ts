@@ -58,6 +58,10 @@ export interface Loadout {
 /** The four slots, and the order they are offered in. */
 export const MAX_LOADOUTS = 4;
 
+export function slotLabel(id: string) {
+    return String.fromCharCode(65 + Number(id));
+}
+
 /** Opened on nothing in particular, the route starts here — the gunsmith's own default. */
 export const DEFAULT_PRESET_ID = 'weapon-ak74n-factory';
 

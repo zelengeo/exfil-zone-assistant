@@ -1,207 +1,122 @@
 'use client';
 
 import React from 'react';
-import { SlidersHorizontal } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
+import type { Ammunition, Weapon } from '@/types/items';
+import { bandFor, weaponClassOf } from '@/lib/gunsmith/bands';
+import { findPart } from '@/lib/gunsmith/compatibility';
 import { cn } from '@/lib/utils';
-import { formatShots, shotsColor, shotsGrade, type LoadoutOutcome, type ZoneOutcome } from '../utils/scenario';
-import { ZONE_GROUPS, ZONE_GROUP_LABELS, type ZoneGroup } from '../utils/target-model';
-import { AmmoTag } from './AmmoDisplay';
-import PanelNote from './PanelNote';
+import type { GunsmithData } from '@/services/GunsmithService';
+import ItemIcon from '@/components/items/ItemIcon';
+import RarityBadge from '@/components/items/RarityBadge';
+import { GradeMeterInline } from '@/components/quality/GradeMeter';
+import type { Loadout } from '../utils/loadout';
+import { AmmoStats } from './AmmoDisplay';
+
+interface WeaponSummaryProps {
+    weapon: Weapon | Loadout;
+    data: GunsmithData;
+    rail?: boolean;
+}
 
 /**
- * Every loadout, and its whole body reading in one strip.
- *
- * This is the ambient level of the comparison: a reader who never clicks anything can still see
- * that the VSS strip is greener than the Saiga's. It is what the old page had no answer for — to
- * compare four guns you had to select each in turn and remember the numbers, which is where the
- * design hit its ceiling.
- *
- * The strip is seven marks, one per display group, in body order from head to calf. Height carries
- * the reading and colour repeats it, so it survives both a dim headset panel and colour-blindness.
- * The first mark is split because the head is: a helmet's shell and the shield filling its holes
- * are two different armour classes on one bone.
+ * Browse presets using the game's baked stats. A custom build uses its assembled figures and its
+ * receiver's picture, since the base preset may no longer resemble what is fitted.
  */
+export function WeaponSummary({ weapon, data, rail = false }: WeaponSummaryProps) {
+    const source = 'source' in weapon ? weapon.source : null;
+    const preset = 'category' in weapon
+        ? weapon
+        : source?.kind === 'preset' ? data.presets.find((item) => item.id === source.presetId) : undefined;
+    const receiver = 'receiver' in weapon ? weapon.receiver : findPart(data.index, weapon.receiverId);
+    const icon = receiver?.images.icon;
+    const artwork = preset ?? {
+        name: weapon.name,
+        images: icon ? { icon, thumbnail: icon, fullsize: icon } : undefined,
+    };
+    const stats = 'build' in weapon ? weapon.build.display : weapon.gunsmithDisplay;
+    const power = stats?.firingPower;
+    const rate = stats?.RPM ?? preset?.stats.fireRate;
+    const caliber = stats?.caliber ?? preset?.stats.caliber;
+    const weaponClass = weaponClassOf(receiver);
+    const grade = bandFor(data.bands, weaponClass, 'firingPower', power ?? null);
+
+    return (
+        <>
+            <ItemIcon
+                item={artwork}
+                key={artwork.images?.icon ?? artwork.name}
+                size={rail ? 56 : 64}
+                className={cn('bg-steel-700', rail ? 'min-w-16 @xs:min-w-20' : 'min-w-20 sm:min-w-28')}
+            />
+            <span className="flex min-w-0 flex-1 flex-col gap-1">
+                <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    {rail && <span className="eyebrow">Weapon</span>}
+                    <span className="font-mono text-xs text-ink-400">{caliber ?? 'No calibre'}</span>
+                    {!rail && preset && <RarityBadge rarity={preset.stats.rarity} />}
+                    {!rail && source?.kind === 'build' && (
+                        <span className="text-xs text-info">{source.savedId ? 'Saved build' : 'Shared build'}</span>
+                    )}
+                </span>
+                <span className="text-base font-semibold leading-tight text-ink-100 wrap-anywhere">
+                    {weapon.name}
+                </span>
+                <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-400">
+                    {rate != null && (
+                        <span><span className="font-mono tabular text-ink-200">{Math.round(rate)}</span> RPM</span>
+                    )}
+                    {power != null && (
+                        <span className="inline-flex items-center gap-1">
+                            <span><span className="sr-only">Firing </span>Power</span>
+                            <span className="font-mono tabular text-ink-200">{Number(power.toFixed(1))}</span>
+                            {grade && (
+                                <>
+                                    <GradeMeterInline grade={grade} />
+                                    <span className="sr-only">{grade.label} in {weaponClass}</span>
+                                </>
+                            )}
+                        </span>
+                    )}
+                </span>
+            </span>
+        </>
+    );
+}
 
 export interface LoadoutRailProps {
-    outcomes: LoadoutOutcome[];
-    selectedId: string;
-    onSelect: (id: string) => void;
-    /** Highlights the mark for this group, so a tapped zone is findable in every row at once. */
-    highlightGroup?: ZoneGroup | null;
-    onCompare?: () => void;
-    onEdit?: (loadoutId: string) => void;
-    className?: string;
+    loadout: Loadout;
+    data: GunsmithData;
+    ammo: Ammunition[];
+    onEdit: (step: 'weapon' | 'ammo') => void;
 }
 
-/**
- * Taller is fewer shots, in four steps read straight off the grade.
- *
- * Derived rather than re-thresholded: these used to carry their own `<= 2 / <= 4 / <= 7` copy of the
- * ramp, which is exactly the sort of duplicate that survives a re-banding and quietly disagrees with
- * the colour beside it.
- */
-const PIP_HEIGHTS = [4, 7, 11, 14] as const;
+const ROW = cn(
+    'min-h-20 w-full justify-start gap-3 px-3 py-2.5 text-left transition-colors',
+    'hover:bg-steel-750 focus-visible:-outline-offset-2',
+);
 
-function pipHeight(shots: number): number {
-    return PIP_HEIGHTS[shotsGrade(shots).index];
-}
-
-/** The worst reading in a group: if you hit them *there*, this is what it costs. */
-function worstOf(outcomes: ZoneOutcome[]): ZoneOutcome | null {
-    return outcomes.reduce<ZoneOutcome | null>(
-        (worst, entry) => (!worst || entry.shotsToKill > worst.shotsToKill ? entry : worst),
-        null,
-    );
-}
-
-function Pips({ outcome, highlightGroup }: { outcome: LoadoutOutcome; highlightGroup?: ZoneGroup | null }) {
-    // The head's two halves come off its readings; a shield-less head simply repeats itself.
-    const shield = outcome.head.find((entry) => entry.zone.armour?.source === 'mask');
-    const shell = outcome.head.find((entry) => entry.zone.armour?.source === 'helmet');
-    const open = outcome.head.find((entry) => entry.zone.armour === null);
-    const front = shield ?? open ?? shell ?? null;
-    const back = shell ?? open ?? shield ?? null;
-
-    const groups = ZONE_GROUPS.filter((group) => group !== 'head').map((group) => ({
-        group,
-        outcome: worstOf(outcome.body.filter((entry) => entry.zone.group === group)),
-    }));
-
+export default function LoadoutRail({ loadout, data, ammo, onEdit }: LoadoutRailProps) {
+    const round = loadout.ammo;
     return (
-        <svg viewBox="0 0 68 18" width={68} height={18} aria-hidden="true" className="shrink-0">
-            {[front, back].map((entry, index) => (
-                entry ? (
-                    <rect
-                        key={index}
-                        x={index * 4.5}
-                        y={14 - pipHeight(entry.shotsToKill)}
-                        width={3.5}
-                        height={pipHeight(entry.shotsToKill)}
-                        fill={shotsColor(entry.shotsToKill)}
-                    />
-                ) : null
-            ))}
-            {groups.map(({ group, outcome: entry }, index) => (
-                entry ? (
-                    <rect
-                        key={group}
-                        x={10 + index * 10}
-                        y={14 - pipHeight(entry.shotsToKill)}
-                        width={8}
-                        height={pipHeight(entry.shotsToKill)}
-                        fill={shotsColor(entry.shotsToKill)}
-                    />
-                ) : null
-            ))}
-            {/* The tapped group, ticked in every row at once — this is the column read. */}
-            {highlightGroup === 'head' && <rect x={0} y={16} width={8} height={2} fill="#FF4A24" />}
-            {groups.map(({ group }, index) => (
-                highlightGroup === group
-                    ? <rect key={`tick-${group}`} x={10 + index * 10} y={16} width={8} height={2} fill="#FF4A24" />
-                    : null
-            ))}
-        </svg>
-    );
-}
-
-export default function LoadoutRail({
-    outcomes, selectedId, onSelect, highlightGroup, onCompare, onEdit, className,
-}: LoadoutRailProps) {
-    const columnLabel = highlightGroup ? ZONE_GROUP_LABELS[highlightGroup].toLowerCase() : 'centre mass';
-
-    return (
-        <div className={cn('min-w-0', className)}>
-            <div className="flex items-center justify-between gap-2 px-2 pb-1.5 border-b border-line-900">
-                <span className="eyebrow">Loadout</span>
-                <div className="flex items-center gap-1">
-                    <span className="eyebrow">shots &middot; {columnLabel}</span>
-                    <PanelNote label="the loadout strips">
-                        <p>
-                            Each strip is one gun&rsquo;s whole body reading, head to calves. Taller and
-                            greener is fewer shots.
-                        </p>
-                        <p>
-                            The first pip is split because the head is: the front half is the visor and what
-                            it leaves open, the back half is the helmet shell.
-                        </p>
-                    </PanelNote>
-                </div>
-            </div>
-
-            <ul className="divide-y divide-line-900">
-                {outcomes.map((outcome) => {
-                    const isSelected = outcome.loadoutId === selectedId;
-                    // The figure in the row follows the tapped column, so the rail re-reads itself
-                    // rather than making the reader hold four numbers in their head.
-                    const figure = highlightGroup
-                        ? worstOf([...outcome.head, ...outcome.body].filter((e) => e.zone.group === highlightGroup))
-                        : outcome.body.find((entry) => entry.zone.group === 'chest') ?? outcome.verdict.aimed;
-
-                    return (
-                        <li key={outcome.loadoutId}>
-                            <button
-                                type="button"
-                                onClick={() => onSelect(outcome.loadoutId)}
-                                aria-pressed={isSelected}
-                                className={cn(
-                                    'w-full min-h-11 px-2 py-2 text-left flex flex-col items-stretch gap-1',
-                                    'transition-colors',
-                                    isSelected
-                                        ? 'bg-steel-700 border-l-2 border-ember'
-                                        : 'border-l-2 border-transparent hover:bg-steel-750',
-                                )}
-                            >
-                                <span className="flex items-center gap-3 w-full">
-                                    <span className="min-w-0 flex-1 block text-sm text-ink-100 truncate">
-                                        {outcome.loadout.name}
-                                    </span>
-                                    <span
-                                        className="font-mono tabular text-base w-8 text-right shrink-0"
-                                        style={{ color: figure ? shotsColor(figure.shotsToKill) : undefined }}
-                                    >
-                                        {figure ? formatShots(figure.shotsToKill) : '—'}
-                                    </span>
-                                    <Pips outcome={outcome} highlightGroup={highlightGroup} />
-                                </span>
-                                {/* The round gets the row's full width rather than the sliver left over
-                                    beside the strip: at 17rem it was truncating to two characters. */}
-                                <AmmoTag ammo={outcome.loadout.ammo} variant="compact" className="w-full" />
-                            </button>
-                            {isSelected && onEdit && (
-                                <div className="px-2 pb-2 flex items-center gap-2">
-                                    <span className="micro-label text-ink-700 min-w-0 flex-1 truncate">
-                                        {outcome.loadout.build.parts.length} parts &middot;{' '}
-                                        {Math.round(outcome.loadout.build.display.RPM)} RPM &middot; FP{' '}
-                                        {Math.round(outcome.loadout.build.display.firingPower)}
-                                    </span>
-                                    {/* The way in. A word in the corner was the only route to the picker,
-                                        and readers did not find it. */}
-                                    <button
-                                        type="button"
-                                        onClick={() => onEdit(outcome.loadoutId)}
-                                        className="shrink-0 inline-flex items-center gap-1.5 micro-label
-                                            text-ink-200 min-h-11 px-3 border border-line-600
-                                            hover:border-ember hover:text-ink-hi transition-colors"
-                                    >
-                                        <SlidersHorizontal size={13} aria-hidden="true" />
-                                        Gun &amp; round
-                                    </button>
-                                </div>
-                            )}
-                        </li>
-                    );
-                })}
-            </ul>
-
-            {onCompare && outcomes.length > 1 && (
-                <button
-                    type="button"
-                    onClick={onCompare}
-                    className="mt-2 w-full min-h-11 micro-label text-ember border border-line-800 hover:border-ember/60 transition-colors"
-                >
-                    Compare all {outcomes.length} side by side &rarr;
-                </button>
-            )}
+        <div className="divide-y divide-line-800">
+            <button type="button" className={ROW} aria-haspopup="dialog" onClick={() => onEdit('weapon')}>
+                <WeaponSummary weapon={loadout} data={data} rail />
+                <ChevronRight className="shrink-0 text-ink-500" size={16} aria-hidden="true" />
+            </button>
+            <button type="button" className={ROW} aria-haspopup="dialog" onClick={() => onEdit('ammo')}>
+                <ItemIcon item={round} key={round?.id} size={56} className="min-w-16 @xs:min-w-20" />
+                <span className="flex min-w-0 flex-1 flex-col gap-1">
+                    <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <span className="eyebrow">Ammunition</span>
+                        {round && <RarityBadge rarity={round.stats.rarity} />}
+                    </span>
+                    <span className="text-base font-semibold leading-tight text-ink-100 wrap-break-word">
+                        {round?.name ?? 'Choose a round'}
+                    </span>
+                    {round && <AmmoStats ammo={round} catalogue={ammo} />}
+                </span>
+                <ChevronRight className="shrink-0 text-ink-500" size={16} aria-hidden="true" />
+            </button>
         </div>
     );
 }

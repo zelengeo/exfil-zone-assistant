@@ -12,6 +12,7 @@
  * re-render either way and one frame later than necessary.
  */
 
+import { armorClassLabel } from '@/lib/protection/armorClassScale';
 import { cheapestOffer } from '@/lib/trade';
 import { gradeFromStops, type Grade, type GradeStop } from '@/lib/quality/grade';
 import { LIMB_TIERS, ZONE_GROUP_PLURALS } from './target-model';
@@ -20,7 +21,7 @@ import { simulateCombat } from './damage-calculations';
 import { ammoProperties, armorProperties } from './props';
 import { estimateSpray, type SprayEstimate } from './spray';
 import { isReady, type Loadout } from './loadout';
-import type { TargetModel, TargetZone } from './target-model';
+import type { TargetModel, TargetZone, ZoneGroup } from './target-model';
 
 /** A round of this build, landing on this zone, until the target is down. */
 export interface ZoneOutcome {
@@ -41,7 +42,7 @@ export interface ZoneOutcome {
 }
 
 /**
- * The three tiers of the verdict bar, from what is possible to what actually happens.
+ * Secondary readings for the Range & spray view.
  *
  * `bestCase` is the fewest rounds anywhere on the target, which is a head reading on essentially
  * every setup. `aimed` is the fewest rounds **off the head** — the honest recommendation, because
@@ -61,17 +62,52 @@ export interface LoadoutOutcome {
     head: ZoneOutcome[];
     body: ZoneOutcome[];
     byZoneId: Map<string, ZoneOutcome>;
-    /**
-     * One outcome per capsule, for the body figure. The head takes the reading a round is most
-     * likely to arrive at — its largest share — and the figure bands the rest.
-     */
-    byCapsule: Map<number, ZoneOutcome>;
     verdict: Verdict;
 }
 
-const INFINITE = 99;
+const HEAD_LABELS = { face: 'Face shield', shell: 'Helmet shell', open: 'Exposed head' };
 
-function outcomeFor(
+/** Keep the hit zone legible beside the gear name, even on a narrow phone. */
+export function zoneName(zone: TargetZone): string {
+    return zone.short ? HEAD_LABELS[zone.short] : zone.label;
+}
+
+// A head percentage is the share of the head with this reading. On the body it
+// measures coverage from the front, and the shot hits the plate if present.
+export function protectionLabel({ zone, shots }: ZoneOutcome, compact = false) {
+    const { armour, headShare, headZones } = zone;
+    const details: string[] = [];
+    if (armour && !armour.item.stats.maxDurability) {
+        details.push('No durability data');
+    } else if (armour) {
+        details.push(armour.condition > 0 ? `Class ${armorClassLabel(shots[0].effectiveArmorClass)}` : 'Broken');
+    }
+    if (headShare !== undefined) {
+        details.push(`${Math.round(headShare * 100)}% of head`);
+        if (!compact && headZones) details.push(...headZones);
+    } else if (armour) {
+        details.push(`${Math.round(zone.covered * 100)}%${compact ? '' : ' covered'}`);
+    }
+    return details.join(' · ');
+}
+
+/** Keep every capsule separate. Even mirrored shoulders can have different coverage. */
+export function zoneSections(outcome: LoadoutOutcome) {
+    const body = (...groups: ZoneGroup[]) => groups.flatMap((group) => outcome.body
+        .filter(({ zone }) => zone.group === group)
+        .sort((a, b) => group === 'chest' || group === 'pelvis'
+            ? b.zone.bone.localeCompare(a.zone.bone) // spine_03 down to spine_01, then pelvis
+            : a.zone.label.localeCompare(b.zone.label)));
+    return [
+        { name: 'Torso', entries: body('chest', 'pelvis') },
+        { name: 'Head', entries: outcome.head },
+        { name: 'Arms', entries: body('upperArm', 'forearm') },
+        { name: 'Legs', entries: body('thigh', 'calf') },
+    ];
+}
+
+/** Range comparisons already have a ready loadout. Simulate only the requested zone. */
+export function outcomeFor(
     zone: TargetZone,
     loadout: Loadout,
     range: number,
@@ -85,8 +121,7 @@ function outcomeFor(
         range,
     );
 
-    // The safety limit is not an answer — a round that has not killed in 99 cannot.
-    const shotsToKill = result.shotsToKill >= INFINITE ? Infinity : result.shotsToKill;
+    const shotsToKill = result.killed ? result.shotsToKill : Infinity;
     const interval = 60 / loadout.build.sim.fireRate;
     const price = cheapestOffer(ammo.stats)?.price ?? 0;
 
@@ -122,14 +157,6 @@ export function runScenario(
     const zones = [...head, ...body];
 
     const byZoneId = new Map(zones.map((outcome) => [outcome.zone.id, outcome]));
-    const byCapsule = new Map<number, ZoneOutcome>();
-    for (const outcome of body) byCapsule.set(outcome.zone.capsule, outcome);
-    const dominantHead = head.reduce<ZoneOutcome | null>(
-        (best, outcome) => (!best || (outcome.zone.headShare ?? 0) > (best.zone.headShare ?? 0) ? outcome : best),
-        null,
-    );
-    if (dominantHead) byCapsule.set(dominantHead.zone.capsule, dominantHead);
-
     return {
         loadoutId: loadout.id,
         loadout,
@@ -137,7 +164,6 @@ export function runScenario(
         head,
         body,
         byZoneId,
-        byCapsule,
         verdict: {
             bestCase: fewest(zones),
             aimed: fewest(body),
@@ -165,39 +191,12 @@ export function runScenarios(
         .filter((outcome): outcome is LoadoutOutcome => outcome !== null);
 }
 
-/* -------------------------------------------------------------------------
- * The ramp
- *
- * Colour is spent on shots-to-kill and never on loadout identity. That is the reason the
- * four-overlaid alternative had to be dropped: once colour means "which gun", the picture can no
- * longer say "this is the soft spot".
- *
- * These are the app's four shared grades (`src/lib/quality/grade.ts`), so the meter here is the
- * meter on a weapon stat and on an item page. What is local is the wording — a rung is called
- * "workable" rather than "upper half", because nobody can rank a shots-to-kill figure against a
- * peer set: the peers would be every loadout the reader has not assembled.
- *
- * The worst rung deviates from the shared palette, and this is the one place that happens. Ember
- * is `BodyViewer`'s selection colour, and these tones are painted onto the same capsules a reader
- * selects — a body filled with the selection colour cannot then show which capsule is selected. It
- * is also the wrong semantics: a zone that will not die is a dead end, not an alert.
- *
- * The rungs are named for **what the shot actually is**, not for a verdict on it. A rung called
- * "workable" is the page telling the reader what to think; "burst" is the page telling them what
- * they will be doing, which is the thing they can feel in the headset. The boundaries follow the
- * same logic — one round is a tap, two or three is a burst, anything up to about nine is holding
- * the trigger, and past that you are emptying the magazine into them.
- *
- * The last rung still runs to the ninety-nine-shot safety limit and `∞`, which is far too wide to
- * be read as a colour. That is why the figure is printed on every capsule, and why `∞` is drawn
- * hollow rather than merely darker.
- * ---------------------------------------------------------------------- */
-
+// Four trigger patterns on the same grade scale used by Gunsmith and Items.
 export const SHOTS_RAMP: readonly GradeStop[] = [
-    { max: 1, color: '#4ADE80', label: 'tap' },
-    { max: 3, color: '#FFB020', label: 'burst' },
-    { max: 9, color: '#5B8CA8', label: 'spray' },
-    { max: Infinity, color: '#33414D', label: 'mag dump' },
+    { max: 1, label: 'tap' },
+    { max: 3, label: 'burst' },
+    { max: 9, label: 'spray' },
+    { max: Infinity, label: 'mag dump' },
 ];
 
 /**
@@ -218,9 +217,6 @@ export function shotsGrade(shots: number): Grade {
     return gradeFromStops(shots, SHOTS_RAMP);
 }
 
-export function shotsColor(shots: number): string {
-    return shotsGrade(shots).color;
-}
 
 /**
  * What to call the aimed recommendation.
@@ -233,7 +229,7 @@ export function shotsColor(shots: number): string {
  * The set is measured, never assumed. Only zones that **actually return the same figure** are
  * folded into one name, so a vest that reaches a shoulder and not a thigh breaks the tie and the
  * verdict goes back to naming the single zone that wins. That is the same rule as the body figure's
- * thirteen numerals: a shared name is only honest where the readings behind it agree.
+ * separate readings: a shared name is only honest where the readings behind it agree.
  */
 export function aimedZoneLabel(aimed: ZoneOutcome, body: ZoneOutcome[]): string {
     const tied = body.filter((entry) => entry.shotsToKill === aimed.shotsToKill);

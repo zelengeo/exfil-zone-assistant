@@ -80,6 +80,7 @@ function simulateCombat(
     }
 
     return {
+        killed: isDead(health),
         shotsToKill: shots.length,
         finalArmorDurability: currentArmorDurability,
         totalDamageDealt: TOTAL_HP - totalHealth(health),
