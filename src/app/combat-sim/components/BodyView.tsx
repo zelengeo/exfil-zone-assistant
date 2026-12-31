@@ -86,17 +86,14 @@ function description(entry: ZoneOutcome, metric: BodyMetric) {
 
 function Reading({ entry, metric }: { entry: ZoneOutcome; metric: BodyMetric }) {
     const time = metric === 'time';
+    const value = time ? formatSeconds(entry.ttk) : formatShots(entry.shotsToKill);
     return (
         <span className={cn(
-            'relative inline-flex shrink-0 items-center gap-0.5 font-mono font-semibold text-ink-hi tabular',
-            time ? 'z-1 flex-col text-sm/none' : 'text-lg/none',
+            'relative inline-flex shrink-0 items-center gap-0.5 font-mono font-semibold whitespace-nowrap text-ink-hi tabular',
+            time ? (value.length > 5 ? 'text-xs/none' : 'text-sm/none') : 'text-lg/none',
         )}>
             {covered(entry) && <Shield size={14} strokeWidth={2.25} aria-hidden="true" />}
-            {time ? (
-                <span className={cn('bg-steel-900/90 px-0.5 py-1', Number.isFinite(entry.ttk) && entry.ttk >= 10 && 'text-xs/none')}>
-                    {formatSeconds(entry.ttk)}
-                </span>
-            ) : formatShots(entry.shotsToKill)}
+            {value}
         </span>
     );
 }
