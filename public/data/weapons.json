@@ -4992,18 +4992,18 @@
       "fireModes": [
         "fullAuto"
       ],
-      "MOA": 1.95,
+      "MOA": 2.6,
       "ADSSpeed": 1,
-      "ergonomics": 0.78,
+      "ergonomics": 0.8,
       "recoilParameters": {
         "shiftMomentum": 43,
         "pitchBaseMomentum": 31,
         "yawBaseMomentum": 21,
         "rollBaseMomentum": 0,
         "shiftStiffness": 206,
-        "pitchStiffness": 810,
-        "yawStiffness": 555,
-        "rollStiffness": 800,
+        "pitchStiffness": 1215,
+        "yawStiffness": 832.5,
+        "rollStiffness": 1200,
         "pitchDamping": 2.58,
         "yawDamping": 2.3,
         "rollDamping": 1.17,
@@ -5050,7 +5050,7 @@
     "gunsmithDisplay": {
       "RPM": 710,
       "caliber": "5.56x45",
-      "ergonomics": 54,
+      "ergonomics": 56,
       "verticalRecoil": 177.822,
       "horizontalRecoil": 171.948,
       "firingPower": 104.5,
@@ -5058,9 +5058,9 @@
     },
     "parts": [
       {
-        "sellId": "gunsmith.aug.lowerreceiver.auga1",
+        "sellId": "gunsmith.aug.lowerreceiver.auga3",
         "count": 1,
-        "name": "AUG A1 5.56x45mm assault rifle",
+        "name": "AUG A3 5.56x45mm assault rifle",
         "weight": 1.72,
         "isReceiver": true
       },
@@ -5128,7 +5128,7 @@
         "isReceiver": false
       }
     ],
-    "receiverId": "gunsmith.aug.lowerreceiver.auga1",
+    "receiverId": "gunsmith.aug.lowerreceiver.auga3",
     "defaultClip": "Mag_AUG_30",
     "compatibleMagazines": [
       "mag_556x45_30",
